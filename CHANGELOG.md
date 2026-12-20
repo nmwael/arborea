@@ -17,6 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Architecture Decision Records under `docs/adr/` with a template and index.
 - Project playbook in `AGENTS.md`.
 - Devcontainer forwards only `OPENCODE_API_KEY` and `NVIDIA_API_KEY` from the host for OpenCode Console/Go and NVIDIA NIM.
+- Original island scene descriptions for The Vesper Chain: seven locations with day/night mood, landmarks, discovery hooks, hazards, reagents, and HUD-safe arrival lines.
+- Three original city islands: Highmarch and Lumenfall (large, four shops each including equipment, plus inns) and Briarwick (small, foraging, a buying shop, and an inn).
 
 ### Changed
 
