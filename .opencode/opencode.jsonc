@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "director",
+  "permissions": [
+    { "action": "skill", "resource": "*", "effect": "allow" }
+  ],
+  "experimental": {
+    "todo": true
+  },
+  "watcher": {
+    "ignore": ["dist/**", "node_modules/**", "coverage/**", "playwright-report/**", "test-results/**"]
+  }
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "label": "dev server",
+    "command": "npm run dev",
+    "use_new_terminal": true,
+    "reveal": "always"
+  },
+  {
+    "label": "build",
+    "command": "npm run build",
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "test",
+    "command": "npm test",
+    "reveal": "always",
+    "hide": "on_success"
+  },
+  {
+    "label": "test watch",
+    "command": "npm run test:watch",
+    "use_new_terminal": true,
+    "reveal": "always"
+  }
+]
