@@ -1,0 +1,155 @@
+import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
+import type { SpriteAtlas } from "./spriteAtlas";
+
+export interface RaycasterView {
+  width: number;
+  height: number;
+  playerX: number;
+  playerY: number;
+  dir: number;
+  map: readonly string[];
+  time: number;
+  sprites: readonly SpriteInstance[];
+}
+
+export interface RenderOptions {
+  atlas?: SpriteAtlas | null;
+  stats?: SpriteRenderStats;
+}
+
+export interface RaycasterRenderer {
+  render(ctx: CanvasRenderingContext2D, view: RaycasterView, options?: RenderOptions): void;
+}
+
+const FOV = Math.PI / 3;
+const MAX_DISTANCE = 20;
+
+function isWall(map: readonly string[], x: number, y: number): boolean {
+  const row = map[y];
+  if (row === undefined) return true;
+  const cell = row[x];
+  return cell === undefined || cell === "1";
+}
+
+export function createRaycasterRenderer(): RaycasterRenderer {
+  let zBuffer = new Float32Array(0);
+  let cachedHeight = -1;
+  let ceilingGradient: CanvasGradient | null = null;
+  let floorGradient: CanvasGradient | null = null;
+  const spriteRenderer = createSpriteRenderer();
+
+  return {
+    render(ctx, view, options) {
+      const { width, height, playerX, playerY, dir, map } = view;
+      if (width <= 0 || height <= 0) return;
+
+      if (cachedHeight !== height) {
+        cachedHeight = height;
+        ceilingGradient = ctx.createLinearGradient(0, 0, 0, height / 2);
+        ceilingGradient.addColorStop(0, "#111827");
+        ceilingGradient.addColorStop(1, "#2b2f3a");
+        floorGradient = ctx.createLinearGradient(0, height / 2, 0, height);
+        floorGradient.addColorStop(0, "#28231e");
+        floorGradient.addColorStop(1, "#0e0d0c");
+      }
+
+      ctx.fillStyle = ceilingGradient!;
+      ctx.fillRect(0, 0, width, height / 2);
+      ctx.fillStyle = floorGradient!;
+      ctx.fillRect(0, height / 2, width, height / 2);
+
+      const rayCount = Math.max(1, Math.floor(width / 2));
+      if (zBuffer.length !== rayCount) zBuffer = new Float32Array(rayCount);
+
+      const dirX = Math.cos(dir);
+      const dirY = Math.sin(dir);
+      const planeScale = Math.tan(FOV / 2);
+      const planeX = -dirY * planeScale;
+      const planeY = dirX * planeScale;
+      const stripeWidth = width / rayCount + 1;
+
+      for (let index = 0; index < rayCount; index++) {
+        const cameraX = 2 * ((index + 0.5) / rayCount) - 1;
+        const rayDirX = dirX + planeX * cameraX;
+        const rayDirY = dirY + planeY * cameraX;
+
+        let mapX = Math.floor(playerX);
+        let mapY = Math.floor(playerY);
+        const deltaDistX = rayDirX === 0 ? 1e30 : Math.abs(1 / rayDirX);
+        const deltaDistY = rayDirY === 0 ? 1e30 : Math.abs(1 / rayDirY);
+
+        let stepX: number;
+        let stepY: number;
+        let sideDistX: number;
+        let sideDistY: number;
+        if (rayDirX < 0) {
+          stepX = -1;
+          sideDistX = (playerX - mapX) * deltaDistX;
+        } else {
+          stepX = 1;
+          sideDistX = (mapX + 1 - playerX) * deltaDistX;
+        }
+        if (rayDirY < 0) {
+          stepY = -1;
+          sideDistY = (playerY - mapY) * deltaDistY;
+        } else {
+          stepY = 1;
+          sideDistY = (mapY + 1 - playerY) * deltaDistY;
+        }
+
+        let hit = false;
+        let side = 0;
+        let steps = 0;
+        while (steps < 128) {
+          steps += 1;
+          if (sideDistX < sideDistY) {
+            sideDistX += deltaDistX;
+            mapX += stepX;
+            side = 0;
+          } else {
+            sideDistY += deltaDistY;
+            mapY += stepY;
+            side = 1;
+          }
+          if (isWall(map, mapX, mapY)) {
+            hit = true;
+            break;
+          }
+          if (Math.min(sideDistX, sideDistY) > MAX_DISTANCE) break;
+        }
+
+        let perp = side === 0 ? sideDistX - deltaDistX : sideDistY - deltaDistY;
+        if (!hit || !Number.isFinite(perp) || perp <= 0) perp = MAX_DISTANCE;
+        perp = Math.min(Math.max(perp, 0.01), MAX_DISTANCE);
+        zBuffer[index] = perp;
+
+        const wallHeight = Math.min(height, height / perp);
+        const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
+        ctx.fillStyle = `rgb(${Math.floor(126 * shade)}, ${Math.floor(108 * shade)}, ${Math.floor(84 * shade)})`;
+        ctx.fillRect((index / rayCount) * width, (height - wallHeight) / 2, stripeWidth, wallHeight);
+      }
+
+      if (options?.atlas) {
+        spriteRenderer.draw(
+          ctx,
+          {
+            width,
+            height,
+            playerX,
+            playerY,
+            dir,
+            fov: FOV,
+            time: view.time,
+            sprites: view.sprites,
+          },
+          options.atlas,
+          zBuffer,
+          rayCount,
+          options.stats,
+        );
+      } else if (options?.stats) {
+        options.stats.visibleSprites.length = 0;
+      }
+    },
+  };
+}

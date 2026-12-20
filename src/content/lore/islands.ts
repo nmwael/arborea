@@ -12,6 +12,7 @@ export interface IslandScene {
   hazard: string;
   reagent: string;
   tags: readonly string[];
+  scenarioId: string;
 }
 
 export const ISLAND_SCENES: readonly IslandScene[] = [
@@ -28,6 +29,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "Fog shifts the stair ends when the bells toll.",
     reagent: "Saltglass",
     tags: ["navigation", "fog", "coast"],
+    scenarioId: "saltwatch",
   },
   {
     id: "thornhollow",
@@ -42,6 +44,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "Vines close across the path after the second bell.",
     reagent: "Briar resin",
     tags: ["overgrowth", "alchemy", "maze"],
+    scenarioId: "thornhollow",
   },
   {
     id: "emberfall",
@@ -56,6 +59,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "Vent bursts sweep the glass stair at intervals.",
     reagent: "Cinder salt",
     tags: ["heat", "forge", "ascent"],
+    scenarioId: "emberfall",
   },
   {
     id: "stillmere",
@@ -70,6 +74,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "Late reflections step out of the water when watched too long.",
     reagent: "Drowned ink",
     tags: ["water", "ruin", "reflection"],
+    scenarioId: "stillmere",
   },
   {
     id: "bonegate",
@@ -84,6 +89,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "A gate can close behind the party and seal the route.",
     reagent: "Bone chalk",
     tags: ["necropolis", "wind", "thresholds"],
+    scenarioId: "bonegate",
   },
   {
     id: "glassharbor",
@@ -98,6 +104,7 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "Glass paving echoes steps a beat too early, drawing pursuit.",
     reagent: "Quay pearl",
     tags: ["port", "glass", "navigation"],
+    scenarioId: "glassharbor",
   },
   {
     id: "mournhaven",
@@ -112,6 +119,52 @@ export const ISLAND_SCENES: readonly IslandScene[] = [
     hazard: "The horizon folds closer each time the ring is crossed.",
     reagent: "Night iron",
     tags: ["finale", "keep", "sky"],
+    scenarioId: "mournhaven",
+  },
+  {
+    id: "briarwick",
+    name: "Briarwick",
+    arrival: "The town ends where the brambles begin.",
+    description:
+      "A small hedge-bound market town on the edge of the wild. Gardens and ditches yield more than the fields, and the buyer at the Wick scale pays coin for anything clean and strange. There is one inn and one shop that buys as well as sells.",
+    daylight: "Foragers spread their baskets on the green; the buyer weighs them.",
+    nightfall: "The hedges rustle inward; the inn locks its yard gate.",
+    landmarks: ["The Wick Green", "Forager's Ditch", "The Hedge Inn"],
+    discovery: "A buyer's tally inside the Wick lists the season's rare finds.",
+    hazard: "Thorns creep across the ditch path after dusk.",
+    reagent: "Dewpetal",
+    tags: ["city", "small", "forage", "market"],
+    scenarioId: "briarwick",
+  },
+  {
+    id: "highmarch",
+    name: "Highmarch",
+    arrival: "Three walls, one gate, and a queue that never ends.",
+    description:
+      "A terrace city cut into a red cliff. Iron balconies stack above cobbled lanes, and the foundries grind day and night behind the council wall. The upper wards sell steel; the lower wards sell silence.",
+    daylight: "Banners dust the market; the armories open their shutters.",
+    nightfall: "Curfew bells ring; only the lamp-lit taverns keep their doors.",
+    landmarks: ["The Three Gates", "Foundry Terrace", "The Ledger Hall"],
+    discovery: "A guild seal in the Ledger Hall marks the armory route.",
+    hazard: "Pickpockets work the staircase crowds at dusk.",
+    reagent: "Red iron filings",
+    tags: ["city", "large", "equipment", "commerce"],
+    scenarioId: "highmarch",
+  },
+  {
+    id: "lumenfall",
+    name: "Lumenfall",
+    arrival: "The canals reflect lamps that are not lit yet.",
+    description:
+      "A low city of glass bridges and slow water. Canals carry cargo where streets fail, and the night market hangs lanterns from every arch. Glasswrights and cutlers work behind shutters that never fully close.",
+    daylight: "Canal barges pass under painted bridges; the cutlers' wheels sing.",
+    nightfall: "The night market wakes; reflections walk beside their owners.",
+    landmarks: ["Glass Bridge Row", "The Slow Canal", "Lantern Market"],
+    discovery: "A canal token in the Lantern Market opens the glasswright store.",
+    hazard: "A reflected step on the bridges can lead the party into water.",
+    reagent: "Prism sand",
+    tags: ["city", "large", "commerce", "night market", "glass"],
+    scenarioId: "lumenfall",
   },
 ];
 

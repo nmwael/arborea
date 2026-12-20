@@ -1,0 +1,172 @@
+import { createBdd } from "playwright-bdd";
+import { test, expect } from "../support/fixtures";
+import { snapshot } from "../support/game";
+
+const { Given, When, Then } = createBdd(test);
+
+Given(
+  "I open the Arborea game at {int} by {int}",
+  async ({ page }, width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.locator("#game")).toBeVisible();
+    await page.waitForFunction(() => Boolean((window as { __arborea?: unknown }).__arborea));
+  },
+);
+
+Given("the sprite atlas has loaded", async ({ page }) => {
+  await page.waitForFunction(
+    () =>
+      (window as { __arborea?: { snapshot(): { atlasReady: boolean } } }).__arborea?.snapshot()
+        .atlasReady === true,
+  );
+});
+
+Given("I am at the Saltwatch start facing east", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.x).toBeCloseTo(1.5, 1);
+  expect(state.y).toBeCloseTo(1.5, 1);
+  expect(state.dir).toBeCloseTo(0, 1);
+});
+
+When("I hold {string} for {int} milliseconds", async ({ page }, key: string, ms: number) => {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(ms);
+  await page.keyboard.up(key);
+});
+
+When("I press {string}", async ({ page }, key: string) => {
+  await page.keyboard.press(key);
+});
+
+When("I walk to the Saltglass shard and interact", async ({ page }) => {
+  await page.keyboard.down("w");
+  try {
+    await expect
+      .poll(async () => (await snapshot(page)).x, { timeout: 4000 })
+      .toBeGreaterThan(2.55);
+  } finally {
+    await page.keyboard.up("w");
+  }
+  await page.keyboard.press("Space");
+});
+
+When("I resize the window to {int} by {int}", async ({ page }, width: number, height: number) => {
+  await page.setViewportSize({ width, height });
+  await page.waitForTimeout(100);
+});
+
+Then("my position has moved east", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.x).toBeGreaterThan(1.8);
+  expect(Math.abs(state.y - 1.5)).toBeLessThan(0.1);
+});
+
+Then("my position has moved west", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.x).toBeLessThan(1.4);
+  expect(Math.abs(state.y - 1.5)).toBeLessThan(0.1);
+});
+
+Then("my facing has turned left", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.dir).toBeLessThan(-0.1);
+});
+
+Then("my facing has turned right", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.dir).toBeGreaterThan(0.1);
+});
+
+Then("my position is still at the Saltwatch start", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.x).toBeCloseTo(1.5, 1);
+  expect(state.y).toBeCloseTo(1.5, 1);
+});
+
+Then("I am still standing on a floor tile", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.standingOnFloor).toBe(true);
+});
+
+Then("the visible sprites include {string}", async ({ page }, id: string) => {
+  const state = await snapshot(page);
+  expect(state.visibleSprites).toContain(id);
+});
+
+Then("the visible sprites do not include {string}", async ({ page }, id: string) => {
+  const state = await snapshot(page);
+  expect(state.visibleSprites).not.toContain(id);
+});
+
+Then("the scene reports {string} as present but occluded", async ({ page }, id: string) => {
+  const state = await snapshot(page);
+  expect(state.sprites).toContain(id);
+  expect(state.visibleSprites).not.toContain(id);
+});
+
+Then("the canvas shows sprite colours in the viewport", async ({ page }) => {
+  const hits = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#game");
+    if (!canvas) return 0;
+    const context = canvas.getContext("2d");
+    if (!context) return 0;
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    const targets = [
+      [168, 130, 58],
+      [214, 178, 94],
+      [79, 133, 133],
+      [199, 224, 216],
+    ];
+    let count = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (data[index + 3] < 255) continue;
+      for (const [red, green, blue] of targets) {
+        if (
+          Math.abs(data[index] - red) <= 2 &&
+          Math.abs(data[index + 1] - green) <= 2 &&
+          Math.abs(data[index + 2] - blue) <= 2
+        ) {
+          count += 1;
+          break;
+        }
+      }
+    }
+    return count;
+  });
+  expect(hits).toBeGreaterThan(20);
+});
+
+Then("the Saltglass shard is removed from the scene", async ({ page }) => {
+  const state = await snapshot(page);
+  expect(state.sprites).not.toContain("reagent.saltglass");
+});
+
+Then("my pack contains {string}", async ({ page }, item: string) => {
+  const state = await snapshot(page);
+  expect(state.pack).toContain(item);
+});
+
+Then("the HUD message says {string}", async ({ page }, message: string) => {
+  await expect(page.locator("#hud-message")).toHaveText(message);
+});
+
+Then("the canvas fills the window without scrollbars", async ({ page }) => {
+  const metrics = await page.evaluate(() => {
+    const canvas = document.querySelector<HTMLCanvasElement>("#game");
+    if (!canvas) throw new Error("canvas missing");
+    const rect = canvas.getBoundingClientRect();
+    return {
+      innerWidth: window.innerWidth,
+      innerHeight: window.innerHeight,
+      width: rect.width,
+      height: rect.height,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+    };
+  });
+  expect(metrics.width).toBe(metrics.innerWidth);
+  expect(metrics.height).toBe(metrics.innerHeight);
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.innerWidth);
+  expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.innerHeight);
+});

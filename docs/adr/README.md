@@ -12,5 +12,11 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0004](0004-devcontainer-zed-opencode.md) | Zed devcontainer with pinned OpenCode CLI | Accepted | 2026-12-20 |
 | [0005](0005-provider-credential-forwarding.md) | Forward only OpenCode and NVIDIA credentials | Accepted | 2026-12-20 |
 | [0006](0006-persona-skills-instead-of-subagents.md) | Persona skills instead of subagents | Accepted | 2026-12-20 |
+| [0007](0007-sprite-pipeline.md) | Sprite creation pipeline and atlas format | Accepted | 2026-12-20 |
+| [0008](0008-original-ui-direction.md) | Original viewport-first UI inspired by Ishar 2 conventions | Accepted | 2026-12-20 |
+| [0009](0009-bdd-with-gherkin.md) | Test-first development with Gherkin stories and Playwright-BDD | Accepted | 2026-12-20 |
+| [0010](0010-github-pages-alpha-hosting.md) | Host the early alpha on GitHub Pages under /arborea/ | Accepted | 2026-12-20 |
+| [0011](0011-procedural-web-audio.md) | Procedural Web Audio for sound and music | Accepted | 2026-12-20 |
+| [0012](0012-procedural-music-scores.md) | Procedural music scores with a Morricone palette | Accepted | 2026-12-20 |
 
 Template: [0000-template.md](0000-template.md)

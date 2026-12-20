@@ -21,7 +21,7 @@
       "onAutoForward": "silent"
     }
   },
-  "containerEnv": {
+  "remoteEnv": {
     "OPENCODE_API_KEY": "${localEnv:OPENCODE_API_KEY}",
     "NVIDIA_API_KEY": "${localEnv:NVIDIA_API_KEY}"
   },

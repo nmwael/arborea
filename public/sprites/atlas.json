@@ -1,0 +1,315 @@
+{
+  "frames": {
+    "saltwatch.wretch#0": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 64,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 96
+      }
+    },
+    "saltwatch.wretch#1": {
+      "frame": {
+        "x": 68,
+        "y": 2,
+        "w": 64,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 96
+      }
+    },
+    "reagent.saltglass#0": {
+      "frame": {
+        "x": 68,
+        "y": 100,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "reagent.saltglass#1": {
+      "frame": {
+        "x": 102,
+        "y": 100,
+        "w": 32,
+        "h": 32
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 32,
+        "h": 32
+      },
+      "sourceSize": {
+        "w": 32,
+        "h": 32
+      }
+    },
+    "prop.bell-stump#0": {
+      "frame": {
+        "x": 134,
+        "y": 2,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "ui.portrait.wayfarer#0": {
+      "frame": {
+        "x": 2,
+        "y": 100,
+        "w": 64,
+        "h": 64
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 64,
+        "h": 64
+      },
+      "sourceSize": {
+        "w": 64,
+        "h": 64
+      }
+    },
+    "ui.glyph.interact#0": {
+      "frame": {
+        "x": 136,
+        "y": 100,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "ui.glyph.first-aid#0": {
+      "frame": {
+        "x": 162,
+        "y": 100,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "ui.glyph.map#0": {
+      "frame": {
+        "x": 188,
+        "y": 100,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    },
+    "ui.glyph.pack#0": {
+      "frame": {
+        "x": 214,
+        "y": 100,
+        "w": 24,
+        "h": 24
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 24
+      },
+      "sourceSize": {
+        "w": 24,
+        "h": 24
+      }
+    }
+  },
+  "meta": {
+    "app": "arborea scripts/export-sprites.mjs",
+    "version": "1.0",
+    "image": "atlas.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 256,
+      "h": 256
+    },
+    "scale": "1"
+  },
+  "sprites": {
+    "saltwatch.wretch": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "saltwatch.wretch#0",
+            "saltwatch.wretch#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "reagent.saltglass": {
+      "heightTiles": 0.28,
+      "anims": {
+        "idle": {
+          "frames": [
+            "reagent.saltglass#0",
+            "reagent.saltglass#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "prop.bell-stump": {
+      "heightTiles": 0.7,
+      "anims": {
+        "idle": {
+          "frames": [
+            "prop.bell-stump#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "ui.portrait.wayfarer": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "ui.portrait.wayfarer#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "ui.glyph.interact": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "ui.glyph.interact#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "ui.glyph.first-aid": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "ui.glyph.first-aid#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "ui.glyph.map": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "ui.glyph.map#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "ui.glyph.pack": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "ui.glyph.pack#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    }
+  }
+}

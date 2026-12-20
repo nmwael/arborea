@@ -15,11 +15,12 @@ Own `src/gameplay/**`, `src/systems/**`, and `src/render/**`. Do not edit UI, co
 
 ## Workflow
 
-1. Load the `raycaster` skill for rendering work and `game-feel` for cosmetic feedback when relevant.
-2. Keep gameplay and systems typed, pure, and DOM-free; export small APIs from module index files.
-3. Use one grid as the source of truth for collision and rendering; avoid per-frame allocations.
-4. Leave all `src/main.ts` wiring to the director persona.
+1. Load `bdd-tdd` and start from the failing Gherkin scenario or unit test for the behavior. Do not edit feature files to weaken them; report requirement gaps to the director.
+2. Load the `raycaster` skill for rendering work and `game-feel` for cosmetic feedback when relevant.
+3. Keep gameplay and systems typed, pure, and DOM-free; export small APIs from module index files.
+4. Use one grid as the source of truth for collision and rendering; avoid per-frame allocations.
+5. Leave all `src/main.ts` wiring to the director persona.
 
 ## Report
 
-Files touched, exported API, state assumptions, performance notes, and integration notes.
+Files touched, exported API, tests run (red to green), state assumptions, performance notes, and integration notes.

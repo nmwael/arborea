@@ -19,8 +19,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Devcontainer forwards only `OPENCODE_API_KEY` and `NVIDIA_API_KEY` from the host for OpenCode Console/Go and NVIDIA NIM.
 - Original island scene descriptions for The Vesper Chain: seven locations with day/night mood, landmarks, discovery hooks, hazards, reagents, and HUD-safe arrival lines.
 - Three original city islands: Highmarch and Lumenfall (large, four shops each including equipment, plus inns) and Briarwick (small, foraging, a buying shop, and an inn).
+- Sprite creation research and pipeline proposal in `docs/research/sprite-pipeline.md`.
+- Ishar 2 interface reference analysis and original Arborea UI direction in `docs/research/ishar2-ui.md`.
+- First playable Saltwatch sprite slice: procedural pixel-art atlas export (`npm run sprites:export`), billboard sprite renderer with per-column z-buffer occlusion, depth sorting, and nearest-neighbour scaling, original HUD with party strip, compass, command rail, map and pack overlays, and a Saltglass pickup interaction.
+- Shared 32-colour palette (`docs/assets/palette.md`, `art/palette/arborea.gpl`), sprite briefs, and provenance registry.
+- Gherkin stories in `e2e/features/` executed with `playwright-bdd` 10.0.0 and `@playwright/test` 1.66.1 (`npm run test:bdd`), plus Vitest unit tests for movement, atlas parsing, and billboard projection.
+- Task skills `bdd-tdd` and `gherkin-stories` for the test-first workflow.
+- Captured slice screenshots in `docs/screenshots/`.
+- Readable island scene compendium in `docs/lore/islands.md`, generated from the lore content modules.
+- High-level Vesper Chain map plan in `docs/lore/archipelago-map.md` with an SVG chart in `docs/lore/archipelago-map.svg`.
+- Early alpha release plan for `https://nmwael.github.io/arborea/` in `docs/plans/early-alpha-release.md`, with ADR 0010.
+- Audio basics research in `docs/research/audio-basics.md` covering MIDI's current status, Web Audio API synthesis, and a minimal original SFX/music plan.
+- Procedural Web Audio engine in `src/audio/` (`createAudioEngine`, typed event specs, lazy unlock on first gesture, master/sfx/ambience/music buses, graceful degradation) with original SFX for UI, pickup, footsteps, signal bell, and general combat events, plus a sparse drone/noise ambience bed.
+- Raised default audio levels (event gains roughly 4–5×, master 90%, SFX 100%, ambience 70%) after the first pass was too quiet.
+- Keyboard-focusable HUD sound chip (`N` toggles mute, state shown as text) and Gherkin scenarios in `e2e/features/audio.feature`; ADR 0011 records the Web Audio choice.
+- Explicit Gherkin scenarios for arrow-key movement and turning alongside WASD.
+- Dev-only audio workbench at `dev/audio.html` (`http://localhost:5173/dev/audio.html` while `npm run dev` runs) to manually audition every event, toggle ambience and mute, and adjust master/SFX/ambience volumes.
+- Systems research notes: `docs/research/spells-and-classes.md`, `docs/research/weapons-and-armor.md`, and `docs/research/herbalism.md`.
+- Recruitable roster research in `docs/research/recruitable-characters.md`: 40 original companions (8 per class) across all ten islands, with 6 in inns, 24 outdoors, and 10 in dungeon/interior pockets, plus an outdoor-first island layout and proposed companion data shape.
+- Music research in `docs/research/music.md` and five original procedural scores in `src/audio/scores.ts` (`intro`, `exploration`, `combat`, `death`, `victory`) with a Morricone-inspired palette: lonesome whistle, dramatic trumpet, character drums, and a twangy electric guitar that pitches in once in a while; ADR 0012 records the choice.
+- Audio workbench gains a Scores section (Play/Stop per cue) and a music volume slider; the first key press now starts the intro score, which chains into the looping exploration score.
+- GitHub Actions workflow `.github/workflows/deploy.yml` that deploys version tags (`v*`) matching the package version to GitHub Pages.
+- MIT licence in `LICENSE`, with the project version set to `0.1.0-alpha.1`.
+- Base-path-aware asset helper `src/systems/assets.ts` (`assetUrl`) with unit tests; production build and preview serve from `/arborea/`.
 
 ### Changed
+
+- Updated `AGENTS.md`, `README.md`, and the director, developer, and QA persona skills to require a failing Gherkin scenario or unit test before implementation.
+- Added ADRs 0007 (sprite pipeline), 0008 (original UI direction), and 0009 (BDD with Gherkin).
 
 - Refined the inspiration target to *Ishar 2: Messenger of Doom*: first-person exploration, party management, real-time combat, map discovery, and day/night atmosphere, with all content original.
 - Default OpenCode agent is the built-in `build`; subagent use is denied so work stays in one lightweight session.

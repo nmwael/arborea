@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arborea — Audio workbench</title>
+    <link rel="stylesheet" href="./audio.css" />
+  </head>
+  <body>
+    <header class="workbench-header">
+      <div>
+        <p class="eyebrow">Dev tool · not part of the production build</p>
+        <h1>Audio workbench</h1>
+        <p class="lede">
+          Every sound is synthesized at runtime with the Web Audio API. Press
+          <strong>Enable audio</strong> first; browsers block sound until a user gesture.
+        </p>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite">Starting engine…</p>
+    </header>
+
+    <main class="workbench">
+      <section class="panel" aria-label="Engine controls">
+        <button id="enable" class="btn btn-primary" type="button">Enable audio</button>
+        <button id="mute" class="btn" type="button" aria-pressed="false">Mute</button>
+        <button id="ambience" class="btn" type="button" aria-pressed="false" disabled>
+          Start ambience
+        </button>
+
+        <label class="slider" for="master-volume">
+          <span>Master</span>
+          <input id="master-volume" type="range" min="0" max="100" value="90" />
+          <output id="master-output" for="master-volume">90</output>
+        </label>
+        <label class="slider" for="sfx-volume">
+          <span>SFX</span>
+          <input id="sfx-volume" type="range" min="0" max="100" value="100" />
+          <output id="sfx-output" for="sfx-volume">100</output>
+        </label>
+        <label class="slider" for="ambience-volume">
+          <span>Ambience</span>
+          <input id="ambience-volume" type="range" min="0" max="100" value="70" />
+          <output id="ambience-output" for="ambience-volume">70</output>
+        </label>
+        <label class="slider" for="music-volume">
+          <span>Music</span>
+          <input id="music-volume" type="range" min="0" max="100" value="70" />
+          <output id="music-output" for="music-volume">70</output>
+        </label>
+      </section>
+
+      <section aria-labelledby="scores-heading">
+        <div class="section-head">
+          <h2 id="scores-heading">Scores</h2>
+          <p class="hint">
+            Whistle, trumpet, drums, and a twangy electric guitar, synthesized live.
+            Playing a score replaces the current one.
+          </p>
+        </div>
+        <div class="grid" id="scores"></div>
+        <button id="stop-score" class="btn" type="button" disabled>Stop score</button>
+      </section>
+
+      <section aria-labelledby="events-heading">
+        <div class="section-head">
+          <h2 id="events-heading">Events</h2>
+          <p class="hint">Click Play on any card to hear it through the SFX bus.</p>
+        </div>
+        <div class="grid" id="events"></div>
+      </section>
+    </main>
+
+    <script type="module" src="./audio.ts"></script>
+  </body>
+</html>
