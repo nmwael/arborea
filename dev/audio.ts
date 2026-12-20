@@ -1,10 +1,10 @@
 import { createAudioEngine, type AudioBus } from "../src/audio/engine";
 import { AUDIO_EVENTS, EVENT_SPECS, type AudioEventName, type AudioEventSpec } from "../src/audio/specs";
 import {
+  ISLAND_SCORE_NAMES,
   SCORE_NAMES,
   SCORE_SPECS,
   scoreDurationSeconds,
-  type IslandScoreName,
   type ScoreName,
 } from "../src/audio/scores";
 import { ISLAND_SCENARIOS } from "../src/content/lore/islandScenarios";
@@ -169,15 +169,13 @@ for (const name of SCORE_NAMES) {
 }
 
 // Island scores section
-const islandScoreNames = ["saltwatch", "thornhollow", "emberfall", "stillmere", "bonegate", "glassharbor", "mournhaven", "briarwick", "highmarch", "lumenfall"] as const;
-
-for (const name of islandScoreNames) {
+for (const name of ISLAND_SCORE_NAMES) {
   const card = document.createElement("article");
   card.className = "card is-island";
 
   const title = document.createElement("h3");
   title.className = "card-title";
-  title.textContent = name.replace(/[A-Z]/g, " $&").trim();
+  title.textContent = name.charAt(0).toUpperCase() + name.slice(1);
 
   const id = document.createElement("p");
   id.className = "card-spec";
@@ -195,7 +193,7 @@ for (const name of islandScoreNames) {
   playButton.setAttribute("aria-label", `Play ${name} island score`);
   playButton.addEventListener("click", () => {
     enableAudio();
-    audio.playIslandScore(name as IslandScoreName);
+    audio.playIslandScore(name);
     syncStatus();
     pulse(card);
   });

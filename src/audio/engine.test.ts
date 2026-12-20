@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createAudioEngine } from './engine';
-import { SCORE_SPECS, ISLAND_SCORE_NAMES } from './scores';
+import { SCORE_SPECS, ISLAND_SCORE_NAMES, type IslandScoreName, type ScoreName } from './scores';
 
 describe('Audio Engine', () => {
   it('playIslandScore works with all island names', () => {
@@ -13,7 +12,14 @@ describe('Audio Engine', () => {
   });
 
   it('ScoreDef has required fields for all scores', () => {
-    const allScores = [...ISLAND_SCORE_NAMES, 'intro', 'exploration', 'combat', 'death', 'victory'];
+    const allScores: (ScoreName | IslandScoreName)[] = [
+      ...ISLAND_SCORE_NAMES,
+      'intro',
+      'exploration',
+      'combat',
+      'death',
+      'victory',
+    ];
     for (const name of allScores) {
       const spec = SCORE_SPECS[name];
       expect(spec).toBeDefined();

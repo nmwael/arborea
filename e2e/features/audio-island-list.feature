@@ -4,14 +4,12 @@ Feature: Island score list on audio workbench
   So that I can verify all island scores are available
 
   Background:
-    Given I open the audio workbench at http://localhost:5173/dev/audio.html
+    Given I open the audio workbench
     And the page has loaded
 
   Scenario: Island scores are displayed in the scores section
     Then the scores section contains island cards
     And there are island cards for each known island
 
-  Scenario: Each island card has a play button
-    Given I open the audio workbench at http://localhost:5173/dev/audio.html
-    When the page loads
+  Scenario: Each island card has a Play button
     Then each island card has a "Play" button
