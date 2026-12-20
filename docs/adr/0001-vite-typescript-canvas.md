@@ -5,7 +5,7 @@
 
 ## Context
 
-Arborea is a browser-only dungeon crawler inspired by Ishar. The workspace started empty. We need fast iteration inside a Zed devcontainer, straightforward testing, and a static build with no server-side component.
+Arborea is a browser-only dungeon crawler inspired by *Ishar 2: Messenger of Doom*. The workspace started empty. We need fast iteration inside a Zed devcontainer, straightforward testing, and a static build with no server-side component.
 
 ## Decision
 

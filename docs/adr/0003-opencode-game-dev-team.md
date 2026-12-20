@@ -1,7 +1,7 @@
 # 0003: OpenCode game-dev team with file ownership
 
 - Date: 2026-12-20
-- Status: Accepted
+- Status: Superseded by [0006](0006-persona-skills-instead-of-subagents.md)
 
 ## Context
 

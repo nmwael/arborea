@@ -27,7 +27,7 @@ We will render walls with a DDA-style grid raycaster in Canvas 2D, using the sam
 ## Alternatives considered
 
 - WebGL/Three.js — better 3D, but a much larger first step.
-- Tiled top-down view — simpler, but loses the Ishar-inspired first-person framing.
+- Tiled top-down view — simpler, but loses the Ishar 2-inspired first-person framing.
 
 ## Validation
 

@@ -1,5 +1,5 @@
 {
-  "name": "Arborea - Ishar-inspired browser game",
+  "name": "Arborea - Ishar 2-inspired browser game",
   "build": {
     "dockerfile": "Dockerfile"
   },

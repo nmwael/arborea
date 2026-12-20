@@ -1,6 +1,6 @@
 # Arborea
 
-Development container and starter project for a browser dungeon crawler inspired by Ishar.
+Development container and starter project for a browser dungeon crawler inspired by *Ishar 2: Messenger of Doom*.
 
 ## Open in Zed
 
@@ -47,19 +47,22 @@ In Zed, you can also run the tasks from the command palette with **task: spawn**
 
 The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system packages there. VS Code customizations are also included for compatibility.
 
-## OpenCode game-dev team
+## OpenCode personas
 
-Run `opencode` inside the container. The default agent is `director`, which plans, delegates, and integrates. Specialized subagents own narrow areas: `gameplay`, `renderer`, `ui`, `level`, `sound`, `narrative`, `qa`, and `tooling`. Ownership rules live in `AGENTS.md`.
+Run `opencode` inside the container. The built-in `build` agent is the default. There are no custom agents or subagents; disciplines are lightweight, on-demand persona skills that load only when needed. Ownership rules live in `AGENTS.md`.
+
+Available personas: `director`, `developer`, `ui`, `content`, `sound`, `qa`, and `tooling`. Start with `@persona-director` for ambiguous work, or switch with `/persona <role>`.
 
 Useful commands:
 
-- `/team-brief <request>` — plan and delegate a scoped slice.
+- `/persona <role>` — adopt one persona for this task.
+- `/team-brief <request>` — director produces a scoped brief and persona sequence.
 - `/team-review <scope>` — QA review.
 - `/playtest <focus>` — Playwright browser smoke test.
 - `/adr <decision>` — draft an Architecture Decision Record.
 - `/changelog <change>` — update `CHANGELOG.md`.
 
-Useful skills are auto-discovered from `.opencode/skills/`: `adr`, `changelog`, `game-slice`, `game-feel`, `game-ui-ux`, `web-audio`, `raycaster`, `playtest`, and `content-originality`. Research notes are in `docs/research/opencode-skills.md`.
+Task skills are auto-discovered from `.opencode/skills/`: `game-slice`, `game-feel`, `game-ui-ux`, `web-audio`, `raycaster`, `playtest`, `content-originality`, `adr`, and `changelog`. Persona skills use the `persona-*` prefix. Research notes are in `docs/research/opencode-skills.md`.
 
 ## Decisions and history
 
