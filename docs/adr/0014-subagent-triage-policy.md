@@ -38,7 +38,7 @@ We will formalize the work triage policy as a standing team practice:
 - Controlled parallelism: low-risk, well-specified units can be farmed out without risking scope creep.
 - Clear ownership: Tier 1 always owns code, design, and integration; Tier 2 is strictly limited to documented, low-risk content.
 - Quality gates preserved: the director still runs all verification steps before committing; children never bypass the gate.
-- The subagent monitor plugin (`arborea.subagent-monitor`) provides live visibility into child activity.
+- The subagent statusline plugin (`opencode-subagent-statusline`) provides live visibility into child activity in the TUI sidebar.
 
 ### Negative
 

@@ -44,6 +44,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Base-path-aware asset helper `src/systems/assets.ts` (`assetUrl`) with unit tests; production build and preview serve from `/arborea/`.
 - Commit protocol in `docs/commit-protocol.md`: group work into logical clusters (one intent per commit), Conventional Commit messages, per-commit verification gate, dependency ordering, and push-at-boundary cadence; wired into `AGENTS.md` working rule 11.
 - `session-handoff` skill and `/handoff` command: a rolling, gitignored `HANDOFF.md` capturing mission, committed/in-flight state, decisions, and next steps, with proactive suggestions to start a fresh session (`/new`) or compact at cluster boundaries and task switches; new sessions resume from `HANDOFF.md` reconciled against git.
+- Global `cli.json` TUI plugin `opencode-subagent-statusline` for live subagent visibility in the OpenCode sidebar, replacing the local `subagent-monitor` plugin.
 
 ### Changed
 
