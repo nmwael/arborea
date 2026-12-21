@@ -1,4 +1,6 @@
 # AI Portraits — Path A (placeholder / execution plan)
+**Local GPU path (2026-12-21):** On the Windows dev host, the `arborea-gpu` service at `http://host.docker.internal:8188` can generate portraits locally through the RTX 5070. Use the `gpu-inference` skill and `.devcontainer/arborea-portrait.py`; this does not require OpenCode image credits.
+
 
 **Status: 🔒 BLOCKED on OpenCode API balance (2026-12-21).** `OPENCODE_API_KEY` is now set, but the account balance is empty and every image model bills through it. No portraits generated yet. This file is the ready-to-run plan for Path A (AI-generated painterly portraits).
 
