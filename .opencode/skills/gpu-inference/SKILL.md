@@ -13,10 +13,12 @@ Use this skill when asked to generate portraits, companion art, item icons, scen
 
 The host API is available inside the devcontainer at:
 
-- Base: `http://host.docker.internal:8188`
-- Health: `GET /health`
-- Image: `POST /v1/images/generate`
-- Audio: `POST /v1/audio/generate`
+- Base (`VGI_API_BASE`): `http://host.docker.internal:8188`
+- Health: `GET $VGI_API_BASE/health`
+- Image (`VGI_IMAGE_URL`): `POST $VGI_API_BASE/v1/images/generate`
+- Audio (`VGI_AUDIO_URL`): `POST $VGI_API_BASE/v1/audio/generate`
+
+`VGI_API_URL` is kept as a backwards-compatible alias for the image endpoint. The base env var covers both audio and visual generation.
 
 Check it first:
 
