@@ -2,6 +2,21 @@
 
 Each island's slice opens with a short, themed scenario that sets mood, gives the player a first hook, and establishes what makes this place different. Scenarios are read from `src/content/lore/islandScenarios.ts`. Keep them dark, restrained, and original — no Ishar 2 names, story, or text.
 
+Detailed per-island scenarios (opening, history, key locations with stable IDs, scenario beats, discovery, hazards, reagent, hooks) live in [`scenarios/`](scenarios/):
+
+| Island | Detailed scenario |
+| --- | --- |
+| Saltwatch | [scenarios/saltwatch.md](scenarios/saltwatch.md) |
+| Briarwick | [scenarios/briarwick.md](scenarios/briarwick.md) |
+| Thornhollow | [scenarios/thornhollow.md](scenarios/thornhollow.md) |
+| Highmarch | [scenarios/highmarch.md](scenarios/highmarch.md) |
+| Emberfall | [scenarios/emberfall.md](scenarios/emberfall.md) |
+| Stillmere | [scenarios/stillmere.md](scenarios/stillmere.md) |
+| Lumenfall | [scenarios/lumenfall.md](scenarios/lumenfall.md) |
+| Bonegate | [scenarios/bonegate.md](scenarios/bonegate.md) |
+| Glassharbor | [scenarios/glassharbor.md](scenarios/glassharbor.md) |
+| Mournhaven | [scenarios/mournhaven.md](scenarios/mournhaven.md) |
+
 ## Scenarios by island
 
 | # | Island | Scenario |
