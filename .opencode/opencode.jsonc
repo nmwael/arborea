@@ -3,7 +3,10 @@
   "default_agent": "build",
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
-    { "action": "subagent", "resource": "*", "effect": "deny" }
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    { "action": "subagent", "resource": "lore-writer", "effect": "allow" },
+    { "action": "subagent", "resource": "docs-worker", "effect": "allow" },
+    { "action": "subagent", "resource": "explore", "effect": "allow" }
   ],
   "experimental": {
     "todo": true
