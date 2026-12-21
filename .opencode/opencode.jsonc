@@ -6,7 +6,8 @@
     { "action": "subagent", "resource": "*", "effect": "deny" },
     { "action": "subagent", "resource": "lore-writer", "effect": "allow" },
     { "action": "subagent", "resource": "docs-worker", "effect": "allow" },
-    { "action": "subagent", "resource": "explore", "effect": "allow" }
+    { "action": "subagent", "resource": "explore", "effect": "allow" },
+    { "action": "subagent", "resource": "subagent-monitor", "effect": "allow" }
   ],
   "experimental": {
     "todo": true

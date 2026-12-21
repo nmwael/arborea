@@ -50,6 +50,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Updated `AGENTS.md`, `README.md`, and the director, developer, and QA persona skills to require a failing Gherkin scenario or unit test before implementation.
 - Added ADRs 0007 (sprite pipeline), 0008 (original UI direction), and 0009 (BDD with Gherkin).
 - Added ADR 0013 recording the logical work cluster commit decision: one intent per commit, Conventional Commits, per-commit verification gates, and push at cluster boundaries.
+- Added ADR 0014 formalizing the sub-agent triage policy: tiered delegation model with Nemotron bolt-e4b sub-agents, scoring axes, and routing rules.
 
 - Refined the inspiration target to *Ishar 2: Messenger of Doom*: first-person exploration, party management, real-time combat, map discovery, and day/night atmosphere, with all content original.
 - Default OpenCode agent is the built-in `build`; subagent use is denied so work stays in one lightweight session.
