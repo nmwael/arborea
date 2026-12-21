@@ -95,6 +95,10 @@ let atlasReady = false;
 let overlay: OverlayKind | null = null;
 let message = "";
 
+// AI-generated companion portraits (downscaled to ~256×256) override the
+// procedural atlas portrait in the party strip. Sourced from public/portraits/.
+const AI_PORTRAIT_URL = "/portraits/wayfarer.png";
+
 const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
 function resize() {
@@ -591,6 +595,8 @@ title.show();
         const atlasUrl = assetUrl("sprites/atlas.png");
         const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
         if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+        // Override with the downscaled AI-generated portrait for the HUD.
+        hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
         for (let slot = 0; slot < PARTY_SLOTS; slot++) {
           hud.setPartyMember({ slot, ...party[slot] });
         }
@@ -637,6 +643,8 @@ title.show();
         const atlasUrl = assetUrl("sprites/atlas.png");
         const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
         if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+        // Override with the downscaled AI-generated portrait for the HUD.
+        hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
         for (let slot = 0; slot < PARTY_SLOTS; slot++) {
           hud.setPartyMember({ slot, ...party[slot] });
         }
@@ -680,6 +688,8 @@ loadSpriteAtlas(assetUrl("sprites/"))
     const atlasUrl = assetUrl("sprites/atlas.png");
     const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
     if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+    // Override with the downscaled AI-generated portrait for the HUD.
+    hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
     for (let slot = 0; slot < PARTY_SLOTS; slot++) {
       hud.setPartyMember({ slot, ...party[slot] });
     }

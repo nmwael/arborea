@@ -36,6 +36,7 @@ export interface HudController {
   setSound(state: SoundState): void;
   onSoundToggle(handler: () => void): void;
   setPortrait(spriteId: string, frame: SpriteFrameRect, atlasUrl: string): void;
+  setPortraitImage(spriteId: string, imageUrl: string): void;
   setGlyph(command: HudCommand, frame: SpriteFrameRect, atlasUrl: string): void;
   setFacing(dir: number): void;
   setMessage(text: string): void;
@@ -180,6 +181,12 @@ export function createHud(): HudController {
       portrait.style.backgroundPosition = `-${frame.x}px -${frame.y}px`;
       portrait.style.width = `${frame.w}px`;
       portrait.style.height = `${frame.h}px`;
+    },
+    setPortraitImage(_spriteId, imageUrl) {
+      portrait.style.backgroundImage = `url("${imageUrl}")`;
+      portrait.style.backgroundPosition = "center";
+      portrait.style.backgroundSize = "cover";
+      portrait.style.backgroundRepeat = "no-repeat";
     },
     setGlyph(command, frame, atlasUrl) {
       const glyph = glyphs.get(command);
