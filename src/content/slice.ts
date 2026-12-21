@@ -79,7 +79,7 @@ export const ENEMIES: readonly EnemyDef[] = [
     hp: 30,
     maxHp: 30,
     spriteId: "saltwatch.wretch",
-    reach: 1.5,
+    reach: 3,
     damage: 15,
     damageIntervalSeconds: 3,
   },
@@ -100,7 +100,7 @@ export const SLICE_MAP: readonly string[] = [
 ];
 
 export const SLICE_SPRITES: readonly SpriteInstance[] = [
-  { id: "saltwatch.wretch", x: 2.5, y: 1.5 },
+  { id: "saltwatch.wretch", x: 4.5, y: 1.5 },
   { id: "reagent.saltglass", x: 3.5, y: 1.5 },
   { id: "prop.bell-stump", x: 3.5, y: 2.5 },
 ];

@@ -14,6 +14,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Pack item use: click a pack item to consume it (Saltglass restores health).
 - HUD command rail gains an Attack command; snapshots expose party, enemies, and pack items.
 - Gherkin stories for combat, portrait damage, and pack item use in `e2e/features/combat.feature`.
+- Entity collision: the player cannot walk through monsters; enemies are solid obstacles blocked by a collision radius.
+- Gherkin story for entity collision in `e2e/features/entity-collision.feature`.
 - Zed-compatible devcontainer with Node 22, Playwright/Chromium, and pinned OpenCode CLI `@opencode/cli` 2.6.6.
 - Vite + TypeScript starter with a canvas first-person grid dungeon raycaster and keyboard movement.
 - Zed project tasks for `dev server`, `build`, `test`, and `test watch`.

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { isWallAt, movePlayer, stepPlayer } from "../src/gameplay/movement";
+import {
+  ENTITY_COLLISION_RADIUS,
+  isEntityAt,
+  isWallAt,
+  movePlayer,
+  stepPlayer,
+} from "../src/gameplay/movement";
 
 const map = [
   "111111",
@@ -58,5 +64,32 @@ describe("player movement", () => {
     );
     expect(strafed.x).toBeCloseTo(1.5, 5);
     expect(strafed.y).toBeCloseTo(2.5, 5);
+  });
+
+  it("reports an entity within the collision radius", () => {
+    const entities = [{ x: 2.5, y: 1.5 }];
+    expect(isEntityAt(entities, 2.5, 1.5)).toBe(true);
+    expect(isEntityAt(entities, 2.2, 1.5)).toBe(true);
+    expect(isEntityAt(entities, 2.1, 1.5)).toBe(false);
+  });
+
+  it("blocks movement into an entity", () => {
+    const entities = [{ x: 2.5, y: 1.5 }];
+    const blocked = movePlayer(
+      map,
+      { x: 1.5, y: 1.5 },
+      1,
+      0,
+      entities,
+    );
+    expect(blocked.x).toBeCloseTo(1.5, 5);
+    expect(blocked.y).toBeCloseTo(1.5, 5);
+  });
+
+  it("still allows movement not toward an entity", () => {
+    const entities = [{ x: 2.5, y: 1.5 }];
+    const free = movePlayer(map, { x: 1.5, y: 1.5 }, 0, 1, entities);
+    expect(free.x).toBeCloseTo(1.5, 5);
+    expect(free.y).toBeCloseTo(2.5, 5);
   });
 });

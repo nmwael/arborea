@@ -167,7 +167,7 @@ function runCommand(command: HudCommand) {
       const enemySprite = sprites.find((s) => s.id === enemy.id);
       const ex = enemySprite?.x ?? 0;
       const ey = enemySprite?.y ?? 0;
-      const inReach = Math.hypot(ex - player.x, ey - player.y) <= 1.5;
+      const inReach = Math.hypot(ex - player.x, ey - player.y) <= enemy.reach;
       if (inReach) {
         const damage = 10;
         enemy.hp = Math.max(0, enemy.hp - damage);
@@ -293,7 +293,20 @@ function update(deltaSeconds: number) {
   if (forward !== 0 || strafe !== 0 || turn !== 0) {
     const previousX = player.x;
     const previousY = player.y;
-    const next = stepPlayer(SLICE_MAP, player, { forward, strafe, turn }, PLAYER_SPEED, deltaSeconds);
+    // Alive enemies are solid obstacles the player cannot pass through.
+    const entities = sprites
+      .filter((sprite) =>
+        enemies.some((enemy) => enemy.id === sprite.id && enemy.alive),
+      )
+      .map((sprite) => ({ x: sprite.x, y: sprite.y }));
+    const next = stepPlayer(
+      SLICE_MAP,
+      player,
+      { forward, strafe, turn },
+      PLAYER_SPEED,
+      deltaSeconds,
+      entities,
+    );
     player.x = next.x;
     player.y = next.y;
     player.dir = next.dir;
