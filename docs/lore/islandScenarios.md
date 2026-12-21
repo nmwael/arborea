@@ -17,6 +17,10 @@ Detailed per-island scenarios (opening, history, key locations with stable IDs, 
 | Glassharbor | [scenarios/glassharbor.md](scenarios/glassharbor.md) |
 | Mournhaven | [scenarios/mournhaven.md](scenarios/mournhaven.md) |
 
+## Companions
+
+Each island's recruitable companions — lore, portrait briefs, starting equipment, gold, and bond hooks — live in [`characters/`](characters/README.md), organized by home island. The full 40-person roster index is in [`characters/README.md`](characters/README.md).
+
 ## Scenarios by island
 
 | # | Island | Scenario |
