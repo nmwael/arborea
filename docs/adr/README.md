@@ -18,5 +18,6 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0010](0010-github-pages-alpha-hosting.md) | Host the early alpha on GitHub Pages under /arborea/ | Accepted | 2026-12-20 |
 | [0011](0011-procedural-web-audio.md) | Procedural Web Audio for sound and music | Accepted | 2026-12-20 |
 | [0012](0012-procedural-music-scores.md) | Procedural music scores with a Morricone palette | Accepted | 2026-12-20 |
+| [0013](0013-logical-work-cluster-commits.md) | Logical work cluster commits | Accepted | 2026-12-21 |
 
 Template: [0000-template.md](0000-template.md)
