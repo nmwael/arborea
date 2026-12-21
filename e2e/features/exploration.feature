@@ -33,9 +33,12 @@ Feature: Exploring the Saltwatch signal room
     When I hold "ArrowDown" for 300 milliseconds
     Then my position has moved west
 
-  Scenario: Arrow keys turn the player
+  Scenario: Arrow left turns the player left
     Given I am at the Saltwatch start facing east
     When I hold "ArrowLeft" for 300 milliseconds
     Then my facing has turned left
+
+  Scenario: Arrow right turns the player right
+    Given I am at the Saltwatch start facing east
     When I hold "ArrowRight" for 600 milliseconds
     Then my facing has turned right

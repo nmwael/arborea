@@ -8,7 +8,6 @@ import {
   PARTY,
   PARTY_SLOTS,
   PICKUP,
-  PLAYER_SPEED,
   PLAYER_START,
   SLICE_MAP,
   SLICE_SPRITES,
@@ -17,7 +16,7 @@ import {
   type PartyMember,
   type EffectKind,
 } from "./content/slice";
-import { isWallAt, stepPlayer, type PlayerPose } from "./gameplay/movement";
+import { isWallAt, type PlayerPose, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { createRaycasterRenderer } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
@@ -32,8 +31,7 @@ const hud = createHud();
 const audio = createAudioEngine();
 const stats: SpriteRenderStats = { visibleSprites: [] };
 
-const player: PlayerPose = { ...PLAYER_START };
-const pressed = new Set<string>();
+let player: PlayerPose = { ...PLAYER_START };
 const sprites: SpriteInstance[] = [...SLICE_SPRITES];
 
 // Mutable party state (slot 0 filled; the rest empty until companions join).
@@ -76,8 +74,6 @@ let overlay: OverlayKind | null = null;
 let message = "";
 
 const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
-const STEP_LENGTH = 0.9;
-let stepDistance = 0;
 
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -241,8 +237,9 @@ window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
   const isMovement = movementKeys.has(key);
   if (isMovement || key === " " || key === "tab" || key === "enter") event.preventDefault();
-  if (isMovement) pressed.add(key);
-  if (event.repeat && !isMovement) return;
+
+  // Non-movement commands ignore key repeats; the first press still fires.
+  if (!isMovement && event.repeat) return;
 
   if (key === "escape") {
     if (overlay !== null) setOverlay(null);
@@ -264,6 +261,60 @@ window.addEventListener("keydown", (event) => {
     if (key === " " || key === "enter") setOverlay(null);
     return;
   }
+
+  // Grid movement: one press moves one tile or turns one compass point.
+  // Key repeats are ignored so holding a key does not keep stepping.
+  if (isMovement) {
+    if (event.repeat) return;
+    const previousX = player.x;
+    const previousY = player.y;
+    // Alive enemies are solid obstacles the player cannot pass through.
+    const entities = sprites
+      .filter((sprite) =>
+        enemies.some((enemy) => enemy.id === sprite.id && enemy.alive),
+      )
+      .map((sprite) => ({ x: sprite.x, y: sprite.y }));
+    let didMove = false;
+    let didTurn = false;
+    if (key === "w" || key === "arrowup") {
+      const next = stepForward(SLICE_MAP, player, entities);
+      player.x = next.x;
+      player.y = next.y;
+      didMove = true;
+    } else if (key === "s" || key === "arrowdown") {
+      const next = stepBackward(SLICE_MAP, player, entities);
+      player.x = next.x;
+      player.y = next.y;
+      didMove = true;
+    } else if (key === "a") {
+      const next = stepStrafeLeft(SLICE_MAP, player, entities);
+      player.x = next.x;
+      player.y = next.y;
+      didMove = true;
+    } else if (key === "d") {
+      const next = stepStrafeRight(SLICE_MAP, player, entities);
+      player.x = next.x;
+      player.y = next.y;
+      didMove = true;
+    } else if (key === "arrowleft") {
+      player = turnLeft(player);
+      didTurn = true;
+    } else if (key === "arrowright") {
+      player = turnRight(player);
+      didTurn = true;
+    }
+    if (didMove) {
+      discoverAround(player.x, player.y);
+      if (player.x !== previousX || player.y !== previousY) {
+        audio.play("footstep:stone");
+      }
+    }
+    if (didMove || didTurn) {
+      hud.setFacing(player.dir);
+    }
+    return;
+  }
+
   if (key === " " || key === "space") {
     runCommand("interact");
   } else if (key === "enter") {
@@ -279,47 +330,13 @@ window.addEventListener("keydown", (event) => {
     hud.setPartyMember({ slot, ...party[slot] });
   }
 });
-
-window.addEventListener("keyup", (event) => pressed.delete(event.key.toLowerCase()));
 window.addEventListener("resize", resize);
 
-function update(deltaSeconds: number) {
+function update() {
   if (overlay !== null) return;
-  const forward =
-    (pressed.has("w") || pressed.has("arrowup") ? 1 : 0) -
-    (pressed.has("s") || pressed.has("arrowdown") ? 1 : 0);
-  const strafe = (pressed.has("d") ? 1 : 0) - (pressed.has("a") ? 1 : 0);
-  const turn = (pressed.has("arrowright") ? 1 : 0) - (pressed.has("arrowleft") ? 1 : 0);
-  if (forward !== 0 || strafe !== 0 || turn !== 0) {
-    const previousX = player.x;
-    const previousY = player.y;
-    // Alive enemies are solid obstacles the player cannot pass through.
-    const entities = sprites
-      .filter((sprite) =>
-        enemies.some((enemy) => enemy.id === sprite.id && enemy.alive),
-      )
-      .map((sprite) => ({ x: sprite.x, y: sprite.y }));
-    const next = stepPlayer(
-      SLICE_MAP,
-      player,
-      { forward, strafe, turn },
-      PLAYER_SPEED,
-      deltaSeconds,
-      entities,
-    );
-    player.x = next.x;
-    player.y = next.y;
-    player.dir = next.dir;
-    discoverAround(player.x, player.y);
-    const moved = Math.hypot(player.x - previousX, player.y - previousY);
-    if (moved > 0) {
-      stepDistance += moved;
-      if (stepDistance >= STEP_LENGTH) {
-        stepDistance -= STEP_LENGTH;
-        audio.play("footstep:stone");
-      }
-    }
-  }
+  // Movement is now discrete and driven by keydown presses (one tile or one
+  // turn per press). The frame loop only drives the realtime enemy damage
+  // tick and HUD facing updates.
   hud.setFacing(player.dir);
 
   // Realtime enemy damage: any alive enemy in reach strikes the active party
@@ -379,7 +396,7 @@ function loop(now: number) {
   const deltaSeconds = Math.min((now - lastFrame) / 1000, 0.05);
   lastFrame = now;
   elapsedSeconds += deltaSeconds;
-  update(deltaSeconds);
+  update();
   render();
   requestAnimationFrame(loop);
 }

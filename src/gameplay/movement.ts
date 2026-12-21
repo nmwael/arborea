@@ -67,3 +67,83 @@ export function stepPlayer(
   const moved = movePlayer(map, pose, forwardX + strafeX, forwardY + strafeY, entities);
   return { x: moved.x, y: moved.y, dir };
 }
+
+// One grid tile (one dungeon cell) per step press.
+export const GRID_TILE = 1;
+// One compass-point turn per press (45 degrees).
+export const TURN_STEP = Math.PI / 4;
+
+function applyMove(
+  map: readonly string[],
+  pose: PlayerPose,
+  deltaX: number,
+  deltaY: number,
+  entities: readonly { x: number; y: number }[] = [],
+): PlayerPose {
+  const moved = movePlayer(map, pose, deltaX, deltaY, entities);
+  return { ...pose, x: moved.x, y: moved.y };
+}
+
+export function stepForward(
+  map: readonly string[],
+  pose: PlayerPose,
+  entities: readonly { x: number; y: number }[] = [],
+): PlayerPose {
+  return applyMove(
+    map,
+    pose,
+    Math.cos(pose.dir) * GRID_TILE,
+    Math.sin(pose.dir) * GRID_TILE,
+    entities,
+  );
+}
+
+export function stepBackward(
+  map: readonly string[],
+  pose: PlayerPose,
+  entities: readonly { x: number; y: number }[] = [],
+): PlayerPose {
+  return applyMove(
+    map,
+    pose,
+    -Math.cos(pose.dir) * GRID_TILE,
+    -Math.sin(pose.dir) * GRID_TILE,
+    entities,
+  );
+}
+
+export function stepStrafeLeft(
+  map: readonly string[],
+  pose: PlayerPose,
+  entities: readonly { x: number; y: number }[] = [],
+): PlayerPose {
+  return applyMove(
+    map,
+    pose,
+    Math.sin(pose.dir) * GRID_TILE,
+    -Math.cos(pose.dir) * GRID_TILE,
+    entities,
+  );
+}
+
+export function stepStrafeRight(
+  map: readonly string[],
+  pose: PlayerPose,
+  entities: readonly { x: number; y: number }[] = [],
+): PlayerPose {
+  return applyMove(
+    map,
+    pose,
+    -Math.sin(pose.dir) * GRID_TILE,
+    Math.cos(pose.dir) * GRID_TILE,
+    entities,
+  );
+}
+
+export function turnLeft(pose: PlayerPose): PlayerPose {
+  return { ...pose, dir: pose.dir - TURN_STEP };
+}
+
+export function turnRight(pose: PlayerPose): PlayerPose {
+  return { ...pose, dir: pose.dir + TURN_STEP };
+}

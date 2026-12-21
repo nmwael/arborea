@@ -30,24 +30,37 @@ Given("I am at the Saltwatch start facing east", async ({ page }) => {
 });
 
 When("I hold {string} for {int} milliseconds", async ({ page }, key: string, ms: number) => {
-  await page.keyboard.down(key);
+  await page.keyboard.down(toPlaywrightKey(key));
   await page.waitForTimeout(ms);
-  await page.keyboard.up(key);
+  await page.keyboard.up(toPlaywrightKey(key));
 });
 
+// Playwright expects capitalized arrow key names ("ArrowLeft"), while our
+// handler lowercases event.key. Map the player-friendly lowercase names.
+function toPlaywrightKey(key: string): string {
+  const map: Record<string, string> = {
+    arrowleft: "ArrowLeft",
+    arrowright: "ArrowRight",
+    arrowup: "ArrowUp",
+    arrowdown: "ArrowDown",
+  };
+  return map[key] ?? key;
+}
+
 When("I press {string}", async ({ page }, key: string) => {
-  await page.keyboard.press(key);
+  await page.keyboard.press(toPlaywrightKey(key));
 });
 
 When("I walk to the Saltglass shard and interact", async ({ page }) => {
-  await page.keyboard.down("w");
-  try {
-    await expect
-      .poll(async () => (await snapshot(page)).x, { timeout: 4000 })
-      .toBeGreaterThan(2.55);
-  } finally {
-    await page.keyboard.up("w");
-  }
+  // Step movement: press W repeatedly until within reach of Saltglass (x=3.5).
+  await expect
+    .poll(async () => {
+      await page.keyboard.press("w");
+      return (await snapshot(page)).x;
+    },
+    { timeout: 5000, message: "could not reach the Saltglass shard" },
+  )
+    .toBeGreaterThan(2.55);
   await page.keyboard.press("Space");
 });
 
@@ -82,6 +95,12 @@ Then("my position is still at the Saltwatch start", async ({ page }) => {
   const state = await snapshot(page);
   expect(state.x).toBeCloseTo(1.5, 1);
   expect(state.y).toBeCloseTo(1.5, 1);
+});
+
+Then("my position is at {float} by {float}", async ({ page }, x: number, y: number) => {
+  const state = await snapshot(page);
+  expect(state.x).toBeCloseTo(x, 1);
+  expect(state.y).toBeCloseTo(y, 1);
 });
 
 Then("I am still standing on a floor tile", async ({ page }) => {

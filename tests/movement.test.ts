@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
   ENTITY_COLLISION_RADIUS,
+  GRID_TILE,
+  TURN_STEP,
   isEntityAt,
   isWallAt,
   movePlayer,
+  stepForward,
+  stepBackward,
+  stepStrafeLeft,
+  stepStrafeRight,
   stepPlayer,
+  turnLeft,
+  turnRight,
 } from "../src/gameplay/movement";
 
 const map = [
@@ -91,5 +99,73 @@ describe("player movement", () => {
     const free = movePlayer(map, { x: 1.5, y: 1.5 }, 0, 1, entities);
     expect(free.x).toBeCloseTo(1.5, 5);
     expect(free.y).toBeCloseTo(2.5, 5);
+  });
+
+  describe("grid step movement", () => {
+    const openMap = [
+      "11111",
+      "10001",
+      "10001",
+      "10001",
+      "11111",
+    ];
+
+    it("steps forward one tile along the facing direction", () => {
+      const result = stepForward(openMap, { x: 1.5, y: 1.5, dir: 0 });
+      expect(result.x).toBeCloseTo(2.5, 5);
+      expect(result.y).toBeCloseTo(1.5, 5);
+      expect(result.dir).toBeCloseTo(0, 5);
+    });
+
+    it("steps backward one tile along the facing direction", () => {
+      const result = stepBackward(openMap, { x: 2.5, y: 1.5, dir: 0 });
+      expect(result.x).toBeCloseTo(1.5, 5);
+      expect(result.y).toBeCloseTo(1.5, 5);
+    });
+
+    it("steps left when strafing left", () => {
+      const result = stepStrafeLeft(openMap, { x: 2.5, y: 2.5, dir: 0 });
+      expect(result.x).toBeCloseTo(2.5, 5);
+      expect(result.y).toBeCloseTo(1.5, 5);
+    });
+
+    it("steps right when strafing right", () => {
+      const result = stepStrafeRight(openMap, { x: 2.5, y: 2.5, dir: 0 });
+      expect(result.x).toBeCloseTo(2.5, 5);
+      expect(result.y).toBeCloseTo(3.5, 5);
+    });
+
+    it("turns left one compass point", () => {
+      const result = turnLeft({ x: 2.5, y: 2.5, dir: 0 });
+      expect(result.dir).toBeCloseTo(-TURN_STEP, 5);
+      expect(result.x).toBeCloseTo(2.5, 5);
+      expect(result.y).toBeCloseTo(2.5, 5);
+    });
+
+    it("turns right one compass point", () => {
+      const result = turnRight({ x: 2.5, y: 2.5, dir: 0 });
+      expect(result.dir).toBeCloseTo(TURN_STEP, 5);
+      expect(result.x).toBeCloseTo(2.5, 5);
+      expect(result.y).toBeCloseTo(2.5, 5);
+    });
+
+    it("does not move forward into a wall", () => {
+      // Wall at x=4, y=1 blocks movement from (3.5, 1.5) facing east.
+      const result = stepForward(openMap, { x: 3.5, y: 1.5, dir: 0 });
+      expect(result.x).toBeCloseTo(3.5, 5);
+      expect(result.y).toBeCloseTo(1.5, 5);
+    });
+
+    it("does not move forward into an entity", () => {
+      const entities = [{ x: 2.5, y: 1.5 }];
+      const result = stepForward(openMap, { x: 1.5, y: 1.5, dir: 0 }, entities);
+      expect(result.x).toBeCloseTo(1.5, 5);
+      expect(result.y).toBeCloseTo(1.5, 5);
+    });
+
+    it("GRID_TILE is one cell and TURN_STEP is one compass point", () => {
+      expect(GRID_TILE).toBe(1);
+      expect(TURN_STEP).toBeCloseTo(Math.PI / 4, 5);
+    });
   });
 });
