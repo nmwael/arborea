@@ -1,11 +1,31 @@
 import type { SpriteFrameRect } from "../render/spriteAtlas";
+import type { PackItem } from "../content/slice";
 
-export type HudCommand = "interact" | "first-aid" | "map" | "pack";
+export type EffectKind = "none" | "damage" | "heal" | "fallen";
+
+export type HudCommand = "interact" | "attack" | "first-aid" | "map" | "pack";
 export type OverlayKind = "map" | "pack";
 
 export interface SoundState {
   muted: boolean;
   supported: boolean;
+}
+
+export interface PartyMemberView {
+  slot: number;
+  name: string;
+  hp: number;
+  maxHp: number;
+  alive: boolean;
+  effect: EffectKind;
+}
+
+export interface EnemyView {
+  id: string;
+  name: string;
+  hp: number;
+  maxHp: number;
+  alive: boolean;
 }
 
 export interface HudController {
@@ -17,7 +37,10 @@ export interface HudController {
   setGlyph(command: HudCommand, frame: SpriteFrameRect, atlasUrl: string): void;
   setFacing(dir: number): void;
   setMessage(text: string): void;
-  setPack(items: readonly string[]): void;
+  setPartyMember(view: PartyMemberView): void;
+  setPortraitEffect(slot: number, kind: EffectKind): void;
+  setEnemy(view: EnemyView): void;
+  setPackItems(items: readonly PackItem[]): void;
   setMap(
     map: readonly string[],
     playerX: number,
@@ -27,10 +50,11 @@ export interface HudController {
   showOverlay(kind: OverlayKind | null): void;
   activeOverlay(): OverlayKind | null;
   onCommand(handler: (command: HudCommand) => void): void;
+  onPackItemUse(handler: (id: string) => void): void;
 }
 
 const COMPASS_POINTS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"] as const;
-const COMMANDS: readonly HudCommand[] = ["interact", "first-aid", "map", "pack"];
+const COMMANDS: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
 
 function requireElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -51,6 +75,12 @@ export function createHud(): HudController {
   const packList = requireElement<HTMLElement>("#pack-list");
   const portrait = requireElement<HTMLElement>(".portrait[data-portrait]");
 
+  const partySlots = new Map<number, HTMLElement>();
+  for (let slot = 0; slot < 5; slot++) {
+    const slotEl = requireElement<HTMLElement>(`.party-slot[data-slot="${slot}"]`);
+    partySlots.set(slot, slotEl);
+  }
+
   const glyphs = new Map<HudCommand, HTMLElement>();
   for (const command of COMMANDS) {
     glyphs.set(command, requireElement<HTMLElement>(`.command-glyph[data-glyph="${command}"]`));
@@ -60,13 +90,15 @@ export function createHud(): HudController {
   let currentOverlay: OverlayKind | null = null;
   let lastFacing = "";
   let lastMessage: string | null = null;
-  let packItems: readonly string[] = [];
+  let packItems: readonly PackItem[] = [];
   let mapState: {
     map: readonly string[];
     playerX: number;
     playerY: number;
     discovered: ReadonlySet<string>;
   } | null = null;
+  const effectTimers = new Map<number, ReturnType<typeof setTimeout>>();
+  let packItemUseHandler: ((id: string) => void) | null = null;
 
   function renderPack() {
     packList.replaceChildren();
@@ -80,7 +112,12 @@ export function createHud(): HudController {
     for (const item of packItems) {
       const entry = document.createElement("div");
       entry.className = "pack-item";
-      entry.textContent = item;
+      entry.dataset.itemId = item.id;
+      entry.textContent = item.quantity > 1 ? `${item.name} ×${item.quantity}` : item.name;
+      if (packItemUseHandler) {
+        const useHandler = packItemUseHandler;
+        entry.addEventListener("click", () => useHandler(item.id));
+      }
       packList.append(entry);
     }
   }
@@ -162,7 +199,80 @@ export function createHud(): HudController {
       lastMessage = text;
       messageElement.textContent = text;
     },
-    setPack(items) {
+    setPartyMember({ slot, name, hp, maxHp, alive, effect }) {
+      const slotEl = partySlots.get(slot);
+      if (!slotEl) return;
+      const portraitEl = slotEl.querySelector<HTMLElement>(".portrait");
+      const nameEl = slotEl.querySelector<HTMLElement>(".party-name");
+      const fillEl = slotEl.querySelector<HTMLElement>(".hp-fill");
+      const textEl = slotEl.querySelector<HTMLElement>(".hp-text");
+
+      slotEl.dataset.alive = String(alive);
+      slotEl.classList.toggle("is-active", slot === 0);
+      slotEl.classList.toggle("is-empty", !name);
+      slotEl.classList.toggle("is-fallen", effect === "fallen" || !alive);
+
+      if (portraitEl) {
+        if (effect === "fallen") portraitEl.classList.add("is-fallen");
+        else portraitEl.classList.remove("is-fallen");
+      }
+      if (nameEl) {
+        if (!alive) nameEl.textContent = "Fallen";
+        else if (name) nameEl.textContent = name;
+        else nameEl.textContent = "Empty";
+      }
+      if (fillEl && maxHp > 0) {
+        fillEl.style.width = `${Math.round((hp / maxHp) * 100)}%`;
+      }
+      if (textEl) {
+        textEl.textContent = name ? `${hp} / ${maxHp}` : "";
+      }
+      slotEl.setAttribute(
+        "aria-label",
+        name
+          ? `${name}, ${hp} of ${maxHp} health${alive ? "" : ", fallen"}`
+          : "Empty party slot",
+      );
+    },
+    setPortraitEffect(slot, kind) {
+      const slotEl = partySlots.get(slot);
+      if (!slotEl) return;
+      const portraitEl = slotEl.querySelector<HTMLElement>(".portrait");
+      if (!portraitEl) return;
+
+      // Clear any scheduled flash cleanup for this slot.
+      const previous = effectTimers.get(slot);
+      if (previous) clearTimeout(previous);
+      effectTimers.delete(slot);
+
+      portraitEl.classList.remove("damage-flash");
+
+      if (kind === "damage") {
+        // The wound mark persists until the next effect change (heal / fallen),
+        // so it can be observed reliably — like a wound state on the portrait.
+        portraitEl.classList.add("damage-flash");
+      }
+      if (kind === "heal") {
+        // Brief heal flash, then clear.
+        portraitEl.classList.add("damage-flash");
+        effectTimers.set(
+          slot,
+          setTimeout(() => {
+            portraitEl.classList.remove("damage-flash");
+            effectTimers.delete(slot);
+          }, 600),
+        );
+      }
+      // "fallen" and "none": leave damage-flash removed; setPartyMember owns
+      // the is-fallen visual.
+    },
+    setEnemy(_view) {
+      // Enemy presence and HP are observed through the snapshot; the HUD does
+      // not render an enemy status bar in this slice. Kept for interface
+      // symmetry and future overlay use.
+      void _view;
+    },
+    setPackItems(items) {
       packItems = [...items];
       if (currentOverlay === "pack") renderPack();
     },
@@ -187,6 +297,9 @@ export function createHud(): HudController {
           if (command) handler(command);
         });
       }
+    },
+    onPackItemUse(handler) {
+      packItemUseHandler = handler;
     },
   };
 }

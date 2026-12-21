@@ -300,6 +300,35 @@ kbd {
   background-color: var(--slate-900);
   background-repeat: no-repeat;
   image-rendering: pixelated;
+  transition: border-color 0.2s ease, filter 0.2s ease;
+}
+
+.portrait.damage-flash {
+  animation: damage-flash 0.6s ease-in-out;
+  border-color: var(--blood-500);
+  box-shadow: 0 0 14px var(--blood-500);
+}
+
+.portrait.is-fallen {
+  filter: grayscale(0.6) brightness(0.7);
+  border-color: var(--slate-600);
+  box-shadow: none;
+}
+
+.party-slot.is-fallen {
+  opacity: 0.55;
+}
+
+@keyframes damage-flash {
+  0%,
+  100% {
+    filter: none;
+    border-color: rgba(168, 130, 58, 0.45);
+  }
+  50% {
+    filter: saturate(1.6) brightness(1.25) hue-rotate(-10deg);
+    border-color: var(--blood-500);
+  }
 }
 
 .party-meta {
@@ -427,6 +456,38 @@ kbd {
   border-radius: 50%;
   background: var(--void);
   content: "";
+}
+
+.overlay-button {
+  display: block;
+  width: 100%;
+  padding: 10px 16px;
+  margin-top: 8px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--bone-100);
+  background: var(--slate-800);
+  border: 1px solid var(--brass-300);
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.overlay-button:hover,
+.overlay-button:focus-visible {
+  border-color: var(--brass-500);
+  background: rgba(44, 84, 88, 0.72);
+}
+
+.overlay-button:focus-visible {
+  outline: 2px solid var(--brass-300);
+  outline-offset: 2px;
+}
+
+.overlay-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .pack-list {

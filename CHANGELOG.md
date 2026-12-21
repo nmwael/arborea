@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Real-time combat: attack enemies with `Enter` (or the Attack command), enemies deal damage back on a real-time tick, and defeated enemies are removed from the scene.
+- Party damage feedback: taking damage flashes the active portrait red and drops the HP bar; falling to 0 health marks the member "Fallen" (never by colour alone).
+- Full five-slot party strip (slot 1 active; empty slots shown until companions join).
+- Pack item use: click a pack item to consume it (Saltglass restores health).
+- HUD command rail gains an Attack command; snapshots expose party, enemies, and pack items.
+- Gherkin stories for combat, portrait damage, and pack item use in `e2e/features/combat.feature`.
 - Zed-compatible devcontainer with Node 22, Playwright/Chromium, and pinned OpenCode CLI `@opencode/cli` 2.6.6.
 - Vite + TypeScript starter with a canvas first-person grid dungeon raycaster and keyboard movement.
 - Zed project tasks for `dev server`, `build`, `test`, and `test watch`.

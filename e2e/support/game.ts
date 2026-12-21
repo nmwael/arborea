@@ -8,12 +8,23 @@ export interface GameSnapshot {
   standingOnFloor: boolean;
   sprites: string[];
   visibleSprites: string[];
-  pack: string[];
-  overlay: "map" | "pack" | null;
+  pack: PackItem[];
+  party: PartyMember[];
+  enemies: {
+    id: string;
+    name: string;
+    hp: number;
+    maxHp: number;
+    alive: boolean;
+    nextDamageAt: number;
+  }[];
+  overlay: OverlayKind | null;
   discovered: number;
   message: string;
   hp: number;
   maxHp: number;
+  enemyDamageCount: number;
+  elapsedSeconds: number;
   audio: {
     supported: boolean;
     unlocked: boolean;

@@ -3,10 +3,16 @@ export interface PlayerStats {
   maxHp: number;
 }
 
+export type EffectKind = "none" | "damage" | "heal" | "fallen";
+
 export interface PartyMember extends PlayerStats {
   name: string;
   portraitSpriteId: string;
+  alive: boolean;
+  effect: EffectKind;
 }
+
+export const PARTY_SLOTS = 5;
 
 export const PLAYER_START = { x: 1.5, y: 1.5, dir: 0 };
 
@@ -22,6 +28,17 @@ export interface SpriteRenderStats {
   visibleSprites: string[];
 }
 
+export interface EnemyDef {
+  id: string;
+  name: string;
+  hp: number;
+  maxHp: number;
+  spriteId: string;
+  reach: number;
+  damage: number;
+  damageIntervalSeconds: number;
+}
+
 export const PLAYER_SPEED = 20;
 export const AREA_NAME = "Saltwatch";
 export const TIME_LABEL = "00:00";
@@ -32,14 +49,41 @@ export const PARTY: readonly PartyMember[] = [
     hp: 100,
     maxHp: 100,
     portraitSpriteId: "ui.portrait.wayfarer",
+    alive: true,
+    effect: "none",
   },
+  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
 ];
 
-export const PICKUP = {
-  spriteId: "reagent.saltglass",
-  itemName: "Saltglass",
-  reach: 1.5,
+export const PACK_CAPACITY = 20;
+
+export interface PackItem {
+  id: string;
+  name: string;
+  quantity: number;
+}
+
+export const PICKUP: PackItem = {
+  id: "reagent.saltglass",
+  name: "Saltglass",
+  quantity: 1,
 } as const;
+
+export const ENEMIES: readonly EnemyDef[] = [
+  {
+    id: "saltwatch.wretch",
+    name: "Wretch",
+    hp: 30,
+    maxHp: 30,
+    spriteId: "saltwatch.wretch",
+    reach: 1.5,
+    damage: 15,
+    damageIntervalSeconds: 3,
+  },
+];
 
 // The Saltwatch signal room: a west–east corridor with a walled-off alcove
 // to the south. The bell-stump rests in the alcove, hidden from the entrance.
@@ -56,7 +100,7 @@ export const SLICE_MAP: readonly string[] = [
 ];
 
 export const SLICE_SPRITES: readonly SpriteInstance[] = [
-  { id: "saltwatch.wretch", x: 4.5, y: 1.5 },
+  { id: "saltwatch.wretch", x: 2.5, y: 1.5 },
   { id: "reagent.saltglass", x: 3.5, y: 1.5 },
   { id: "prop.bell-stump", x: 3.5, y: 2.5 },
 ];

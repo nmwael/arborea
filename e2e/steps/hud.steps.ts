@@ -16,9 +16,9 @@ Then(
   },
 );
 
-Then("the command rail offers Interact, First Aid, Map and Pack", async ({ page }) => {
+Then("the command rail offers Interact, Attack, First Aid, Map and Pack", async ({ page }) => {
   const labels = await page.locator(".command-rail .command-label").allTextContents();
-  expect(labels).toEqual(["Interact", "First Aid", "Map", "Pack"]);
+  expect(labels).toEqual(["Interact", "Attack", "First Aid", "Map", "Pack"]);
 });
 
 Then("the compass reads {string}", async ({ page }, facing: string) => {
@@ -35,7 +35,9 @@ Then("the map shows my discovered tile", async ({ page }) => {
 });
 
 Then("no overlay is open", async ({ page }) => {
-  await expect(page.locator(".overlay:not([hidden])")).toHaveCount(0);
+  // The title screen is a persistent main-menu overlay; the gameplay overlays
+  // (map / pack) should all be closed.
+  await expect(page.locator(".overlay:not([hidden]):not(#title-screen)")).toHaveCount(0);
 });
 
 Then("the pack overlay is open and says the pack is empty", async ({ page }) => {

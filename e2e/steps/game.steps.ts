@@ -144,7 +144,12 @@ Then("the Saltglass shard is removed from the scene", async ({ page }) => {
 
 Then("my pack contains {string}", async ({ page }, item: string) => {
   const state = await snapshot(page);
-  expect(state.pack).toContain(item);
+  expect(state.pack.some((p) => p.name === item || p.id === item)).toBe(true);
+});
+
+Then("my pack does not contain {string}", async ({ page }, item: string) => {
+  const state = await snapshot(page);
+  expect(state.pack.some((p) => p.name === item || p.id === item)).toBe(false);
 });
 
 Then("the HUD message says {string}", async ({ page }, message: string) => {

@@ -1,15 +1,21 @@
 import "./styles/hud.css";
 import { createAudioEngine } from "./audio/engine";
 import type { IslandScoreName, ScoreName } from "./audio/scores";
+import { createTitle } from "./ui/title";
 import {
   AREA_NAME,
+  ENEMIES,
   PARTY,
+  PARTY_SLOTS,
   PICKUP,
   PLAYER_SPEED,
   PLAYER_START,
   SLICE_MAP,
   SLICE_SPRITES,
   TIME_LABEL,
+  type PackItem,
+  type PartyMember,
+  type EffectKind,
 } from "./content/slice";
 import { isWallAt, stepPlayer, type PlayerPose } from "./gameplay/movement";
 import { createRaycasterRenderer } from "./render/raycaster";
@@ -29,17 +35,45 @@ const stats: SpriteRenderStats = { visibleSprites: [] };
 const player: PlayerPose = { ...PLAYER_START };
 const pressed = new Set<string>();
 const sprites: SpriteInstance[] = [...SLICE_SPRITES];
-const pack: string[] = [];
+
+// Mutable party state (slot 0 filled; the rest empty until companions join).
+const party: PartyMember[] = [...PARTY];
+
+// Enemy combatants tracked for realtime damage and player attacks.
+const enemies: {
+  id: string;
+  name: string;
+  hp: number;
+  maxHp: number;
+  alive: boolean;
+  reach: number;
+  damage: number;
+  damageIntervalSeconds: number;
+  // nextDamageAt is in seconds since page load; 0 means "strike on the next
+  // update" so an enemy already in reach opens hostilities promptly.
+  nextDamageAt: number;
+}[] = ENEMIES.map((def) => ({
+  id: def.id,
+  name: def.name,
+  hp: def.hp,
+  maxHp: def.maxHp,
+  alive: true,
+  reach: def.reach,
+  damage: def.damage,
+  damageIntervalSeconds: def.damageIntervalSeconds,
+  nextDamageAt: 0,
+}));
+
+const pack: PackItem[] = [];
 const discovered = new Set<string>();
-const member = PARTY[0];
-const hp = member.hp;
-const maxHp = member.maxHp;
+
+let elapsedSeconds = 0;
+let enemyDamageCount = 0;
 
 let atlas: SpriteAtlas | null = null;
 let atlasReady = false;
 let overlay: OverlayKind | null = null;
 let message = "";
-let elapsedSeconds = 0;
 
 const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 const STEP_LENGTH = 0.9;
@@ -102,7 +136,7 @@ function toggleSound() {
 function setOverlay(kind: OverlayKind | null) {
   overlay = kind;
   if (kind === "map") hud.setMap(SLICE_MAP, player.x, player.y, discovered);
-  if (kind === "pack") hud.setPack(pack);
+  if (kind === "pack") hud.setPackItems(pack);
   hud.showOverlay(kind);
 }
 
@@ -110,24 +144,69 @@ function runCommand(command: HudCommand) {
   if (command === "interact") {
     const index = sprites.findIndex(
       (sprite) =>
-        sprite.id === PICKUP.spriteId &&
-        Math.hypot(sprite.x - player.x, sprite.y - player.y) <= PICKUP.reach,
+        sprite.id === PICKUP.id &&
+        Math.hypot(sprite.x - player.x, sprite.y - player.y) <= PICKUP.quantity * 0.5 + 1,
     );
     if (index >= 0) {
       sprites.splice(index, 1);
-      pack.push(PICKUP.itemName);
-      hud.setPack(pack);
+      const existing = pack.find((item) => item.id === PICKUP.id);
+      if (existing) existing.quantity += PICKUP.quantity;
+      else pack.push({ ...PICKUP });
+      hud.setPackItems(pack);
       audio.play("pickup:saltglass");
-      say(`Picked up ${PICKUP.itemName}.`);
+      say(`Picked up ${PICKUP.name}.`);
     } else {
       audio.play("interact:empty");
       say("Nothing within reach.");
     }
     return;
   }
+  if (command === "attack") {
+    const enemy = enemies.find((e) => e.alive);
+    if (enemy) {
+      const enemySprite = sprites.find((s) => s.id === enemy.id);
+      const ex = enemySprite?.x ?? 0;
+      const ey = enemySprite?.y ?? 0;
+      const inReach = Math.hypot(ex - player.x, ey - player.y) <= 1.5;
+      if (inReach) {
+        const damage = 10;
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        audio.play("combat:hit");
+        say(`You strike the ${enemy.name} for ${damage}.`);
+        hud.setEnemy({
+          id: enemy.id,
+          name: enemy.name,
+          hp: enemy.hp,
+          maxHp: enemy.maxHp,
+          alive: enemy.alive,
+        });
+        if (enemy.hp <= 0) {
+          enemy.alive = false;
+          const index = sprites.findIndex((s) => s.id === enemy.id);
+          if (index >= 0) sprites.splice(index, 1);
+          say(`The ${enemy.name} falls.`);
+        }
+      } else {
+        audio.play("combat:swing");
+        say("Nothing in reach to attack.");
+      }
+    } else {
+      audio.play("combat:swing");
+      say("Nothing in reach to attack.");
+    }
+    return;
+  }
   if (command === "first-aid") {
-    audio.play(hp < maxHp ? "ui:confirm" : "ui:deny");
-    say(hp < maxHp ? "Wounds bound." : "Nothing to treat.");
+    const member = party[0];
+    if (member.hp < member.maxHp) {
+      member.hp = Math.min(member.maxHp, member.hp + 25);
+      audio.play("ui:confirm");
+      say("Wounds bound.");
+    } else {
+      audio.play("ui:deny");
+      say("Nothing to treat.");
+    }
+    hud.setPartyMember({ slot: 0, ...member });
     return;
   }
   if (command === "map") {
@@ -140,6 +219,23 @@ function runCommand(command: HudCommand) {
 }
 
 hud.onCommand(runCommand);
+
+hud.onPackItemUse((id) => {
+  const index = pack.findIndex((p) => p.id === id);
+  if (index < 0) return;
+  const item = pack[index];
+  const member = party[0];
+  if (id === PICKUP.id) {
+    member.hp = Math.min(member.maxHp, member.hp + 25);
+    audio.play("ui:confirm");
+    say(`Used ${item.name}. Health restored.`);
+    hud.setPartyMember({ slot: 0, ...member });
+    hud.setPortraitEffect(0, "heal");
+  }
+  item.quantity -= 1;
+  if (item.quantity <= 0) pack.splice(index, 1);
+  hud.setPackItems(pack);
+});
 
 window.addEventListener("keydown", (event) => {
   const key = event.key.toLowerCase();
@@ -168,14 +264,19 @@ window.addEventListener("keydown", (event) => {
     if (key === " " || key === "enter") setOverlay(null);
     return;
   }
-  if (key === " " || key === "enter") {
+  if (key === " " || key === "space") {
     runCommand("interact");
+  } else if (key === "enter") {
+    runCommand("attack");
   } else if (key === "f") {
     runCommand("first-aid");
   } else if (key === "tab" || key === "1") {
     say("");
+    hud.setPartyMember({ slot: 0, ...party[0] });
   } else if (key === "2" || key === "3" || key === "4" || key === "5") {
+    const slot = Number(key) - 1;
     say("No companion in that slot yet.");
+    hud.setPartyMember({ slot, ...party[slot] });
   }
 });
 
@@ -207,6 +308,39 @@ function update(deltaSeconds: number) {
     }
   }
   hud.setFacing(player.dir);
+
+  // Realtime enemy damage: any alive enemy in reach strikes the active party
+  // member on its damage interval. Uses the frame-clock (elapsedSeconds) so
+  // the timer is deterministic under test.
+  const now = elapsedSeconds;
+  const member = party[0];
+  for (const enemy of enemies) {
+    if (!enemy.alive) continue;
+    const enemySprite = sprites.find((s) => s.id === enemy.id);
+    const ex = enemySprite?.x ?? 0;
+    const ey = enemySprite?.y ?? 0;
+    const inReach = Math.hypot(ex - player.x, ey - player.y) <= enemy.reach;
+    if (!inReach) continue;
+    if (enemy.nextDamageAt === 0) enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
+    if (now >= enemy.nextDamageAt) {
+      enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
+      member.hp = Math.max(0, member.hp - enemy.damage);
+      enemyDamageCount += 1;
+      const effect: EffectKind = member.hp <= 0 ? "fallen" : "damage";
+      member.effect = effect;
+      audio.play("combat:hit");
+      say(`The ${enemy.name} strikes you for ${enemy.damage}.`);
+      hud.setPortraitEffect(0, effect);
+      hud.setPartyMember({ slot: 0, ...member });
+      if (member.hp <= 0) {
+        member.alive = false;
+        member.effect = "fallen";
+        hud.setPartyMember({ slot: 0, ...member });
+        say("You have fallen.");
+      }
+      break;
+    }
+  }
 }
 
 function render() {
@@ -245,7 +379,15 @@ export interface ArboreaSnapshot {
   standingOnFloor: boolean;
   sprites: string[];
   visibleSprites: string[];
-  pack: string[];
+  pack: PackItem[];
+  party: PartyMember[];
+  enemies: {
+    id: string;
+    name: string;
+    hp: number;
+    maxHp: number;
+    alive: boolean;
+  }[];
   overlay: OverlayKind | null;
   discovered: number;
   message: string;
@@ -276,12 +418,16 @@ window.__arborea = {
       standingOnFloor: !isWallAt(SLICE_MAP, Math.floor(player.x), Math.floor(player.y)),
       sprites: sprites.map((sprite) => sprite.id),
       visibleSprites: [...stats.visibleSprites],
-      pack: [...pack],
+      pack,
+      party,
+      enemies: enemies.map((e) => ({ id: e.id, name: e.name, hp: e.hp, maxHp: e.maxHp, alive: e.alive, nextDamageAt: e.nextDamageAt })),
       overlay,
       discovered: discovered.size,
       message,
-      hp,
-      maxHp,
+      hp: party[0].hp,
+      maxHp: party[0].maxHp,
+      enemyDamageCount,
+      elapsedSeconds,
       audio: audio.snapshot(),
     };
   },
@@ -291,20 +437,134 @@ hud.setArea(AREA_NAME);
 hud.setTime(TIME_LABEL);
 hud.setFacing(player.dir);
 hud.onSoundToggle(toggleSound);
+for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+  hud.setPartyMember({ slot, ...party[slot] });
+}
+for (const enemy of enemies) {
+  hud.setEnemy({
+    id: enemy.id,
+    name: enemy.name,
+    hp: enemy.hp,
+    maxHp: enemy.maxHp,
+    alive: enemy.alive,
+  });
+}
+hud.setPackItems(pack);
 window.addEventListener("keydown", unlockAudio);
 window.addEventListener("pointerdown", unlockAudio);
 syncSoundHud();
 discoverAround(player.x, player.y);
 resize();
-requestAnimationFrame(loop);
+const title = createTitle();
+title.show();
+
+  title.onPlay(() => {
+    title.hide();
+    // Re‑run the atlas load so the game starts fresh
+    loadSpriteAtlas(assetUrl("sprites/"))
+      .then(async (loaded) => {
+        atlas = loaded;
+        const atlasUrl = assetUrl("sprites/atlas.png");
+        const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
+        if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+        for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+          hud.setPartyMember({ slot, ...party[slot] });
+        }
+        for (const enemy of enemies) {
+          hud.setEnemy({
+            id: enemy.id,
+            name: enemy.name,
+            hp: enemy.hp,
+            maxHp: enemy.maxHp,
+            alive: enemy.alive,
+          });
+        }
+        const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+        for (const command of commands) {
+          const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
+          if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);
+        }
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        atlasReady = true;
+        // Eagerly attempt to unlock audio when Play is pressed.
+        // If the browser permits autoplay, the context will become running
+        // and the intro score can start immediately.
+        audio.unlock();
+        if (audio.snapshot().unlocked) {
+          audio.playScore("intro"); // chains into exploration loop
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Sprite atlas unavailable; continuing without sprites.", error);
+        say("Sprite atlas unavailable — using fallback view.");
+      });
+  });
+
+  title.onLoad(() => {
+    title.hide();
+    // Re‑run the atlas load for a loaded save
+    loadSpriteAtlas(assetUrl("sprites/"))
+      .then(async (loaded) => {
+        atlas = loaded;
+        const atlasUrl = assetUrl("sprites/atlas.png");
+        const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
+        if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+        for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+          hud.setPartyMember({ slot, ...party[slot] });
+        }
+        for (const enemy of enemies) {
+          hud.setEnemy({
+            id: enemy.id,
+            name: enemy.name,
+            hp: enemy.hp,
+            maxHp: enemy.maxHp,
+            alive: enemy.alive,
+          });
+        }
+        const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+        for (const command of commands) {
+          const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
+          if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);
+        }
+        await new Promise<void>((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        });
+        atlasReady = true;
+        // Eagerly attempt to unlock audio
+        audio.unlock();
+        if (audio.snapshot().unlocked) {
+          audio.playScore("intro");
+        }
+      })
+      .catch((error: unknown) => {
+        console.warn("Sprite atlas unavailable; continuing without sprites.", error);
+        say("Sprite atlas unavailable — using fallback view.");
+      });
+  });
+
+  requestAnimationFrame(loop);
 
 loadSpriteAtlas(assetUrl("sprites/"))
   .then(async (loaded) => {
     atlas = loaded;
     const atlasUrl = assetUrl("sprites/atlas.png");
-    const portraitFrame = resolveFrame(loaded, member.portraitSpriteId, "idle", 0);
-    if (portraitFrame) hud.setPortrait(member.portraitSpriteId, portraitFrame, atlasUrl);
-    const commands: readonly HudCommand[] = ["interact", "first-aid", "map", "pack"];
+    const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
+    if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
+    for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+      hud.setPartyMember({ slot, ...party[slot] });
+    }
+    for (const enemy of enemies) {
+      hud.setEnemy({
+        id: enemy.id,
+        name: enemy.name,
+        hp: enemy.hp,
+        maxHp: enemy.maxHp,
+        alive: enemy.alive,
+      });
+    }
+    const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
     for (const command of commands) {
       const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
       if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);

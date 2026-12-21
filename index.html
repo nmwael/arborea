@@ -6,6 +6,19 @@
     <title>Arborea</title>
   </head>
   <body>
+    <section id="title-screen" class="overlay" hidden aria-label="Title" role="dialog" aria-modal="true">
+      <div class="overlay-panel">
+        <header class="overlay-header">
+          <h1>Arborea</h1>
+          <p>An Ishar 2-inspired browser dungeon crawler</p>
+        </header>
+        <main class="overlay-main">
+          <button id="title-play" class="overlay-button" aria-keyshortcuts="Enter">Play</button>
+          <button id="title-load" class="overlay-button" disabled aria-keyshortcuts="Enter">Load</button>
+        </main>
+      </div>
+    </section>
+
     <canvas id="game" aria-label="First-person view of the Saltwatch signal room"></canvas>
 
     <div id="hud" class="hud">
@@ -40,6 +53,11 @@
           <span class="command-label">Interact</span>
           <kbd>Space</kbd>
         </button>
+        <button type="button" class="command" data-command="attack" aria-keyshortcuts="Enter">
+          <span class="command-glyph" data-glyph="attack"></span>
+          <span class="command-label">Attack</span>
+          <kbd>Enter</kbd>
+        </button>
         <button type="button" class="command" data-command="first-aid" aria-keyshortcuts="F">
           <span class="command-glyph" data-glyph="first-aid"></span>
           <span class="command-label">First Aid</span>
@@ -73,16 +91,16 @@
           </span>
           <kbd class="slot-key">1</kbd>
         </button>
-        <div class="party-slot is-empty" aria-label="Empty party slot">
+        <div class="party-slot is-empty" data-slot="1" aria-label="Empty party slot">
           <span class="party-name">Empty</span>
         </div>
-        <div class="party-slot is-empty" aria-label="Empty party slot">
+        <div class="party-slot is-empty" data-slot="2" aria-label="Empty party slot">
           <span class="party-name">Empty</span>
         </div>
-        <div class="party-slot is-empty" aria-label="Empty party slot">
+        <div class="party-slot is-empty" data-slot="3" aria-label="Empty party slot">
           <span class="party-name">Empty</span>
         </div>
-        <div class="party-slot is-empty" aria-label="Empty party slot">
+        <div class="party-slot is-empty" data-slot="4" aria-label="Empty party slot">
           <span class="party-name">Empty</span>
         </div>
       </footer>
