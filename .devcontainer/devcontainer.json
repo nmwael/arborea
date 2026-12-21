@@ -5,6 +5,7 @@
   },
   "workspaceFolder": "/workspaces/arborea",
   "remoteUser": "root",
+  "runArgs": ["--add-host=host.docker.internal:host-gateway"],
   "forwardPorts": [5173, 5174, 5175],
   "appPort": [5173],
   "portsAttributes": {
@@ -23,7 +24,9 @@
   },
   "remoteEnv": {
     "OPENCODE_API_KEY": "${localEnv:OPENCODE_API_KEY}",
-    "NVIDIA_API_KEY": "${localEnv:NVIDIA_API_KEY}"
+    "NVIDIA_API_KEY": "${localEnv:NVIDIA_API_KEY}",
+    "VGI_API_BASE": "http://host.docker.internal:8188",
+    "VGI_API_URL": "http://host.docker.internal:8188/v1/images/generate"
   },
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "features": {

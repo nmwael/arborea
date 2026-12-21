@@ -1,0 +1,68 @@
+---
+name: GPU Inference
+description: Generate original Arborea portraits, concept art, and audio with the local RTX 5070 GPU API at host.docker.internal:8188. Use for image/audio generation requests.
+---
+
+# GPU Inference
+
+## When to use
+
+Use this skill when asked to generate portraits, companion art, item icons, scene graphics, textures, ambience, music beds, or SFX drafts with the local GPU instead of a remote image provider.
+
+## Server
+
+The host API is available inside the devcontainer at:
+
+- Base: `http://host.docker.internal:8188`
+- Health: `GET /health`
+- Image: `POST /v1/images/generate`
+- Audio: `POST /v1/audio/generate`
+
+Check it first:
+
+```bash
+curl -fsS "$VGI_API_BASE/health" | python3 -m json.tool
+```
+
+## Companion portraits
+
+Generate from an Arborea character brief:
+
+```bash
+python3 .devcontainer/arborea-portrait.py \
+  --character saltwatch/brannoc-tull \
+  --out art/generated/portraits/brannoc-tull.png
+```
+
+The script reads `docs/lore/characters/**/<slug>.md`, applies the dark-fantasy portrait style template from `docs/assets/ai-portraits.md`, calls the local GPU API, and writes the PNG into the repo. It uses `return_base64`, so the file lands in the devcontainer rather than only on the Windows host.
+
+For a one-off prompt:
+
+```bash
+python3 .devcontainer/gpu-api.py image \
+  --prompt "painterly dark-fantasy RPG companion portrait bust, original character, no text" \
+  --out art/generated/portraits/example.png \
+  --width 768 --height 1024
+```
+
+## Audio
+
+```bash
+python3 .devcontainer/gpu-api.py audio \
+  --prompt "dark ambient coastal dungeon drone, low bell, distant tide, loopable" \
+  --out art/generated/audio/saltwatch-ambience.wav \
+  --duration 10
+```
+
+Arborea's runtime audio is procedural Web Audio. Treat generated audio as reference/import candidates; keep all shipped audio original and avoid third-party samples.
+
+## Originality
+
+Only generate original Arborea characters and designs. Ishar-era *style* is fine; no Ishar names, characters, or assets. Follow the `content-originality` skill.
+
+## Success criteria
+
+- Generated files are written inside the repo, not left only on the host.
+- Prompts come from Arborea character briefs or original art briefs.
+- No copyrighted characters, logos, text, or watermarks.
+- `GET /health` reports `ok: true`.
