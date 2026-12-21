@@ -70,14 +70,16 @@ One or two sentences: what we are building or fixing right now.
 1. Gather state: `git status --short`, `git log --oneline -5`, and recall the
    session's decisions. Do not re-read large files just to summarize them.
 2. Write `HANDOFF.md` from the template above.
-3. Suggest how to clear, e.g.:
+3. Push committed clusters (`git push`) so the remote matches the handoff —
+   commit-protocol §5 forbids a branch sitting ahead at a boundary.
+4. Suggest how to clear, e.g.:
 
    > Handoff written to `HANDOFF.md`. To keep this session light:
    > - **`/new`** — start fresh; first message: *"Read HANDOFF.md and continue."*
    > - **Keep going** — OpenCode auto-compacts near the context limit; for a
    >   manual compaction use the command palette (Ctrl+P).
 
-4. Wait for the user; do not run `/new` yourself.
+5. Wait for the user; do not run `/new` yourself.
 
 ## Resuming in a new session
 

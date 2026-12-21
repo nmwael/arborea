@@ -80,7 +80,7 @@ beats, hazards, hooks) so slice authoring has a single source of truth.
 fix(bdd): stop island scenario test from reading stale ISLAND_SCENARIOS
 ```
 
-## 5. Verification gate (per commit, not per session)
+## 5. Verification gate and push (per commit, not per session)
 
 Before each `git commit`:
 
@@ -92,6 +92,20 @@ Before each `git commit`:
   re-run `git status --short` to confirm no cluster leftovers were smuggled in
   and nothing intended was missed.
 - Never weaken a test or skip a gate (`--no-verify`) to get a commit through.
+
+### Push cadence
+
+- Push at every cluster boundary: a committed cluster is green and
+  single-intent, so the remote stays a source of truth and work survives
+  session loss.
+- Always push before suggesting a session clear (`/new`/compact) — unpushed
+  commits are invisible to other checkouts, and `HANDOFF.md` would claim work
+  that never left the machine.
+- Verify with `git status -sb`: no `[ahead N]` may remain at a boundary.
+- Rejected push (non-fast-forward): `git fetch`, rebase the unpushed clusters
+  on top, push again. Never reset or force-push a shared branch;
+  `--force-with-lease` only on your own branch after a deliberate local
+  history rewrite.
 
 ## 6. Size and atomicity
 
@@ -137,4 +151,5 @@ and cluster 4 disappears).
 [ ] each commit: stage exactly its files → run gates → commit → git status check
 [ ] messages follow §4; refs to ADRs/issues in footers
 [ ] nothing left over that belongs to a named cluster
+[ ] pushed at the boundary; no `[ahead N]` left before a session clear
 ```

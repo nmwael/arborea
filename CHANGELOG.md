@@ -42,7 +42,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - GitHub Actions workflow `.github/workflows/deploy.yml` that deploys version tags (`v*`) matching the package version to GitHub Pages.
 - MIT licence in `LICENSE`, with the project version set to `0.1.0-alpha.1`.
 - Base-path-aware asset helper `src/systems/assets.ts` (`assetUrl`) with unit tests; production build and preview serve from `/arborea/`.
-- Commit protocol in `docs/commit-protocol.md`: group work into logical clusters (one intent per commit), Conventional Commit messages, per-commit verification gate, and dependency ordering; wired into `AGENTS.md` working rule 11.
+- Commit protocol in `docs/commit-protocol.md`: group work into logical clusters (one intent per commit), Conventional Commit messages, per-commit verification gate, dependency ordering, and push-at-boundary cadence; wired into `AGENTS.md` working rule 11.
 - `session-handoff` skill and `/handoff` command: a rolling, gitignored `HANDOFF.md` capturing mission, committed/in-flight state, decisions, and next steps, with proactive suggestions to start a fresh session (`/new`) or compact at cluster boundaries and task switches; new sessions resume from `HANDOFF.md` reconciled against git.
 
 ### Changed
