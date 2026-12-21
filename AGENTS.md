@@ -30,6 +30,7 @@ OpenCode uses the built-in `build` agent as the default. There are no custom age
 8. Report back with: persona used, files touched, exported API, integration notes, and risks.
 9. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text.
 10. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md`.
+11. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, verification gate before each commit, never a red tree.
 
 ## Commands
 
