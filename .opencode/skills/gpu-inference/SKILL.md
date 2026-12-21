@@ -58,6 +58,13 @@ python3 .devcontainer/gpu-api.py audio \
 
 Arborea's runtime audio is procedural Web Audio. Treat generated audio as reference/import candidates; keep all shipped audio original and avoid third-party samples.
 
+## Batch work and troubleshooting
+
+- Run batch generation through a versioned script under `scripts/` (ADR 0015), never an inline loop: scripts must skip outputs that already exist and log per-item failures instead of swallowing them.
+- Do NOT call `POST /v1/admin/unload` mid-session. The in-process model reload path can break: models then fail to reload and generation returns HTTP 500 with an empty error. For a clean slate, restart the server process on the host.
+- `Input type (struct c10::Half) and bias type (float) should be the same` means the loaded model instance is corrupted. Restart the host server process; a fresh process loads models correctly.
+- If `/health` is up but a request fails, inspect the response body (e.g. `curl -s -X POST ...`) before retrying; the client scripts surface only the status line.
+
 ## Originality
 
 Only generate original Arborea characters and designs. Ishar-era *style* is fine; no Ishar names, characters, or assets. Follow the `content-originality` skill.
