@@ -33,6 +33,7 @@ OpenCode uses the built-in `build` agent as the default. There are no custom age
 11. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, verification gate before each commit, never a red tree.
 12. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill; suggest `/new` or compaction at cluster boundaries and task switches; new sessions read `HANDOFF.md` first and reconcile it against git.
 13. Sub-agent triage: use the `work-triage` skill to score work units on spec clarity, judgment load, risk area, and independence; route Tier 2 units (clear brief, mechanical, low-risk, independent) to the path-scoped sub-agents `lore-writer` and `docs-worker` on `nemotron-3.5-bolt-e4b`; all code, design, BDD, integration, and commits remain Tier 1 in the primary session. Children never commit or push; the director reviews diffs, runs gates, and commits per the commit protocol.
+14. VS Code CLI: opening individual files with `code <file>` or `code -r <file>` is fine. Never pass folder/directory paths to the `code` CLI (e.g. `code art/generated`) — that can replace the user's current workspace window. Report directory paths in chat instead.
 
 ## Commands
 
