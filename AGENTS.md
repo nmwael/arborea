@@ -31,6 +31,7 @@ OpenCode uses the built-in `build` agent as the default. There are no custom age
 9. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text.
 10. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md`.
 11. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, verification gate before each commit, never a red tree.
+12. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill; suggest `/new` or compaction at cluster boundaries and task switches; new sessions read `HANDOFF.md` first and reconcile it against git.
 
 ## Commands
 
@@ -40,3 +41,4 @@ OpenCode uses the built-in `build` agent as the default. There are no custom age
 - `/playtest <focus>` — QA smoke-tests the browser build with Playwright.
 - `/adr <decision>` — director drafts an Architecture Decision Record.
 - `/changelog <change>` — director updates `CHANGELOG.md`.
+- `/handoff` — write or update `HANDOFF.md` and suggest clearing (`/new`) or compacting the session.

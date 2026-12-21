@@ -7,3 +7,4 @@ test-results/
 .features-gen/
 *.log
 .DS_Store
+HANDOFF.md
