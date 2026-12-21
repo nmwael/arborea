@@ -47,7 +47,9 @@ Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
    ```
 
 5. **Fan out** with the `subagent` tool, at most 3 children in parallel.
-   Children run in the background; collect their reports.
+   Children run in the background; collect their reports. Watch live
+   progress in the TUI footer or with `/subagents` (subagent-monitor
+   plugin).
 6. **Track** running children in `HANDOFF.md` if the session might be cleared
    mid-flight (session-handoff skill).
 
