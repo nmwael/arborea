@@ -11,7 +11,7 @@ Feature: HUD, map and pack overlays
   Scenario: The HUD keeps party, compass and commands visible
     Then the HUD shows the area "Saltwatch"
     And the party strip shows "Wayfarer" with 100 of 100 health
-    And the command rail offers Interact, Attack, First Aid, Map and Pack
+    And the command rail offers Interact, Attack, Ranged, First Aid, Map and Pack
     And the compass reads "E"
 
   Scenario: Opening the map pauses movement and shows discovered ground

@@ -15,6 +15,7 @@ Feature: Combat and party status
     And slots 2 through 5 are empty
 
   Scenario: Attacking the wretch deals damage and can defeat it
+    Given I move closer to the wretch
     When I press "Enter"
     Then the wretch takes damage
     When I keep attacking until the wretch falls

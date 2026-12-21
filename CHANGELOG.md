@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Gherkin story for entity collision in `e2e/features/entity-collision.feature`.
 - Grid step movement: one press moves one tile or turns one compass point (45°); holding a key no longer causes continuous movement.
 - Gherkin stories for grid step movement in `e2e/features/movement.feature`.
+- Monster movement: alive enemies move one tile toward the player on a movement interval, and deal damage only when in melee reach.
+- Range combat: player can melee-attack (Enter, 1.5 tiles) or ranged-attack (R, 6 tiles); enemies damage only at melee reach.
+- Gherkin stories for monster movement and range in `e2e/features/range.feature`.
 - Zed-compatible devcontainer with Node 22, Playwright/Chromium, and pinned OpenCode CLI `@opencode/cli` 2.6.6.
 - Vite + TypeScript starter with a canvas first-person grid dungeon raycaster and keyboard movement.
 - Zed project tasks for `dev server`, `build`, `test`, and `test watch`.

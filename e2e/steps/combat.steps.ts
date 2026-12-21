@@ -14,6 +14,14 @@ Given("the wretch is alive and in reach", async ({ page }) => {
   expect(state.sprites).toContain("saltwatch.wretch");
 });
 
+Given("I move closer to the wretch", async ({ page }) => {
+  // Move two tiles east (1.5 -> 3.5) to be within melee reach (1.5) of the
+  // wretch at x=4.5.
+  await page.keyboard.press("w");
+  await page.keyboard.press("w");
+  await page.waitForTimeout(100);
+});
+
 When("I keep attacking until the wretch falls", async ({ page }) => {
   // Attack repeatedly until the wretch is removed from the scene.
   await expect

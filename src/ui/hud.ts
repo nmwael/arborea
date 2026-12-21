@@ -3,7 +3,7 @@ import type { PackItem } from "../content/slice";
 
 export type EffectKind = "none" | "damage" | "heal" | "fallen";
 
-export type HudCommand = "interact" | "attack" | "first-aid" | "map" | "pack";
+export type HudCommand = "interact" | "attack" | "ranged" | "first-aid" | "map" | "pack";
 export type OverlayKind = "map" | "pack";
 
 export interface SoundState {
@@ -26,6 +26,8 @@ export interface EnemyView {
   hp: number;
   maxHp: number;
   alive: boolean;
+  x: number;
+  y: number;
 }
 
 export interface HudController {
@@ -54,7 +56,7 @@ export interface HudController {
 }
 
 const COMPASS_POINTS = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"] as const;
-const COMMANDS: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+const COMMANDS: readonly HudCommand[] = ["interact", "attack", "ranged", "first-aid", "map", "pack"];
 
 function requireElement<T extends HTMLElement>(selector: string): T {
   const element = document.querySelector<T>(selector);

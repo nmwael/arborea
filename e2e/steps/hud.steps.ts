@@ -16,9 +16,9 @@ Then(
   },
 );
 
-Then("the command rail offers Interact, Attack, First Aid, Map and Pack", async ({ page }) => {
+Then("the command rail offers Interact, Attack, Ranged, First Aid, Map and Pack", async ({ page }) => {
   const labels = await page.locator(".command-rail .command-label").allTextContents();
-  expect(labels).toEqual(["Interact", "Attack", "First Aid", "Map", "Pack"]);
+  expect(labels).toEqual(["Interact", "Attack", "Ranged", "First Aid", "Map", "Pack"]);
 });
 
 Then("the compass reads {string}", async ({ page }, facing: string) => {

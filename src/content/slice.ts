@@ -34,9 +34,16 @@ export interface EnemyDef {
   hp: number;
   maxHp: number;
   spriteId: string;
-  reach: number;
+  // Distance at which the enemy can damage the player (melee reach).
+  meleeReach: number;
+  // Distance at which the player can melee-attack the enemy.
+  playerMeleeReach: number;
+  // Distance at which the player can ranged-attack the enemy.
+  playerRangedReach: number;
   damage: number;
   damageIntervalSeconds: number;
+  // How often the enemy moves one tile toward the player (seconds).
+  moveIntervalSeconds: number;
 }
 
 export const PLAYER_SPEED = 20;
@@ -79,9 +86,12 @@ export const ENEMIES: readonly EnemyDef[] = [
     hp: 30,
     maxHp: 30,
     spriteId: "saltwatch.wretch",
-    reach: 3,
+    meleeReach: 1.5,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
     damage: 15,
     damageIntervalSeconds: 3,
+    moveIntervalSeconds: 3,
   },
 ];
 

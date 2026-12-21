@@ -16,7 +16,7 @@ import {
   type PartyMember,
   type EffectKind,
 } from "./content/slice";
-import { isWallAt, type PlayerPose, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
+import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { createRaycasterRenderer } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
@@ -37,30 +37,52 @@ const sprites: SpriteInstance[] = [...SLICE_SPRITES];
 // Mutable party state (slot 0 filled; the rest empty until companions join).
 const party: PartyMember[] = [...PARTY];
 
-// Enemy combatants tracked for realtime damage and player attacks.
+// Enemy combatants tracked for realtime damage, movement, and player attacks.
 const enemies: {
   id: string;
   name: string;
   hp: number;
   maxHp: number;
   alive: boolean;
-  reach: number;
+  // Distance at which the enemy can damage the player (melee reach).
+  meleeReach: number;
+  // Distance at which the player can melee-attack the enemy.
+  playerMeleeReach: number;
+  // Distance at which the player can ranged-attack the enemy.
+  playerRangedReach: number;
   damage: number;
   damageIntervalSeconds: number;
+  // How often the enemy moves one tile toward the player (seconds).
+  moveIntervalSeconds: number;
+  // Current position, synced with the sprite.
+  x: number;
+  y: number;
   // nextDamageAt is in seconds since page load; 0 means "strike on the next
   // update" so an enemy already in reach opens hostilities promptly.
   nextDamageAt: number;
-}[] = ENEMIES.map((def) => ({
-  id: def.id,
-  name: def.name,
-  hp: def.hp,
-  maxHp: def.maxHp,
-  alive: true,
-  reach: def.reach,
-  damage: def.damage,
-  damageIntervalSeconds: def.damageIntervalSeconds,
-  nextDamageAt: 0,
-}));
+  // nextMoveAt is in seconds since page load; 0 means "move on the next
+  // update".
+  nextMoveAt: number;
+}[] = ENEMIES.map((def) => {
+  const sprite = sprites.find((s) => s.id === def.spriteId);
+  return {
+    id: def.id,
+    name: def.name,
+    hp: def.hp,
+    maxHp: def.maxHp,
+    alive: true,
+    meleeReach: def.meleeReach,
+    playerMeleeReach: def.playerMeleeReach,
+    playerRangedReach: def.playerRangedReach,
+    damage: def.damage,
+    damageIntervalSeconds: def.damageIntervalSeconds,
+    moveIntervalSeconds: def.moveIntervalSeconds,
+    x: sprite?.x ?? 0,
+    y: sprite?.y ?? 0,
+    nextDamageAt: 0,
+    nextMoveAt: 0,
+  };
+});
 
 const pack: PackItem[] = [];
 const discovered = new Set<string>();
@@ -160,10 +182,8 @@ function runCommand(command: HudCommand) {
   if (command === "attack") {
     const enemy = enemies.find((e) => e.alive);
     if (enemy) {
-      const enemySprite = sprites.find((s) => s.id === enemy.id);
-      const ex = enemySprite?.x ?? 0;
-      const ey = enemySprite?.y ?? 0;
-      const inReach = Math.hypot(ex - player.x, ey - player.y) <= enemy.reach;
+      const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+      const inReach = dist <= enemy.playerMeleeReach;
       if (inReach) {
         const damage = 10;
         enemy.hp = Math.max(0, enemy.hp - damage);
@@ -175,6 +195,8 @@ function runCommand(command: HudCommand) {
           hp: enemy.hp,
           maxHp: enemy.maxHp,
           alive: enemy.alive,
+          x: enemy.x,
+          y: enemy.y,
         });
         if (enemy.hp <= 0) {
           enemy.alive = false;
@@ -189,6 +211,41 @@ function runCommand(command: HudCommand) {
     } else {
       audio.play("combat:swing");
       say("Nothing in reach to attack.");
+    }
+    return;
+  }
+  if (command === "ranged") {
+    const enemy = enemies.find((e) => e.alive);
+    if (enemy) {
+      const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+      const inReach = dist <= enemy.playerRangedReach;
+      if (inReach) {
+        const damage = 6;
+        enemy.hp = Math.max(0, enemy.hp - damage);
+        audio.play("combat:swing");
+        say(`You shoot the ${enemy.name} for ${damage}.`);
+        hud.setEnemy({
+          id: enemy.id,
+          name: enemy.name,
+          hp: enemy.hp,
+          maxHp: enemy.maxHp,
+          alive: enemy.alive,
+          x: enemy.x,
+          y: enemy.y,
+        });
+        if (enemy.hp <= 0) {
+          enemy.alive = false;
+          const index = sprites.findIndex((s) => s.id === enemy.id);
+          if (index >= 0) sprites.splice(index, 1);
+          say(`The ${enemy.name} falls.`);
+        }
+      } else {
+        audio.play("combat:swing");
+        say("Too far away to shoot.");
+      }
+    } else {
+      audio.play("combat:swing");
+      say("Too far away to shoot.");
     }
     return;
   }
@@ -319,6 +376,8 @@ window.addEventListener("keydown", (event) => {
     runCommand("interact");
   } else if (key === "enter") {
     runCommand("attack");
+  } else if (key === "r") {
+    runCommand("ranged");
   } else if (key === "f") {
     runCommand("first-aid");
   } else if (key === "tab" || key === "1") {
@@ -339,34 +398,60 @@ function update() {
   // tick and HUD facing updates.
   hud.setFacing(player.dir);
 
-  // Realtime enemy damage: any alive enemy in reach strikes the active party
-  // member on its damage interval. Uses the frame-clock (elapsedSeconds) so
+  // Realtime enemy AI: move toward the player on the move interval, then deal
+  // damage only when in melee reach. Uses the frame-clock (elapsedSeconds) so
   // the timer is deterministic under test.
   const now = elapsedSeconds;
   const member = party[0];
   for (const enemy of enemies) {
     if (!enemy.alive) continue;
-    const enemySprite = sprites.find((s) => s.id === enemy.id);
-    const ex = enemySprite?.x ?? 0;
-    const ey = enemySprite?.y ?? 0;
-    const inReach = Math.hypot(ex - player.x, ey - player.y) <= enemy.reach;
-    if (!inReach) continue;
-    if (enemy.nextDamageAt === 0) enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
-    if (now >= enemy.nextDamageAt) {
-      enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
-      member.hp = Math.max(0, member.hp - enemy.damage);
-      enemyDamageCount += 1;
-      const effect: EffectKind = member.hp <= 0 ? "fallen" : "damage";
-      member.effect = effect;
-      audio.play("combat:hit");
-      say(`The ${enemy.name} strikes you for ${enemy.damage}.`);
-      hud.setPortraitEffect(0, effect);
-      hud.setPartyMember({ slot: 0, ...member });
-      if (member.hp <= 0) {
-        member.alive = false;
-        member.effect = "fallen";
+    const dx = player.x - enemy.x;
+    const dy = player.y - enemy.y;
+    const dist = Math.hypot(dx, dy);
+
+    // Move one tile toward the player on the movement interval.
+    if (enemy.nextMoveAt === 0) enemy.nextMoveAt = now + enemy.moveIntervalSeconds;
+    if (now >= enemy.nextMoveAt && dist > enemy.meleeReach) {
+      enemy.nextMoveAt = now + enemy.moveIntervalSeconds;
+      const stepX = (dx / dist) * GRID_TILE;
+      const stepY = (dy / dist) * GRID_TILE;
+      const nextX = enemy.x + stepX;
+      const nextY = enemy.y + stepY;
+      // Don't move through walls.
+      if (
+        !isWallAt(SLICE_MAP, Math.floor(nextX), Math.floor(nextY)) &&
+        !isWallAt(SLICE_MAP, Math.floor(nextX), Math.floor(enemy.y)) &&
+        !isWallAt(SLICE_MAP, Math.floor(enemy.x), Math.floor(nextY))
+      ) {
+        enemy.x = nextX;
+        enemy.y = nextY;
+        const sprite = sprites.find((s) => s.id === enemy.id);
+        if (sprite) {
+          sprite.x = enemy.x;
+          sprite.y = enemy.y;
+        }
+      }
+    }
+
+    // Deal damage only when in melee reach.
+    if (dist <= enemy.meleeReach) {
+      if (enemy.nextDamageAt === 0) enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
+      if (now >= enemy.nextDamageAt) {
+        enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
+        member.hp = Math.max(0, member.hp - enemy.damage);
+        enemyDamageCount += 1;
+        const effect: EffectKind = member.hp <= 0 ? "fallen" : "damage";
+        member.effect = effect;
+        audio.play("combat:hit");
+        say(`The ${enemy.name} strikes you for ${enemy.damage}.`);
+        hud.setPortraitEffect(0, effect);
         hud.setPartyMember({ slot: 0, ...member });
-        say("You have fallen.");
+        if (member.hp <= 0) {
+          member.alive = false;
+          member.effect = "fallen";
+          hud.setPartyMember({ slot: 0, ...member });
+          say("You have fallen.");
+        }
       }
       break;
     }
@@ -417,6 +502,13 @@ export interface ArboreaSnapshot {
     hp: number;
     maxHp: number;
     alive: boolean;
+    x: number;
+    y: number;
+    meleeReach: number;
+    playerMeleeReach: number;
+    playerRangedReach: number;
+    nextDamageAt: number;
+    nextMoveAt: number;
   }[];
   overlay: OverlayKind | null;
   discovered: number;
@@ -450,7 +542,7 @@ window.__arborea = {
       visibleSprites: [...stats.visibleSprites],
       pack,
       party,
-      enemies: enemies.map((e) => ({ id: e.id, name: e.name, hp: e.hp, maxHp: e.maxHp, alive: e.alive, nextDamageAt: e.nextDamageAt })),
+      enemies: enemies.map((e) => ({ id: e.id, name: e.name, hp: e.hp, maxHp: e.maxHp, alive: e.alive, x: e.x, y: e.y, meleeReach: e.meleeReach, playerMeleeReach: e.playerMeleeReach, playerRangedReach: e.playerRangedReach, nextDamageAt: e.nextDamageAt, nextMoveAt: e.nextMoveAt })),
       overlay,
       discovered: discovered.size,
       message,
@@ -477,6 +569,8 @@ for (const enemy of enemies) {
     hp: enemy.hp,
     maxHp: enemy.maxHp,
     alive: enemy.alive,
+    x: enemy.x,
+    y: enemy.y,
   });
 }
 hud.setPackItems(pack);
@@ -507,9 +601,11 @@ title.show();
             hp: enemy.hp,
             maxHp: enemy.maxHp,
             alive: enemy.alive,
+            x: enemy.x,
+            y: enemy.y,
           });
         }
-        const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+        const commands: readonly HudCommand[] = ["interact", "attack", "ranged", "first-aid", "map", "pack"];
         for (const command of commands) {
           const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
           if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);
@@ -551,9 +647,11 @@ title.show();
             hp: enemy.hp,
             maxHp: enemy.maxHp,
             alive: enemy.alive,
+            x: enemy.x,
+            y: enemy.y,
           });
         }
-        const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+        const commands: readonly HudCommand[] = ["interact", "attack", "ranged", "first-aid", "map", "pack"];
         for (const command of commands) {
           const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
           if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);
@@ -592,9 +690,11 @@ loadSpriteAtlas(assetUrl("sprites/"))
         hp: enemy.hp,
         maxHp: enemy.maxHp,
         alive: enemy.alive,
+        x: enemy.x,
+        y: enemy.y,
       });
     }
-    const commands: readonly HudCommand[] = ["interact", "attack", "first-aid", "map", "pack"];
+    const commands: readonly HudCommand[] = ["interact", "attack", "ranged", "first-aid", "map", "pack"];
     for (const command of commands) {
       const glyphFrame = resolveFrame(loaded, `ui.glyph.${command}`, "idle", 0);
       if (glyphFrame) hud.setGlyph(command, glyphFrame, atlasUrl);

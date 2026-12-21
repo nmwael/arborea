@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import type { PackItem, PartyMember, OverlayKind } from "../src/content/slice";
 
 export interface GameSnapshot {
   atlasReady: boolean;
@@ -16,7 +17,13 @@ export interface GameSnapshot {
     hp: number;
     maxHp: number;
     alive: boolean;
+    x: number;
+    y: number;
+    meleeReach: number;
+    playerMeleeReach: number;
+    playerRangedReach: number;
     nextDamageAt: number;
+    nextMoveAt: number;
   }[];
   overlay: OverlayKind | null;
   discovered: number;
