@@ -1,24 +1,26 @@
 # AI Portraits — Path A (placeholder / execution plan)
 
-**Status: 🔒 BLOCKED on `OPENCODE_API_KEY`.** No portraits generated yet. This file is the ready-to-run plan for Path A (AI-generated painterly portraits). It exists so generation can resume instantly once the key is set — nothing here needs re-deriving.
+**Status: 🔒 BLOCKED on OpenCode API balance (2026-12-21).** `OPENCODE_API_KEY` is now set, but the account balance is empty and every image model bills through it. No portraits generated yet. This file is the ready-to-run plan for Path A (AI-generated painterly portraits).
 
 ## Why it's blocked
 
-The `generate_image` tool can only reach image models in OpenCode's catalog. All three — `opencode/muse-image-2.0`, `opencode/seedream-5.5`, `opencode/grok-imagine-image-2.0` — belong to the `opencode` provider, which authenticates with `OPENCODE_API_KEY`. That key is **unset** in this devcontainer, so every image request returns `Invalid credential`.
+The `generate_image` tool can only reach image models in OpenCode's catalog. All seven — `muse-image-2.0`, `gemini-nano-banana-3`, `minimax-h3-image`, `seedream-5.5`, `gemini-nano-banana-2.1`, `gpt-image-2.5-sunburst`, `grok-imagine-image-2.0` — belong to the `opencode` provider, billed from the OpenCode API balance.
 
-Verified dead-ends (so this isn't revisited blindly):
+Verified dead-ends (2026-12-21, so this isn't revisited blindly):
 
-- The `nvidia` provider (working `NVIDIA_API_KEY`) is **chat-only** — 16 text models, zero image models.
-- A direct probe of the NVIDIA API (`GET /v1/models`) returns 33 models — all LLMs, embeddings, safety guards, a video detector. **No image generation.** (`nvclip` is image *understanding*, not creation.)
+- `opencode/muse-image-2.0` → *"Your balance is empty. Add balance at https://opencode.ai/console/wrk_01KVGCGGWX9XB6AKN7KYBFQ5SY/billing?credits=1, or switch to an OpenCode Go or free model."*
+- `opencode/seedream-5.5` (plan fallback) → same empty-balance error.
+- No free/Go-tier image model exists in the current catalog; every entry is `opencode`-billed.
+- The `nvidia` provider (working `NVIDIA_API_KEY`) is **chat-only** — a direct probe (`GET /v1/models`, 33 models) returns LLMs, embeddings, safety guards, and a video detector, but **no image generation** (`nvclip` is image *understanding*, not creation).
 
-So AI portraits require `OPENCODE_API_KEY`. There is no nvidia route.
+So AI portraits require OpenCode API balance. There is no nvidia route.
 
 ## To unblock
 
-1. Set `OPENCODE_API_KEY` in the local environment you launch the devcontainer from (same place `NVIDIA_API_KEY` is set).
-2. `.devcontainer/devcontainer.json` already maps it — `"OPENCODE_API_KEY": "${localEnv:OPENCODE_API_KEY}"` — so no config change is needed.
-3. Reload the devcontainer.
-4. Work the checklist below.
+1. Add credits at the OpenCode console billing page linked in the error above
+   (`OPENCODE_API_KEY` itself is already set and mapped by the devcontainer).
+2. Or switch to Path B (procedural portraits) — see Related.
+3. Work the checklist below.
 
 ## Plan
 
@@ -41,9 +43,11 @@ Saltwatch (4) · Briarwick (4) · Thornhollow (4) · Highmarch (5) · Emberfall 
 
 Full roster + portrait briefs: [`docs/lore/characters/README.md`](../lore/characters/README.md).
 
-## Execution checklist (once the key is live)
+## Execution checklist (once balance is live)
 
-- [ ] Confirm `OPENCODE_API_KEY` is live — a test `generate_image` call no longer errors.
+- [x] Confirm `OPENCODE_API_KEY` is live — test calls now reach the API and
+      fail on billing, not credentials (2026-12-21).
+- [ ] Add balance; a test `generate_image` call succeeds.
 - [ ] Generate batch 1 — Saltwatch (4) — and validate the style before committing to the rest.
 - [ ] Generate the remaining 36 in island batches.
 - [ ] Post-process all → ~256px 256-colour busts.
@@ -52,6 +56,6 @@ Full roster + portrait briefs: [`docs/lore/characters/README.md`](../lore/charac
 
 ## Related
 
-- Path B (procedural, zero-credential fallback): extend `scripts/export-sprites.mjs` — not started; choose it only if `OPENCODE_API_KEY` is unavailable.
+- Path B (procedural, zero-credential fallback): extend `scripts/export-sprites.mjs` — not started; choose it if balance cannot be added.
 - Character lore + portrait briefs: `docs/lore/characters/`.
 - Master palette (for the procedural/quantize target): `docs/assets/palette.md`.
