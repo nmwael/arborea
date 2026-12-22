@@ -12,6 +12,7 @@ OpenCode commands:
   /triage <request>     Split into units and run them across the persona subagents
   /persona <role> <req> Route one request to one persona subagent
   /idea <text>          Capture an idea in the tracker inbox (no work started)
+  /feedback <text>      Shape look/feel feedback into concrete work (screenshots + questions)
   /groom [focus]        Turn ideas/backlog into ready-to-build tracker items
   /team-brief <req>     Plan units and pipeline only
   /team-review <scope>  QA review       /playtest <focus>  Browser smoke test
@@ -21,6 +22,7 @@ OpenCode commands:
 
 Scripts (scripts/):
   gate.sh               npm test + test:bdd + build; one line per step, logs on disk
+  snap.mjs              Screenshot the game (game|map|pack|all) for feedback and sign-off
   nim-models.mjs        nimstats.aathil.com health -> ranked models, pin check (--check)
   work.sh               list/claim/status work items in docs/work-tracker.md
   install-hooks.sh      link pre-commit (gate) and post-commit (HANDOFF block) hooks

@@ -156,6 +156,13 @@ routing, review, and commits.
   `/team-brief` (plan one request), `/planner` (roadmap stages). Planning
   output is tracker rows and `docs/plans/*.md`, never code.
 - `/next` works only from tracker items, never directly from the inbox.
+- Feedback about how the game looks or feels ("fuller", "floaty", "too
+  dark") is shaped before it is built: `/feedback` (skill
+  `feedback-shaping`). Do not guess what a feeling means.
+- Items marked `sign-off: visual`: after the gate is green, capture an
+  after shot with `node scripts/snap.mjs` (and a before shot from the parent
+  commit's state if you have it), show the paths, and set the item to `done`
+  only when the human approves. Until then it stays `in-progress`.
 
 ## Briefing a subagent
 

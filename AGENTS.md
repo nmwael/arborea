@@ -46,6 +46,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 - `/triage <request>` — split a request into units and run them across the roster.
 - `/persona <role> <request>` — route one request to a single persona subagent.
 - `/idea <text>` — capture an idea in the tracker's Ideas inbox; nothing is started.
+- `/feedback <text>` — shape look-and-feel feedback: screenshot, a few numbered questions, optional variants, then concrete tracker items.
 - `/groom [focus]` — turn inbox ideas and stale backlog into ready-to-build tracker items (and plan docs for big ideas).
 - `/team-brief <request>` — plan units and agent pipeline without executing.
 - `/team-review <scope>` — `qa` reviews and reports findings.
