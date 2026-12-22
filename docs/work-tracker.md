@@ -1,0 +1,100 @@
+# Arborea Work Tracker
+
+Single source of truth for what work exists across all systems. Updated by humans
+and agents at the start and end of each session. Read alongside `SESSION_START.md`
+and `HANDOFF.md`.
+
+Status values: `backlog` | `planned` | `in-progress` | `done` | `blocked`
+Owner values: `human` | `ai` | `unclaimed`
+
+## How to use
+
+- **Human plans work:** add an item (or edit status/owner) and commit.
+- **AI picks up work:** only take items with owner `unclaimed` or `ai`. Never take
+  an item owned by `human` unless the human explicitly releases it.
+- **Claim an item:** run `scripts/work.sh claim <id> human` (or `ai`) and commit.
+- **Session start:** read `SESSION_START.md` first, then this file.
+
+---
+
+## HUD (src/ui/hud.ts, src/styles/)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| HUD-01 | Party strip portrait rendering | HUD | done | ai | `src/ui/hud.ts`, `src/styles/hud.css` |
+| HUD-02 | Title screen overlay (Play/Load) | HUD | planned | unclaimed | `docs/plans/intro-screen.md`, `src/ui/title.ts` |
+| HUD-03 | Compass and map overlay | HUD | backlog | unclaimed | `src/ui/hud.ts` |
+| HUD-04 | Pack overlay (inventory display) | HUD | backlog | unclaimed | `src/ui/hud.ts` |
+
+## Combat (src/gameplay/, src/systems/)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| CMB-01 | Grid step movement (one press = one tile) | Combat | done | ai | `src/gameplay/movement.ts` |
+| CMB-02 | Entity collision (no walking through monsters) | Combat | done | ai | `src/gameplay/movement.ts` |
+| CMB-03 | Real-time combat loop (attacks, damage, pack item use) | Combat | backlog | unclaimed | `src/gameplay/`, `src/systems/` |
+| CMB-04 | Monster movement and range combat | Combat | backlog | unclaimed | `src/gameplay/` |
+| CMB-05 | Combat reach and hit detection tuning | Combat | backlog | unclaimed | `docs/plans/first-attack-slots.md` |
+
+## Gameplay (src/gameplay/, src/systems/, src/main.ts)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| GPL-01 | Save/load system (localStorage, versioned schema) | Gameplay | planned | unclaimed | `src/systems/save.ts`, `docs/plans/intro-screen.md` |
+| GPL-02 | Main.ts wiring — gate input/render behind title state | Gameplay | planned | unclaimed | `src/main.ts`, `docs/plans/intro-screen.md` |
+| GPL-03 | Day/night cycle and atmosphere | Gameplay | backlog | unclaimed | `src/main.ts`, `src/render/` |
+| GPL-04 | Map discovery / fog of war | Gameplay | backlog | unclaimed | `src/render/` |
+
+## Islands (docs/lore/islands.md, docs/lore/scenarios/, docs/lore/characters/)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| ISL-01 | Saltwatch slice — scenario, landmarks, hazard, reagent | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwatch.md` |
+| ISL-02 | Thornhollow slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/thornhollow.md` |
+| ISL-03 | Emberfall slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/emberfall.md` |
+| ISL-04 | Stillmere slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/stillmere.md` |
+| ISL-05 | Bonegate slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/bonegate.md` |
+| ISL-06 | Glassharbor slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/glassharbor.md` |
+| ISL-07 | Mournhaven slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/mournhaven.md` |
+| ISL-08 | Highmarch city slice — shops, inns, commerce | Islands | backlog | unclaimed | `docs/lore/islands.md#highmarch` |
+| ISL-09 | Lumenfall city slice — night market, canals | Islands | backlog | unclaimed | `docs/lore/islands.md#lumenfall` |
+| ISL-10 | Briarwick town slice — forage, market | Islands | backlog | unclaimed | `docs/lore/islands.md#briarwick` |
+| ISL-11 | Archipelago map and routes | Islands | backlog | unclaimed | `docs/lore/archipelago-map.md` |
+
+## Audio (src/audio/, public/audio/)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| AUD-01 | Web Audio engine with gesture-gated unlock | Audio | done | ai | `src/audio/engine.ts` |
+| AUD-02 | Intro + exploration music scores (Morricone palette) | Audio | done | ai | `src/audio/scores.ts` |
+| AUD-03 | Ambience and mute controls | Audio | backlog | unclaimed | `src/audio/` |
+
+## Content (src/content/lore/, items, dialogue)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| CNT-01 | Island scenario content (slice.ts) | Content | done | ai | `src/content/lore/slice.ts` |
+| CNT-02 | Character roster (40 companions by island) | Content | backlog | unclaimed | `docs/lore/characters/README.md` |
+| CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
+
+## Tooling (.devcontainer/, scripts/, opencode.jsonc)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| TOL-01 | Opcode harness scripts (help, diagnose, wt, issue) | Tooling | done | ai | `scripts/` |
+| TOL-02 | Pre-commit verification gate | Tooling | done | ai | `scripts/pre-commit.sh`, `.git/hooks/` |
+| TOL-03 | Post-commit HANDOFF.md auto-update | Tooling | done | ai | `scripts/post-commit.sh`, `.git/hooks/` |
+| TOL-04 | gh CLI in devcontainer | Tooling | done | ai | `.devcontainer/Dockerfile` |
+
+---
+
+## Rules
+
+1. **One owner per item.** If a human wants to work on something, they set owner
+   to `human`. The AI must not touch it until the owner is changed back to
+   `unclaimed` or `ai`.
+2. **Status changes require a commit.** Edit this file, then `git commit` so the
+   change is visible to all sessions.
+3. **Cross-system items** (e.g., title screen touches HUD + Gameplay + Audio)
+   belong to the system that drives the change; note the other systems in Links.
+4. **Size cap:** if a cluster grows past ~10 files, split it into sub-items.

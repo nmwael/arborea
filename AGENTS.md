@@ -23,7 +23,8 @@ OpenCode uses the built-in `thin-delegator` agent as the default. This agent doe
 ## Working rules
 
 1. Start with `@persona-director` for ambiguous or multi-area requests; it chooses the next persona or personas in sequence.
-2. While a persona is active, edit only its ownership area. Report anything outside as an integration note for the director.
+2. Before starting any work, read `SESSION_START.md` and `docs/work-tracker.md`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
+3. While a persona is active, edit only its ownership area. Report anything outside as an integration note for the director.
 3. Load technical skills on demand (`game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
 4. Work test-first and BDD-first: describe player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic), watch it fail, then implement until it passes. Load `bdd-tdd` and `gherkin-stories` before starting.
 5. Prefer new typed modules over growing `src/main.ts`. Define small exported APIs and clear data shapes.
@@ -46,3 +47,4 @@ OpenCode uses the built-in `thin-delegator` agent as the default. This agent doe
 - `/adr <decision>` — director drafts an Architecture Decision Record.
 - `/changelog <change>` — director updates `CHANGELOG.md`.
 - `/handoff` — write or update `HANDOFF.md` and suggest clearing (`/new`) or compacting the session.
+- `/work` — list or claim work items from `docs/work-tracker.md` (see `scripts/work.sh`).
