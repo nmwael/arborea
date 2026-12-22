@@ -84,8 +84,8 @@ fix(bdd): stop island scenario test from reading stale ISLAND_SCENARIOS
 
 Before each `git commit`:
 
-- **Code changed** → `npm test` and `npm run build` pass; add
-  `npm run test:bdd` when gameplay or e2e behavior changed.
+- **Code changed** → `scripts/gate.sh` passes (the pre-commit hook runs it:
+  unit + build always, BDD when gameplay, UI, or e2e files are staged).
 - **Docs/content only** → verify relative links and paths resolve; no build
   required.
 - Stage exactly the cluster: `git add <paths>` or `git add -p`, commit, then
@@ -93,21 +93,19 @@ Before each `git commit`:
   and nothing intended was missed.
 - Never weaken a test or skip a gate (`--no-verify`) to get a commit through.
 
-### Options numbering and tool usage
-All user‑facing options presented in prompts, commands, or scripts must either
-1. give numeric choices (e.g. `1‑5`) that map directly to actions, **or**
-2. invoke the dedicated option tool (e.g. `/help`, `/diagnose`, `/wt`, `/issue`).
-The build agent and any sub‑agents must obey this convention: when a choice is
-required, it shall emit a numbered list and read the user’s numeric response, or
-delegate to the option tool and surface its output. Failure to comply is flagged
-as a protocol violation during the verification gate.
+### Options numbering
+
+When an agent needs the human to choose, it presents a numbered list and acts
+on the numeric reply, or uses a command that does so (`/menu`, `/work`,
+`/nim`). This applies to `build` and to any subagent report that needs a
+decision.
 
 ### Push cadence
-After each commit (once the verification gate has passed), run `git push` to update the remote repository. This per‑commit push ensures the remote is always a source of truth and that unpushed work is not lost across session boundaries.
 
-- Push at every cluster boundary: a committed cluster is green and
-  single-intent, so the remote stays a source of truth and work survives
-  session loss.
+One rule: **push after every cluster commit**, once its gate has passed. A
+cluster commit is green and single-intent, so the remote stays the source of
+truth and work survives session loss. `build` is the only agent that pushes.
+
 - Always push before suggesting a session clear (`/new`/compact) — unpushed
   commits are invisible to other checkouts, and `HANDOFF.md` would claim work
   that never left the machine.
@@ -116,6 +114,8 @@ After each commit (once the verification gate has passed), run `git push` to upd
   on top, push again. Never reset or force-push a shared branch;
   `--force-with-lease` only on your own branch after a deliberate local
   history rewrite.
+- CI (`.github/workflows/ci.yml`) re-runs `scripts/gate.sh` on every push to
+  `main` and on pull requests; a red CI run is fixed before the next cluster.
 
 ## 6. Size and atomicity
 

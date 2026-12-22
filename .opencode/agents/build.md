@@ -172,8 +172,8 @@ send the out-of-scope part to its owner. Never widen permissions to fit.
   tracker, or `HANDOFF.md`. Ask (with a short numbered list of options) only
   for genuine product decisions, items owned by `human`, or anything
   irreversible such as force pushes or deleting history.
-- Commit each green cluster as soon as it is reviewed; push at cluster
-  boundaries per the commit protocol.
+- Commit each green cluster as soon as it is reviewed and push right after
+  it (commit protocol §5). If CI goes red, fixing it is the next unit.
 - At a cluster boundary, if the session is getting heavy, write
   `HANDOFF.md` (`session-handoff` skill) and suggest `/new`.
 - GPU asset generation cannot run here: use `/asset-gen <slug>` to hand the
