@@ -256,10 +256,10 @@ kbd {
   display: flex;
   align-items: stretch;
   gap: 24px;
-  padding: 0 24px;
+  padding: 0 24px 24px 24px;
   pointer-events: auto;
   position: absolute;
-  bottom: 24px;
+  bottom: 0;
   left: 0;
   right: 0;
   border-top: 3px solid var(--brass-500);
