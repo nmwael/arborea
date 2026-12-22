@@ -1,31 +1,32 @@
 #!/usr/bin/env bash
 # post-commit.sh - auto-generate HANDOFF.md entry after a git commit
 # Called by git post-commit hook
-# $1 = commit message (first line)
+# Reads the latest commit message from git log
 
 set -euo pipefail
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
-COMMIT_MSG="$1"
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
-COMMIT_SHA=$(git rev-parse HEAD)
+COMMIT_MSG=$(git log -1 --format=%s)
+
+HANDOFF_FILE="${REPO_ROOT}/HANDOFF.md"
 
 # Ensure HANDOFF.md exists
-if [[ ! -f "${REPO_ROOT}/HANDOFF.md" ]]; then
-  echo "# Arborea Session Hand-off" > "${REPO_ROOT}/HANDOFF.md"
-  echo "" >> "${REPO_ROOT}/HANDOFF.md"
+if [[ ! -f "$HANDOFF_FILE" ]]; then
+  echo "# Arborea Session Hand-off" > "$HANDOFF_FILE"
+  echo "" >> "$HANDOFF_FILE"
 fi
 
 # Append a new section
 {
-  echo "## $(date +%Y-%m-%d %H:%M:%S) – Commit on $BRANCH"
+  echo "## $(date +"%Y-%m-%d %H:%M:%S") – Commit on $BRANCH"
   echo ""
   echo "**Mission:**"
-  echo "- $(echo \"$COMMIT_MSG\" | head -n1)"
+  echo "- $COMMIT_MSG"
   echo ""
   echo "**State:**"
   echo "- Branch: $BRANCH"
-  echo "- Commit SHA: $COMMIT_SHA"
+  echo "- Commit SHA: $(git rev-parse HEAD)"
   echo ""
   echo "**Decisions:**"
   echo "- (to be filled)"
@@ -35,6 +36,6 @@ fi
   echo ""
   echo "---"
   echo ""
-} >> "${REPO_ROOT}/HANDOFF.md"
+} >> "$HANDOFF_FILE"
 
 echo "✅ HANDOFF.md updated with commit info."
