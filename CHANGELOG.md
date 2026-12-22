@@ -71,6 +71,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - HUD portrait registry: companion portraits are now resolved from a character-ID → `/portraits/*.png` map (`PORTRAIT_URLS` / `portraitUrl` in `src/content/slice.ts`) instead of a single hardcoded URL, so any party member can show their downscaled AI-generated portrait; empty slots fall back gracefully.
 - HUD portrait presentation: party slots doubled in size (64px → 96px), party strip given a heavier bottom-panel feel with beveled brass-tinted borders, and portraits rendered on a dark `void` background with inset framing so AI-generated busts no longer show white surroundings.
 - Bottom party strip made dedicated/opaque: solid `var(--void)` background with a brass top border and drop shadow, matching Ishar 2's solid control panel instead of a translucent overlay.
+- Bottom party strip now fills 100% width and sits flush to the bottom edge of the viewport (absolute positioned, cancelling the HUD's 16px padding).
+- Bottom party strip doubled again: portraits 96px → 192px, slots min-width 210px → 420px, HP bar 120×10px → 240×20px, text scaled up, gap/padding doubled.
 - Default OpenCode agent is the built-in `build`; subagent use is denied so work stays in one lightweight session.
 - Devcontainer runs as `root` to avoid Windows Docker Desktop bind-mount permission failures during `npm install`.
 
