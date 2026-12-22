@@ -13,7 +13,7 @@ REPO_ROOT=$(git rev-parse --show-toplevel)
 HANDOFF_FILE="${REPO_ROOT}/HANDOFF.md"
 
 # Create the issue using gh (GitHub CLI)
-ISSUE_URL=$(gh issue create --title "$ISSUE_TITLE" --body "Related to session: $(date)" --repo "$(git rev-parse --show-toplevel)" --silent)
+ISSUE_URL=$(gh issue create --title "$ISSUE_TITLE" --body "Related to session: $(date)" || true)
 
 if [[ -z "$ISSUE_URL" ]]; then
   echo "Failed to create issue."
