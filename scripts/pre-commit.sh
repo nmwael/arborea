@@ -2,8 +2,11 @@
 # pre-commit.sh - run the verification gate before committing
 #
 # Installed as .git/hooks/pre-commit (see scripts/install-hooks.sh).
-# Skips the gate when every staged path is documentation or tracker state, so
-# docs/lore clusters commit quickly. Anything else runs scripts/gate.sh.
+# - docs/art only            -> gate skipped
+# - anything that can change what the browser runs (src, e2e, index.html,
+#   public, build/test config, dependencies) -> full gate incl. BDD
+# - everything else (unit tests, scripts, agent config, CI) -> unit + build
+# CI re-runs the full gate on every push, so the shortcut loses no coverage.
 
 set -euo pipefail
 
@@ -20,5 +23,11 @@ if ! echo "$staged" | grep -qvE '^(docs/|art/|[A-Za-z_-]+\.md$)'; then
   exit 0
 fi
 
-echo "pre-commit: running gate (scripts/gate.sh)..."
-scripts/gate.sh
+BDD_PATHS='^(src/|e2e/|public/|index\.html$|playwright\.config\.ts$|vite\.config\.ts$|tsconfig\.json$|package(-lock)?\.json$)'
+if echo "$staged" | grep -qE "$BDD_PATHS"; then
+  echo "pre-commit: running full gate (scripts/gate.sh)..."
+  scripts/gate.sh
+else
+  echo "pre-commit: no runtime/e2e paths staged; running unit + build (BDD runs in CI)."
+  scripts/gate.sh unit build
+fi
