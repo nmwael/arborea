@@ -26,13 +26,13 @@ A stage is "done" only when both tracks are complete and verified (`npm test`, `
 
 ## Workflow
 
-1. **Read the current state:** `SESSION_START.md`, `docs/work-tracker.md`, `HANDOFF.md`, and any existing `docs/plans/*.md`.
+1. **Read the current state:** `docs/work-tracker.md` (including "Next session"), `HANDOFF.md`, and any existing `docs/plans/*.md`.
 2. **Define the next stage:** Give it a name, a one-sentence player-visible outcome, and list visual + technical milestones.
 3. **Map work items:** Connect each milestone to existing `docs/work-tracker.md` IDs (HUD-, CMB-, GPL-, ISL-, AUD-, CNT-, ASSET-, TOL-). Create new IDs only when nothing fits.
 4. **Sequence stages:** Earlier stages must be green and shippable before later ones begin. A stage should not depend on unfinished work from a later stage.
 5. **Write cut list:** Explicitly state what is deferred to a later stage.
 6. **Record in roadmap:** Append the stage to `docs/plans/roadmap.md` with status `planned` → `in-progress` → `done` → `blocked`.
-7. **Hand off:** Update `SESSION_START.md` and `HANDOFF.md` with the current stage.
+7. **Hand off:** Report the current stage so `build` can record it in `HANDOFF.md` and the tracker's "Next session" section.
 
 ## Done criteria for a stage
 

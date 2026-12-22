@@ -6,11 +6,11 @@ A browser dungeon crawler heavily inspired by *Ishar 2: Messenger of Doom*: firs
 
 ## OpenCode agents and personas
 
-The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`, ADR 0016). It plans, routes each unit to the subagent that owns the paths, runs the gate, reviews diffs, and commits. It may edit only `HANDOFF.md`, `SESSION_START.md`, and `docs/work-tracker.md`; permissions enforce this. Each persona is a **path-scoped subagent** that loads its `persona-*` skill; edit permissions are hard limits, and children cannot commit, push, or spawn agents.
+The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`, ADR 0016). It plans, routes each unit to the subagent that owns the paths, runs the gate, reviews diffs, and commits. It may edit only `HANDOFF.md` and `docs/work-tracker.md`; permissions enforce this. Each persona is a **path-scoped subagent** that loads its `persona-*` skill; edit permissions are hard limits, and children cannot commit, push, or spawn agents.
 
 | Persona | Subagent | Skill | Owns (edit permission) | Responsibility |
 | --- | --- | --- | --- | --- |
-| Director | `build` (primary) | `persona-director` | `HANDOFF.md`, `SESSION_START.md`, `docs/work-tracker.md` | Scope, route, gate, review, commit |
+| Director | `build` (primary) | `persona-director` | `HANDOFF.md`, `docs/work-tracker.md` | Scope, route, gate, review, commit |
 | Integrator | `integrator` | `persona-director`, `persona-planner` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` except lore | Wiring, ADRs, changelog, roadmap |
 | Developer | `developer` | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Input, movement, collision, state, raycasting, performance |
 | UI | `ui` | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html` | HUD, menus, party panel, accessibility |
@@ -24,7 +24,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 ## Working rules
 
 1. `build` handles every request: it decomposes into cluster-sized units and routes each to its owner subagent with a self-contained BRIEF. A permission denial means the unit was mis-routed; split it, never widen permissions.
-2. Before starting any work, read `HANDOFF.md`, `SESSION_START.md`, and `docs/work-tracker.md`, and run `node scripts/nim-models.mjs --check`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
+2. Before starting any work, read `HANDOFF.md` and `docs/work-tracker.md` (its "Next session" section holds the human's plans), and run `node scripts/nim-models.mjs --check`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
 3. A subagent edits only its ownership area and reports anything outside as an integration note.
 4. Load technical skills on demand (`game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
 5. Work test-first and BDD-first: `qa` describes player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic) and watches it fail; owners implement until it passes.

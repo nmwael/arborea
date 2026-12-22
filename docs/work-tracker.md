@@ -1,8 +1,8 @@
 # Arborea Work Tracker
 
 Single source of truth for what work exists across all systems. Updated by humans
-and agents at the start and end of each session. Read alongside `SESSION_START.md`
-and `HANDOFF.md`.
+and agents at the start and end of each session. Read alongside `HANDOFF.md`
+(the AI's rolling, machine-local session state).
 
 Status values: `backlog` | `planned` | `in-progress` | `done` | `blocked`
 Owner values: `human` | `ai` | `unclaimed`
@@ -13,7 +13,17 @@ Owner values: `human` | `ai` | `unclaimed`
 - **AI picks up work:** only take items with owner `unclaimed` or `ai`. Never take
   an item owned by `human` unless the human explicitly releases it.
 - **Claim an item:** run `scripts/work.sh claim <id> human` (or `ai`) and commit.
-- **Session start:** read `SESSION_START.md` first, then this file.
+- **Session start:** agents read `HANDOFF.md`, then this file, starting with
+  "Next session" below.
+
+## Next session (human plans)
+
+Edited by the human between sessions and committed; agents read it first and
+honor it before picking items on their own. Keep it short.
+
+- **Plans:** none — AI may pick `ai`/`unclaimed` items (e.g. "start ISL-02")
+- **Blocked:** none
+- **Notes for the AI:** none
 
 ---
 

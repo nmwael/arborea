@@ -11,9 +11,11 @@ OpenCode 2.6.6 evaluates `permissions` with the last matching rule winning, matc
 
 ## Decision
 
-We will make `build` a thin delegator: it may edit only `HANDOFF.md`, `SESSION_START.md`, and `docs/work-tracker.md`, and it routes every implementation unit to a path-scoped persona subagent (`qa`, `developer`, `ui`, `content`, `sound`, `tooling`, `integrator`) running on the session model, plus the existing Tier 2 `lore-writer` and `docs-worker`. Only `build` may spawn subagents, and the built-in `general` agent is not delegable. Children may run tests and builds but no mutating git commands. Verification runs through `scripts/gate.sh` (compact output), and model health is checked with `scripts/nim-models.mjs` against nimstats.aathil.com; agents with an unhealthy pinned model are routed around, not re-pinned automatically.
+We will make `build` a thin delegator: it may edit only `HANDOFF.md` and `docs/work-tracker.md`, and it routes every implementation unit to a path-scoped persona subagent (`qa`, `developer`, `ui`, `content`, `sound`, `tooling`, `integrator`) running on the session model, plus the existing Tier 2 `lore-writer` and `docs-worker`. Only `build` may spawn subagents, and the built-in `general` agent is not delegable. Children may run tests and builds but no mutating git commands. Verification runs through `scripts/gate.sh` (compact output), and model health is checked with `scripts/nim-models.mjs` against nimstats.aathil.com; agents with an unhealthy pinned model are routed around, not re-pinned automatically.
 
 This supersedes the "one persona at a time in the primary session" part of ADR 0006 and the "Tier 1 is the primary session" part of ADR 0014. Tiering, briefs, and quality gates from ADR 0014 still apply.
+
+Amendment (2026-12-22): `SESSION_START.md` was folded into a committed "Next session" section of `docs/work-tracker.md`, so human plans have one home that survives across machines, and `build`'s editable files shrink to two.
 
 ## Consequences
 

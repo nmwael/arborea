@@ -11,9 +11,6 @@ permissions:
     resource: HANDOFF.md
     effect: allow
   - action: edit
-    resource: SESSION_START.md
-    effect: allow
-  - action: edit
     resource: docs/work-tracker.md
     effect: allow
   # Git writes are denied globally; build is the one committer. Force pushes
@@ -77,8 +74,9 @@ routing, review, and commits.
 
 ## Session start (do this before anything else)
 
-1. Read `HANDOFF.md` (if present), `SESSION_START.md`, and the relevant
-   section of `docs/work-tracker.md`. Reconcile with `git status --short` and
+1. Read `HANDOFF.md` (if present), the "Next session" section of
+   `docs/work-tracker.md` (the human's plans; honor them first), and the
+   relevant system section. Reconcile with `git status --short` and
    `git log --oneline -5`; git wins.
 2. Only take tracker items owned by `ai` or `unclaimed`. Never touch an item
    owned by `human`.
@@ -116,7 +114,7 @@ routing, review, and commits.
 
 ## What you never do
 
-- Edit files outside `HANDOFF.md`, `SESSION_START.md`, `docs/work-tracker.md`
+- Edit files outside `HANDOFF.md` and `docs/work-tracker.md`
   (permissions enforce this; a denial means delegate, not retry).
 - Read whole source files to "understand" them. Ask `explore` for a summary
   with file:line pointers instead.

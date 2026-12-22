@@ -202,7 +202,7 @@ and pushed.
 1. **One stage at a time.** Do not mark stage N+1 as `in-progress` until stage N is `done` and pushed.
 2. **Visual + Technical both required.** A stage is not done if only one track is complete.
 3. **Update the tracker.** When a stage starts, mark its work items as `in-progress` in `docs/work-tracker.md`. When done, mark them `done`.
-4. **Record stage transitions.** Update `SESSION_START.md` and `HANDOFF.md` when a stage begins or ends.
+4. **Record stage transitions.** Update `HANDOFF.md` and the "Next session" section of `docs/work-tracker.md` when a stage begins or ends.
 5. **Cut list is sacred.** If something isn't in the current stage's milestones, it goes to a later stage — do not sneak it in.
 
 ---

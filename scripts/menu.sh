@@ -24,7 +24,7 @@ Pick a number:
 3)  Check work status (list items by system or owner)
 4)  Request AI asset generation (portrait — you run on your host)
 5)  Run verification gate (npm test + test:bdd + build)
-6)  Check session state (git status, HANDOFF.md, SESSION_START.md)
+6)  Check session state (git status, HANDOFF.md, work-tracker plans)
 7)  Create an ADR (architecture decision record)
 8)  Update CHANGELOG.md
 9)  Playtest / smoke test the browser build
@@ -81,7 +81,7 @@ handle_option() {
       ;;
     6)
       echo "Option 6 — Check session state."
-      echo "I will show git status, HANDOFF.md, and SESSION_START.md."
+      echo "I will show git status, HANDOFF.md, and the Next session plans in docs/work-tracker.md."
       ;;
     7)
       echo "Option 7 — Create an ADR."
