@@ -1,16 +1,22 @@
 #!/usr/bin/env python
-"""Generate an Arborea companion portrait using the local GPU API.
+"""Generate an Arborea companion portrait with the local GPU API (POST /v1/portraits/generate).
 
-Reads a character brief from an Arborea checkout and writes the generated PNG
-into that checkout. Designed to run from inside the Arborea devcontainer with:
+Reads the character's `## Portrait` brief from docs/lore/characters/<island>/<slug>.md, adds the
+style template, and writes into the repo:
 
-  VGI_API_URL=http://host.docker.internal:8188/v1/images/generate
+  art/generated/portraits/<slug>.png              full-resolution master (896x1152 by default)
+  art/generated/portraits/<slug>.bust.png         retro bust: bust crop, downscale, palette-locked
+  art/generated/portraits/<slug>.bust.png.recipe.json   seed/model/versions to reproduce it
+
+The bust is locked to art/palette/arborea.gpl (32 colours kept exactly) and, by the server's
+standard, extended to a shared 128-colour AGA palette at 96x96. Use --size 64 for the current
+in-game bust size, --palette-auto 0 for the strict 32-colour palette. Copying a bust into
+public/portraits/ (shipping it) is a separate, reviewed step.
+
+Run inside the devcontainer (VGI_API_BASE=http://host.docker.internal:8188) or on the host.
 
 Example:
-  python scripts/arborea_portrait.py \
-    --repo /workspaces/arborea \
-    --character saltwatch/brannoc-tull \
-    --out art/generated/portraits/brannoc-tull.png
+  python3 .devcontainer/arborea-portrait.py --character saltwatch/brannoc-tull --seed 101
 """
 from __future__ import annotations
 
@@ -20,15 +26,12 @@ import json
 import os
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 API_BASE = os.getenv("VGI_API_BASE", "http://127.0.0.1:8188")
-DEFAULT_URL = (
-    os.getenv("VGI_IMAGE_URL")
-    or os.getenv("VGI_API_URL")
-    or f"{API_BASE}/v1/images/generate"
-)
+DEFAULT_URL = f"{API_BASE}/v1/portraits/generate"
 
 STYLE_TEMPLATE = (
     "Painterly dark-fantasy RPG companion portrait bust, three-quarter framing, "
@@ -69,15 +72,21 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--repo", default=os.getenv("ARBOREA_ROOT", "/workspaces/arborea"))
     p.add_argument("--character", required=True, help="Path under docs/lore/characters, e.g. saltwatch/brannoc-tull")
-    p.add_argument("--out", help="Output PNG path inside the repo (default: art/generated/portraits/<slug>.png)")
+    p.add_argument("--out", help="Master PNG path (default: art/generated/portraits/<slug>.png)")
+    p.add_argument("--bust-out", help="Retro bust path (default: next to the master as <slug>.bust.png)")
     p.add_argument("--url", default=DEFAULT_URL)
-    p.add_argument("--width", type=int, default=768)
-    p.add_argument("--height", type=int, default=1024)
-    p.add_argument("--steps", type=int, default=30)
-    p.add_argument("--guidance", type=float, default=7.5)
+    p.add_argument("--width", type=int, default=None, help="master width (server default 896)")
+    p.add_argument("--height", type=int, default=None, help="master height (server default 1152)")
+    p.add_argument("--steps", type=int, default=None, help="server default 30")
+    p.add_argument("--guidance", type=float, default=None, help="server default 6.5")
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--model", default=None)
-    p.add_argument("--negative", default=None, help="Negative prompt to avoid unwanted features")
+    p.add_argument("--negative", default=None, help="Negative prompt (omit for the server's portrait default)")
+    p.add_argument("--palette-gpl", default="art/palette/arborea.gpl",
+                   help="locked palette, relative to --repo; '' for none")
+    p.add_argument("--palette-auto", type=int, default=None,
+                   help="shared palette size (server default 128); 0 = only the locked palette")
+    p.add_argument("--size", default=None, help="bust size, e.g. 64 or 96 (server default 96)")
     args = p.parse_args()
 
     repo = Path(args.repo).resolve()
@@ -105,35 +114,56 @@ def main() -> int:
     if not out.is_absolute():
         out = repo / out
 
-    payload = {
-        "prompt": prompt,
-        "width": args.width,
-        "height": args.height,
-        "steps": args.steps,
-        "guidance_scale": args.guidance,
-        "seed": args.seed,
-        "model": args.model,
-        "name": f"arborea-{slug}",
-        "return_base64": True,
-    }
+    bust_out = Path(args.bust_out) if args.bust_out else out.with_name(f"{out.stem}.bust.png")
+    if not bust_out.is_absolute():
+        bust_out = repo / bust_out
+
+    payload = {"prompt": prompt, "name": f"arborea-{slug}", "return_base64": True, "return_master": True}
+    for key, val in (("width", args.width), ("height", args.height), ("steps", args.steps),
+                     ("guidance_scale", args.guidance), ("seed", args.seed), ("model", args.model),
+                     ("negative_prompt", args.negative)):
+        if val is not None:
+            payload[key] = val
+    post: dict = {}
+    if args.palette_gpl:
+        gpl = Path(args.palette_gpl)
+        post["palette_gpl"] = (gpl if gpl.is_absolute() else repo / gpl).read_text(encoding="utf-8")
+    if args.palette_auto is not None:
+        post["palette_auto"] = None if args.palette_auto == 0 else args.palette_auto
+    if args.size:
+        w, _, h = args.size.partition("x")
+        post["size"] = [int(w), int(h or w)]
+    if post:
+        payload["post"] = post
     data = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(args.url, data=data, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=1200) as resp:
             body = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        print(f"error: HTTP {e.code}: {e.read().decode('utf-8', 'replace')}", file=sys.stderr)
+        return 1
     except Exception as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
 
-    encoded = body.get("image_base64")
-    if not encoded:
-        print(f"error: no image_base64 in response: {body}", file=sys.stderr)
+    variants = body.get("variants") or []
+    if not variants or not variants[0].get("image_base64") or not variants[0].get("master_base64"):
+        print(f"error: unexpected response: {json.dumps(body)[:500]}", file=sys.stderr)
         return 1
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(base64.b64decode(encoded))
+    v = variants[0]
+    for path, key in ((out, "master_base64"), (bust_out, "image_base64")):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(base64.b64decode(v[key]))
+    recipe_path = Path(str(bust_out) + ".recipe.json")
+    recipe_path.write_text(json.dumps(body.get("recipe"), indent=2) + "\n", encoding="utf-8")
 
-    body.pop("image_base64", None)
-    print(json.dumps({**body, "local_path": str(out.resolve())}, indent=2))
+    print(json.dumps({
+        "ok": body.get("ok"), "seed": v.get("seed"), "seconds": body.get("seconds"),
+        "master": str(out.resolve()), "bust": str(bust_out.resolve()),
+        "bust_size": [v.get("width"), v.get("height")], "colors_used": v.get("colors_used"),
+        "recipe": str(recipe_path.resolve()), "warnings": body.get("warnings"),
+    }, indent=2))
     return 0
 
 
