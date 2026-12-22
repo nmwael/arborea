@@ -900,11 +900,20 @@ kbd {
    holding commands + compass + time + sound + area name + party HP
    summary. Top bar is empty; this is the densest panel look. --------- */
 
+#hud[data-look="f"] {
+  /* Zero padding so #hud's content box equals the full viewport; the
+     command-rail (absolute, inset 0) then touches the top, right and
+     bottom viewport edges, and the party-strip stops 16px short of the
+     panel so the two never overlap. Default look is untouched (no
+     attribute → padding stays 16px on all sides). */
+  padding: 0;
+}
+
 .hud[data-look="f"] .command-rail {
   position: absolute;
-  top: 16px;
-  bottom: 16px;
-  right: 16px;
+  top: 0;
+  bottom: 0;
+  right: 0;
   width: 250px;
   transform: none;
   flex-direction: column;
@@ -917,7 +926,19 @@ kbd {
     0 14px 38px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 rgba(214, 178, 94, 0.12);
   pointer-events: auto;
-  z-index: 12;
+  z-index: 16;
+}
+.hud[data-look="f"] .party-strip {
+  /* The panel owns the full right edge top-to-bottom (flush, y 0-720).
+     The strip stops 16px above the bottom edge (bottom: 16px) and ends
+     16px short of the panel's left edge (right: 266px -> strip ends at
+     x=1014, panel starts at x=1030), so the two never touch, collide, or
+     share a collinear bottom edge at the bottom-right corner. The panel
+     paints on top (z-index 16) over the strip (z-index 15) if anything
+     ever meets. */
+  bottom: 16px;
+  right: 266px;
+  z-index: 15;
 }
 .hud[data-look="f"] .command {
   width: 100%;
