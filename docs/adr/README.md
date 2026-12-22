@@ -11,7 +11,7 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0003](0003-opencode-game-dev-team.md) | OpenCode game-dev team with file ownership | Superseded by 0006 | 2026-12-20 |
 | [0004](0004-devcontainer-zed-opencode.md) | Zed devcontainer with pinned OpenCode CLI | Accepted | 2026-12-20 |
 | [0005](0005-provider-credential-forwarding.md) | Forward only OpenCode and NVIDIA credentials | Accepted | 2026-12-20 |
-| [0006](0006-persona-skills-instead-of-subagents.md) | Persona skills instead of subagents | Accepted | 2026-12-20 |
+| [0006](0006-persona-skills-instead-of-subagents.md) | Persona skills instead of subagents | Partly superseded by 0014, 0016 | 2026-12-20 |
 | [0007](0007-sprite-pipeline.md) | Sprite creation pipeline and atlas format | Accepted | 2026-12-20 |
 | [0008](0008-original-ui-direction.md) | Original viewport-first UI inspired by Ishar 2 conventions | Accepted | 2026-12-20 |
 | [0009](0009-bdd-with-gherkin.md) | Test-first development with Gherkin stories and Playwright-BDD | Accepted | 2026-12-20 |
@@ -19,7 +19,8 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0011](0011-procedural-web-audio.md) | Procedural Web Audio for sound and music | Accepted | 2026-12-20 |
 | [0012](0012-procedural-music-scores.md) | Procedural music scores with a Morricone palette | Accepted | 2026-12-20 |
 | [0013](0013-logical-work-cluster-commits.md) | Logical work cluster commits | Accepted | 2026-12-21 |
-| [0014](0014-subagent-triage-policy.md) | Sub-agent triage policy | Accepted | 2026-12-21 |
+| [0014](0014-subagent-triage-policy.md) | Sub-agent triage policy | Amended by 0016 | 2026-12-21 |
 | [0015](0015-operational-scripts-written-once.md) | Operational scripts are written once and versioned | Accepted | 2026-12-21 |
+| [0016](0016-thin-delegator-build-agent.md) | Thin-delegator build agent with path-scoped persona subagents | Accepted | 2026-12-22 |
 
 Template: [0000-template.md](0000-template.md)

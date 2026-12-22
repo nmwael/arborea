@@ -1,7 +1,7 @@
 # 0014: Sub-agent triage policy
 
 - Date: 2026-12-21
-- Status: Accepted
+- Status: Accepted, amended by ADR-0016
 
 ## Context
 

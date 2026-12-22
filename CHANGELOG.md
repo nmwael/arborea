@@ -22,6 +22,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Range combat: player can melee-attack (Enter, 1.5 tiles) or ranged-attack (R, 6 tiles); enemies damage only at melee reach.
 - Gherkin stories for monster movement and range in `e2e/features/range.feature`.
 - HUD portraits: downscaled AI-generated companion portraits (from `public/portraits/`) now render in the party strip via `setPortraitImage`, replacing the procedural atlas portrait. Smooth `background-size: cover` scaling replaces pixelated rendering for portraits.
+- Agent harness: the default `build` agent is now a thin delegator that routes work to path-scoped persona subagents (`qa`, `developer`, `ui`, `content`, `sound`, `tooling`, `integrator`), runs `scripts/gate.sh`, and commits; new `/next`, `/gate`, `/nim`, `/work`, `/menu`, `/search`, `/asset-gen`, and `/planner` commands (ADR 0016).
+- `scripts/nim-models.mjs`: live NVIDIA NIM endpoint health from nimstats.aathil.com, ranked model suggestions per task profile, and a check for agents pinned to unhealthy models.
 - Zed-compatible devcontainer with Node 22, Playwright/Chromium, and pinned OpenCode CLI `@opencode/cli` 2.6.6.
 - Vite + TypeScript starter with a canvas first-person grid dungeon raycaster and keyboard movement.
 - Zed project tasks for `dev server`, `build`, `test`, and `test watch`.

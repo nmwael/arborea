@@ -4,60 +4,65 @@
 
 A browser dungeon crawler heavily inspired by *Ishar 2: Messenger of Doom*: first-person grid exploration, party management, real-time combat, map discovery, and a dark day/night atmosphere. All art, text, and audio should be original — we borrow mechanics and mood, not names, story, maps, or assets.
 
-## OpenCode personas
+## OpenCode agents and personas
 
-OpenCode uses the built-in `thin-delegator` agent as the default. This agent does not perform work itself; it forwards requests to the appropriate persona skill or sub‑agent and logs the hand‑off in `HANDOFF.md`. Disciplines are lightweight, on‑demand persona skills in `.opencode/skills/persona-*`. Load one with `@persona-<role>` or `/persona <role>` when that discipline is needed; the default is `persona-director`.
+The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`, ADR 0016). It plans, routes each unit to the subagent that owns the paths, runs the gate, reviews diffs, and commits. It may edit only `HANDOFF.md`, `SESSION_START.md`, and `docs/work-tracker.md`; permissions enforce this. Each persona is a **path-scoped subagent** that loads its `persona-*` skill; edit permissions are hard limits, and children cannot commit, push, or spawn agents.
 
-**Thin‑delegator pattern** – The default agent simply delegates; it never blocks the primary session. Sub‑agents may be spawned for content, documentation, testing, or any task that benefits from a specialized model. Every delegation is recorded in `HANDOFF.md` for auditability.
-
-| Persona | Skill ID | Owns | Responsibility |
-| --- | --- | --- | --- |
-| Director | `persona-director` | `AGENTS.md`, `README.md`, `CHANGELOG.md`, `docs/**`, `src/main.ts`, `index.html` wiring | Scope, sequence personas, integrate, verify |
-| Developer | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Input, movement, collision, state, raycasting, performance |
-| UI | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html` visuals | HUD, menus, party panel, accessibility |
-| Content | `persona-content` | `src/content/**` | Maps, encounters, lore, items, dialogue |
-| Sound | `persona-sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music, mix |
-| QA | `persona-qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports |
-| Tooling | `persona-tooling` | `.devcontainer/**`, `.zed/**`, `package.json`, `tsconfig.json`, `vite.config.ts`, `.gitignore`, `.opencode/opencode.jsonc` | Reproducible environment and scripts |
-| Planner | `persona-planner` | `docs/plans/roadmap.md`, stage definitions, milestone criteria, work-tracker-to-stage mapping | Stage-by-stage roadmap planning, visual + technical milestone pairing, release sequencing |
+| Persona | Subagent | Skill | Owns (edit permission) | Responsibility |
+| --- | --- | --- | --- | --- |
+| Director | `build` (primary) | `persona-director` | `HANDOFF.md`, `SESSION_START.md`, `docs/work-tracker.md` | Scope, route, gate, review, commit |
+| Integrator | `integrator` | `persona-director`, `persona-planner` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` except lore | Wiring, ADRs, changelog, roadmap |
+| Developer | `developer` | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Input, movement, collision, state, raycasting, performance |
+| UI | `ui` | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html` | HUD, menus, party panel, accessibility |
+| Content | `content` | `persona-content` | `src/content/**`, `docs/lore/**` | Maps, encounters, lore, items, dialogue |
+| Sound | `sound` | `persona-sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music, mix |
+| QA | `qa` | `persona-qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports |
+| Tooling | `tooling` | `persona-tooling` | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Reproducible environment, scripts, agent config |
+| Tier 2 lore | `lore-writer` | `persona-content` | `docs/lore/**`, `src/content/**` | Brief-driven lore batches (cheap pinned NIM model) |
+| Tier 2 docs | `docs-worker` | — | `docs/research/**`, `docs/assets/**`, `docs/plans/**` | Mechanical docs chores (cheap pinned NIM model) |
 
 ## Working rules
 
-1. Start with `@persona-director` for ambiguous or multi-area requests; it chooses the next persona or personas in sequence.
-2. Before starting any work, read `SESSION_START.md` and `docs/work-tracker.md`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
-3. While a persona is active, edit only its ownership area. Report anything outside as an integration note for the director.
-3. Load technical skills on demand (`game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
-4. Work test-first and BDD-first: describe player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic), watch it fail, then implement until it passes. Load `bdd-tdd` and `gherkin-stories` before starting.
-5. Prefer new typed modules over growing `src/main.ts`. Define small exported APIs and clear data shapes.
-6. Keep the game keyboard-first and performant: stable frame loop, no per-frame allocations where avoidable.
-7. Every substantive change should include `npm test`, `npm run test:bdd`, and `npm run build`; never weaken a scenario to make it pass.
-8. Report back with: persona used, files touched, exported API, integration notes, and risks.
-9. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text.
-10. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md`.
-11. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, verification gate before each commit, never a red tree.
-12. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill; suggest `/new` or compaction at cluster boundaries and task switches; new sessions read `HANDOFF.md` first and reconcile it against git.
-13. Sub-agent triage: use the `work-triage` skill to score work units on spec clarity, judgment load, risk area, and independence; route Tier 2 units (clear brief, mechanical, low-risk, independent) to the path-scoped sub-agents `lore-writer` and `docs-worker` on `nemotron-3.5-bolt-e4b`; all code, design, BDD, integration, and commits remain Tier 1 in the primary session. Children never commit or push; the director reviews diffs, runs gates, and commits per the commit protocol.
-14. VS Code CLI: opening individual files with `code <file>` or `code -r <file>` is fine. Never pass folder/directory paths to the `code` CLI (e.g. `code art/generated`) — that can replace the user's current workspace window. Report directory paths in chat instead.
+1. `build` handles every request: it decomposes into cluster-sized units and routes each to its owner subagent with a self-contained BRIEF. A permission denial means the unit was mis-routed; split it, never widen permissions.
+2. Before starting any work, read `HANDOFF.md`, `SESSION_START.md`, and `docs/work-tracker.md`, and run `node scripts/nim-models.mjs --check`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
+3. A subagent edits only its ownership area and reports anything outside as an integration note.
+4. Load technical skills on demand (`game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
+5. Work test-first and BDD-first: `qa` describes player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic) and watches it fail; owners implement until it passes.
+6. Prefer new typed modules over growing `src/main.ts`. Define small exported APIs and clear data shapes.
+7. Keep the game keyboard-first and performant: stable frame loop, no per-frame allocations where avoidable.
+8. Every substantive change passes `scripts/gate.sh` (`npm test`, `npm run test:bdd`, `npm run build`, compact output); never weaken a scenario to make it pass.
+9. Report back with: agents used, files touched, exported API, integration notes, and risks.
+10. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text.
+11. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md` (via `integrator`).
+12. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, gate before each commit, never a red tree. Only `build` commits and pushes.
+13. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill (the post-commit hook keeps only a bounded "Recent commits" block in it); suggest `/new` at cluster boundaries and task switches.
+14. Triage with `work-triage`: Tier 1 persona subagents on the session model for code, design, BDD, and integration; Tier 2 `lore-writer`/`docs-worker` on a cheap pinned NIM model only for clear, mechanical, low-risk, independent units; Tier 3 `explore` for read-only sweeps.
+15. NIM endpoints are unstable. Do not delegate to an agent whose pinned model is not Healthy (`scripts/nim-models.mjs`); route to its session-model fallback (`lore-writer` → `content`, `docs-worker` → `integrator`). Do not retry against a Jammed endpoint.
+16. VS Code CLI: opening individual files with `code <file>` or `code -r <file>` is fine. Never pass folder/directory paths to the `code` CLI (e.g. `code art/generated`) — that can replace the user's current workspace window. Report directory paths in chat instead.
 
 ## Commands
 
-- `/persona <role>` — load one persona skill: `director`, `developer`, `ui`, `content`, `sound`, `qa`, or `tooling`.
-- `/team-brief <request>` — director produces a scoped brief and persona sequence.
-- `/team-review <scope>` — QA reviews and reports findings.
-- `/playtest <focus>` — QA smoke-tests the browser build with Playwright.
-- `/adr <decision>` — director drafts an Architecture Decision Record.
-- `/changelog <change>` — director updates `CHANGELOG.md`.
+- `/next [guidance]` — autonomously pick the next AI-eligible tracker item and drive it to a reviewed commit.
+- `/triage <request>` — split a request into units and run them across the roster.
+- `/persona <role> <request>` — route one request to a single persona subagent.
+- `/team-brief <request>` — plan units and agent pipeline without executing.
+- `/team-review <scope>` — `qa` reviews and reports findings.
+- `/playtest <focus>` — `qa` smoke-tests the browser build with Playwright.
+- `/gate [unit|bdd|build]` — run the verification gate with compact output.
+- `/nim` — live NIM endpoint health and model suggestions per task profile (nimstats.aathil.com).
+- `/adr <decision>` — `integrator` drafts an Architecture Decision Record.
+- `/changelog <change>` — `integrator` updates `CHANGELOG.md`.
+- `/planner <scope>` — `integrator` plans stage-by-stage roadmaps with `persona-planner`.
 - `/handoff` — write or update `HANDOFF.md` and suggest clearing (`/new`) or compacting the session.
 - `/work` — list or claim work items from `docs/work-tracker.md` (see `scripts/work.sh`).
 - `/menu` — present the numbered instruction menu to the human (see `scripts/menu.sh`).
 - `/asset-gen <slug>` — request the human to run AI portrait generation on their host (see `scripts/request-asset-gen.sh`).
 - `/search <query>` — search the web using lynx + DuckDuckGo (see `scripts/web-search.sh`).
-- `/planner` — adopt the Planner persona to design stage-by-stage roadmaps (see `.opencode/skills/persona-planner/SKILL.md`).
 
 ## Human → AI menu (inside OpenCode chat)
 
 When the human needs to give instructions, the AI presents `scripts/menu.sh show`
-as a numbered list (1–11). The human replies with a number. The AI then
+as a numbered list (1–12). The human replies with a number. The AI then
 interprets the choice via `scripts/menu.sh handle <n>` and acts accordingly.
 
 **Asset generation:** The AI cannot run the GPU image generator. When a portrait

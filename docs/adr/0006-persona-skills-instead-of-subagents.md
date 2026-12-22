@@ -1,7 +1,7 @@
 # 0006: Persona skills instead of subagents
 
 - Date: 2026-12-20
-- Status: Accepted
+- Status: Partly superseded by ADR-0014 and ADR-0016
 
 ## Context
 
