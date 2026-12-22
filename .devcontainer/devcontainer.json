@@ -25,6 +25,7 @@
   "remoteEnv": {
     "OPENCODE_API_KEY": "${localEnv:OPENCODE_API_KEY}",
     "NVIDIA_API_KEY": "${localEnv:NVIDIA_API_KEY}",
+    "GH_TOKEN": "${localEnv:GH_TOKEN}",
     "VGI_API_BASE": "http://host.docker.internal:8188",
     "VGI_IMAGE_URL": "http://host.docker.internal:8188/v1/images/generate",
     "VGI_AUDIO_URL": "http://host.docker.internal:8188/v1/audio/generate",
