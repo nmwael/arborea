@@ -25,6 +25,11 @@ Then("the compass reads {string}", async ({ page }, facing: string) => {
   await expect(page.locator("#compass-reading")).toHaveText(facing);
 });
 
+Then("the active party slot has a portrait image", async ({ page }) => {
+  const portrait = page.locator(".party-slot.is-active .portrait");
+  await expect(portrait).toHaveCSS("background-image", /wayfarer\.png/);
+});
+
 Then("the map overlay is open", async ({ page }) => {
   await expect(page.locator("#map-overlay")).toBeVisible();
 });

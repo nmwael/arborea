@@ -6,6 +6,7 @@ export interface PlayerStats {
 export type EffectKind = "none" | "damage" | "heal" | "fallen";
 
 export interface PartyMember extends PlayerStats {
+  characterId: string;
   name: string;
   portraitSpriteId: string;
   alive: boolean;
@@ -17,6 +18,59 @@ export const PARTY_SLOTS = 5;
 export const PLAYER_START = { x: 1.5, y: 1.5, dir: 0 };
 
 export const STEP_LENGTH = 0.9;
+
+// Character ID -> downscaled AI-generated portrait URL.
+// Public portraits live in public/portraits/ and are generated offline (see
+// scripts/request-asset-gen.sh). Unknown character IDs resolve to undefined,
+// letting the HUD fall back to the procedural atlas portrait instead of breaking.
+export const PORTRAIT_URLS: Readonly<Record<string, string>> = {
+  "saltwatch.brannoc-tull": "/portraits/brannoc-tull.png",
+  "saltwatch.edda-vane": "/portraits/edda-vane.png",
+  "saltwatch.ospra-kell": "/portraits/ospra-kell.png",
+  "saltwatch.dain-harrow": "/portraits/dain-harrow.png",
+  "briarwick.maud-wick": "/portraits/maud-wick.png",
+  "briarwick.corin-brack": "/portraits/corin-brack.png",
+  "briarwick.tessle-orr": "/portraits/tessle-orr.png",
+  "briarwick.fenlow": "/portraits/fenlow.png",
+  "thornhollow.ivo-marrow": "/portraits/ivo-marrow.png",
+  "thornhollow.sella-quince": "/portraits/sella-quince.png",
+  "thornhollow.rook-tallow": "/portraits/rook-tallow.png",
+  "thornhollow.holloway": "/portraits/holloway.png",
+  "highmarch.vera-stell": "/portraits/vera-stell.png",
+  "highmarch.bram-coalfoot": "/portraits/bram-coalfoot.png",
+  "highmarch.jessa-ironhand": "/portraits/jessa-ironhand.png",
+  "highmarch.lorcan-pike": "/portraits/lorcan-pike.png",
+  "highmarch.archivist-noll": "/portraits/archivist-noll.png",
+  "emberfall.kesh-varn": "/portraits/kesh-varn.png",
+  "emberfall.orla-cinder": "/portraits/orla-cinder.png",
+  "emberfall.holt-ashby": "/portraits/holt-ashby.png",
+  "emberfall.the-unhammered": "/portraits/the-unhammered.png",
+  "stillmere.nerissa-vale": "/portraits/nerissa-vale.png",
+  "stillmere.tobin-marsh": "/portraits/tobin-marsh.png",
+  "stillmere.brother-calden": "/portraits/brother-calden.png",
+  "stillmere.mira-latewater": "/portraits/mira-latewater.png",
+  "lumenfall.dario-voss": "/portraits/dario-voss.png",
+  "lumenfall.pella-sly": "/portraits/pella-sly.png",
+  "lumenfall.master-quill": "/portraits/master-quill.png",
+  "lumenfall.isolde-fen": "/portraits/isolde-fen.png",
+  "lumenfall.garrick-dune": "/portraits/garrick-dune.png",
+  "bonegate.ysolde-sarn": "/portraits/ysolde-sarn.png",
+  "bonegate.anselm-crowe": "/portraits/anselm-crowe.png",
+  "bonegate.rill": "/portraits/rill.png",
+  "bonegate.voss-gravewarden": "/portraits/voss-gravewarden.png",
+  "glassharbor.juniper-sable": "/portraits/juniper-sable.png",
+  "glassharbor.lucien-marr": "/portraits/lucien-marr.png",
+  "glassharbor.maren-thea": "/portraits/maren-thea.png",
+  "mournhaven.cael-oss": "/portraits/cael-oss.png",
+  "mournhaven.sister-morrow": "/portraits/sister-morrow.png",
+  "mournhaven.nadia-vey": "/portraits/nadia-vey.png",
+  // Player avatar (always the first party member).
+  wayfarer: "/portraits/wayfarer.png",
+} as const;
+
+export function portraitUrl(characterId: string): string | undefined {
+  return PORTRAIT_URLS[characterId] ?? undefined;
+}
 
 export interface SpriteInstance {
   id: string;
@@ -52,6 +106,7 @@ export const TIME_LABEL = "00:00";
 
 export const PARTY: readonly PartyMember[] = [
   {
+    characterId: "wayfarer",
     name: "Wayfarer",
     hp: 100,
     maxHp: 100,
@@ -59,10 +114,10 @@ export const PARTY: readonly PartyMember[] = [
     alive: true,
     effect: "none",
   },
-  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
-  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
-  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
-  { name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
 ];
 
 export const PACK_CAPACITY = 20;

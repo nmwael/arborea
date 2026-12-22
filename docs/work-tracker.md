@@ -25,6 +25,7 @@ Owner values: `human` | `ai` | `unclaimed`
 | HUD-02 | Title screen overlay (Play/Load) | HUD | planned | unclaimed | `docs/plans/intro-screen.md`, `src/ui/title.ts` |
 | HUD-03 | Compass and map overlay | HUD | backlog | unclaimed | `src/ui/hud.ts` |
 | HUD-04 | Pack overlay (inventory display) | HUD | backlog | unclaimed | `src/ui/hud.ts` |
+| HUD-05 | Portrait registry — character ID → `/portraits/*.png` for all companions | HUD | done | ai | `src/ui/hud.ts`, `src/main.ts`, `e2e/features/hud.feature` |
 
 ## Combat (src/gameplay/, src/systems/)
 

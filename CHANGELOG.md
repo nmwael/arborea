@@ -68,6 +68,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Added ADR 0014 formalizing the sub-agent triage policy: tiered delegation model with Nemotron bolt-e4b sub-agents, scoring axes, and routing rules.
 
 - Refined the inspiration target to *Ishar 2: Messenger of Doom*: first-person exploration, party management, real-time combat, map discovery, and day/night atmosphere, with all content original.
+- HUD portrait registry: companion portraits are now resolved from a character-ID → `/portraits/*.png` map (`PORTRAIT_URLS` / `portraitUrl` in `src/content/slice.ts`) instead of a single hardcoded URL, so any party member can show their downscaled AI-generated portrait; empty slots fall back gracefully.
 - Default OpenCode agent is the built-in `build`; subagent use is denied so work stays in one lightweight session.
 - Devcontainer runs as `root` to avoid Windows Docker Desktop bind-mount permission failures during `npm install`.
 

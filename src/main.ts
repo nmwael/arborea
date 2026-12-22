@@ -15,6 +15,7 @@ import {
   type PackItem,
   type PartyMember,
   type EffectKind,
+  portraitUrl,
 } from "./content/slice";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { createRaycasterRenderer } from "./render/raycaster";
@@ -94,10 +95,6 @@ let atlas: SpriteAtlas | null = null;
 let atlasReady = false;
 let overlay: OverlayKind | null = null;
 let message = "";
-
-// AI-generated companion portraits (downscaled to ~256×256) override the
-// procedural atlas portrait in the party strip. Sourced from public/portraits/.
-const AI_PORTRAIT_URL = "/portraits/wayfarer.png";
 
 const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
@@ -595,8 +592,15 @@ title.show();
         const atlasUrl = assetUrl("sprites/atlas.png");
         const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
         if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
-        // Override with the downscaled AI-generated portrait for the HUD.
-        hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
+        // Override procedural portraits with AI-generated ones from the registry,
+        // one per occupied party slot. Unknown character IDs fall back to the atlas.
+        for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+          const member = party[slot];
+          const url = member.characterId ? portraitUrl(member.characterId) : undefined;
+          if (url && member.portraitSpriteId) {
+            hud.setPortraitImage(member.portraitSpriteId, url, slot);
+          }
+        }
         for (let slot = 0; slot < PARTY_SLOTS; slot++) {
           hud.setPartyMember({ slot, ...party[slot] });
         }
@@ -643,8 +647,15 @@ title.show();
         const atlasUrl = assetUrl("sprites/atlas.png");
         const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
         if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
-        // Override with the downscaled AI-generated portrait for the HUD.
-        hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
+        // Override procedural portraits with AI-generated ones from the registry,
+        // one per occupied party slot. Unknown character IDs fall back to the atlas.
+        for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+          const member = party[slot];
+          const url = member.characterId ? portraitUrl(member.characterId) : undefined;
+          if (url && member.portraitSpriteId) {
+            hud.setPortraitImage(member.portraitSpriteId, url, slot);
+          }
+        }
         for (let slot = 0; slot < PARTY_SLOTS; slot++) {
           hud.setPartyMember({ slot, ...party[slot] });
         }
@@ -688,8 +699,15 @@ loadSpriteAtlas(assetUrl("sprites/"))
     const atlasUrl = assetUrl("sprites/atlas.png");
     const portraitFrame = resolveFrame(loaded, party[0].portraitSpriteId, "idle", 0);
     if (portraitFrame) hud.setPortrait(party[0].portraitSpriteId, portraitFrame, atlasUrl);
-    // Override with the downscaled AI-generated portrait for the HUD.
-    hud.setPortraitImage(party[0].portraitSpriteId, AI_PORTRAIT_URL);
+    // Override procedural portraits with AI-generated ones from the registry,
+    // one per occupied party slot. Unknown character IDs fall back to the atlas.
+    for (let slot = 0; slot < PARTY_SLOTS; slot++) {
+      const member = party[slot];
+      const url = member.characterId ? portraitUrl(member.characterId) : undefined;
+      if (url && member.portraitSpriteId) {
+        hud.setPortraitImage(member.portraitSpriteId, url, slot);
+      }
+    }
     for (let slot = 0; slot < PARTY_SLOTS; slot++) {
       hud.setPartyMember({ slot, ...party[slot] });
     }

@@ -14,6 +14,10 @@ Feature: HUD, map and pack overlays
     And the command rail offers Interact, Attack, Ranged, First Aid, Map and Pack
     And the compass reads "E"
 
+  Scenario: The active party slot shows the member's AI-generated portrait
+    Then the party strip shows "Wayfarer" with 100 of 100 health
+    And the active party slot has a portrait image
+
   Scenario: Opening the map pauses movement and shows discovered ground
     When I press "m"
     Then the map overlay is open

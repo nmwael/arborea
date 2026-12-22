@@ -36,7 +36,7 @@ export interface HudController {
   setSound(state: SoundState): void;
   onSoundToggle(handler: () => void): void;
   setPortrait(spriteId: string, frame: SpriteFrameRect, atlasUrl: string): void;
-  setPortraitImage(spriteId: string, imageUrl: string): void;
+  setPortraitImage(spriteId: string, imageUrl: string, slot?: number): void;
   setGlyph(command: HudCommand, frame: SpriteFrameRect, atlasUrl: string): void;
   setFacing(dir: number): void;
   setMessage(text: string): void;
@@ -182,11 +182,19 @@ export function createHud(): HudController {
       portrait.style.width = `${frame.w}px`;
       portrait.style.height = `${frame.h}px`;
     },
-    setPortraitImage(_spriteId, imageUrl) {
-      portrait.style.backgroundImage = `url("${imageUrl}")`;
-      portrait.style.backgroundPosition = "center";
-      portrait.style.backgroundSize = "cover";
-      portrait.style.backgroundRepeat = "no-repeat";
+    setPortraitImage(_spriteId, imageUrl, slot = 0) {
+      // Only the active slot (0) carries a portrait element in this slice;
+      // empty companion slots have none yet, so bail gracefully instead of
+      // throwing. This keeps the call safe for any slot once portraits are
+      // added to the party-strip markup.
+      const portraitEl =
+        slot === 0 ? portrait : partySlots.get(slot)?.querySelector<HTMLElement>(".portrait");
+      if (!portraitEl) return;
+
+      portraitEl.style.backgroundImage = `url("${imageUrl}")`;
+      portraitEl.style.backgroundPosition = "center";
+      portraitEl.style.backgroundSize = "cover";
+      portraitEl.style.backgroundRepeat = "no-repeat";
     },
     setGlyph(command, frame, atlasUrl) {
       const glyph = glyphs.get(command);
