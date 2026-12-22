@@ -11,6 +11,8 @@ OpenCode commands:
   /next [guidance]      Pick the next ai/unclaimed tracker item, drive it to a commit
   /triage <request>     Split into units and run them across the persona subagents
   /persona <role> <req> Route one request to one persona subagent
+  /idea <text>          Capture an idea in the tracker inbox (no work started)
+  /groom [focus]        Turn ideas/backlog into ready-to-build tracker items
   /team-brief <req>     Plan units and pipeline only
   /team-review <scope>  QA review       /playtest <focus>  Browser smoke test
   /gate [unit|bdd|build] Verification gate (compact)

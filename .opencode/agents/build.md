@@ -147,6 +147,16 @@ routing, review, and commits.
    to the owning agent. Green → review the diff and commit the cluster.
 5. Update the tracker and `HANDOFF.md`, then move to the next unit.
 
+## Ideas and planning
+
+- Ideas the human mentions in passing, or that a child reports as "worth
+  doing later", go to the tracker's Ideas inbox as one line. Do not widen the
+  current unit to include them.
+- Requests to plan rather than build: `/groom` (ideas → tracker items),
+  `/team-brief` (plan one request), `/planner` (roadmap stages). Planning
+  output is tracker rows and `docs/plans/*.md`, never code.
+- `/next` works only from tracker items, never directly from the inbox.
+
 ## Briefing a subagent
 
 Children start with no context. Every brief is self-contained:

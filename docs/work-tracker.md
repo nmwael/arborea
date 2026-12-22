@@ -9,7 +9,10 @@ Owner values: `human` | `ai` | `unclaimed`
 
 ## How to use
 
-- **Human plans work:** add an item (or edit status/owner) and commit.
+- **Human plans work:** jot ideas in the Ideas inbox (`/idea`), turn them into
+  items with `/groom`, or add an item directly (and commit).
+- **`planned` vs `backlog`:** `/next` takes `planned` items first. Promote an
+  item to `planned` when it is ready to build (clear "done when").
 - **AI picks up work:** only take items with owner `unclaimed` or `ai`. Never take
   an item owned by `human` unless the human explicitly releases it.
 - **Claim an item:** run `scripts/work.sh claim <id> human` (or `ai`) and commit.
@@ -24,6 +27,15 @@ honor it before picking items on their own. Keep it short.
 - **Plans:** none — AI may pick `ai`/`unclaimed` items (e.g. "start ISL-02")
 - **Blocked:** none
 - **Notes for the AI:** none
+
+## Ideas inbox
+
+Raw ideas, unsorted, one line each. Anyone may add (`/idea <text>`); agents
+add ideas they notice instead of widening their current task. Nothing here is
+worked on directly: `/groom` turns ideas into tracker items below, then
+removes them from this list.
+
+- (empty)
 
 ---
 
