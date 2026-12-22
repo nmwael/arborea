@@ -6,7 +6,9 @@ A browser dungeon crawler heavily inspired by *Ishar 2: Messenger of Doom*: firs
 
 ## OpenCode personas
 
-OpenCode uses the built-in `build` agent as the default. There are no custom agents and no subagents. Disciplines are lightweight, on-demand persona skills in `.opencode/skills/persona-*`. Load one with `@persona-<role>` or `/persona <role>` when that discipline is needed; the default is `persona-director`.
+OpenCode uses the built-in `thin-delegator` agent as the default. This agent does not perform work itself; it forwards requests to the appropriate persona skill or sub‑agent and logs the hand‑off in `HANDOFF.md`. Disciplines are lightweight, on‑demand persona skills in `.opencode/skills/persona-*`. Load one with `@persona-<role>` or `/persona <role>` when that discipline is needed; the default is `persona-director`.
+
+**Thin‑delegator pattern** – The default agent simply delegates; it never blocks the primary session. Sub‑agents may be spawned for content, documentation, testing, or any task that benefits from a specialized model. Every delegation is recorded in `HANDOFF.md` for auditability.
 
 | Persona | Skill ID | Owns | Responsibility |
 | --- | --- | --- | --- |

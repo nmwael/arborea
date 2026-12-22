@@ -93,6 +93,15 @@ Before each `git commit`:
   and nothing intended was missed.
 - Never weaken a test or skip a gate (`--no-verify`) to get a commit through.
 
+### Options numbering and tool usage
+All user‑facing options presented in prompts, commands, or scripts must either
+1. give numeric choices (e.g. `1‑5`) that map directly to actions, **or**
+2. invoke the dedicated option tool (e.g. `/help`, `/diagnose`, `/wt`, `/issue`).
+The build agent and any sub‑agents must obey this convention: when a choice is
+required, it shall emit a numbered list and read the user’s numeric response, or
+delegate to the option tool and surface its output. Failure to comply is flagged
+as a protocol violation during the verification gate.
+
 ### Push cadence
 After each commit (once the verification gate has passed), run `git push` to update the remote repository. This per‑commit push ensures the remote is always a source of truth and that unpushed work is not lost across session boundaries.
 
