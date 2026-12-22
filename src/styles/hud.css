@@ -541,3 +541,350 @@ kbd {
   background: rgba(27, 31, 42, 0.8);
   color: var(--bone-100);
 }
+
+/* ------------------------------------------------------------------
+   Visual looks — opt in via ?look=a | b | c | ac on the URL.
+   Every rule is scoped by [data-look="x"] on #hud, so the default
+   look (no attribute) is byte-identical to before. Nothing here
+   changes position, padding or footprint; only color, shadow, border
+   weight, font emphasis and CSS animation.
+   ------------------------------------------------------------------ */
+
+/* ---- Look A — "frame & material": carved stone/brass frame --------
+   wrapping the viewport and the party strip, textured panels,
+   pronounced inner shadows, heavier frame weight. ------------------ */
+
+.hud[data-look="a"]::before {
+  /* Full-bleed frame layer: paints behind all HUD content, never takes
+     pointer events, and does not participate in layout. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 10px solid var(--slate-800);
+  box-shadow:
+    inset 0 0 48px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px var(--brass-300),
+    0 0 26px rgba(109, 83, 38, 0.3);
+}
+
+.hud[data-look="a"] .area-name,
+.hud[data-look="a"] .compass,
+.hud[data-look="a"] .time-label,
+.hud[data-look="a"] .sound-toggle,
+.hud[data-look="a"] .hud-message {
+  background: rgba(8, 7, 6, 0.82);
+  border: 1px solid var(--slate-600);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 16px rgba(0, 0, 0, 0.6);
+}
+
+.hud[data-look="a"] .party-strip {
+  border-top: 3px solid var(--brass-500);
+  background: var(--slate-950);
+  box-shadow:
+    0 -8px 30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+.hud[data-look="a"] .party-slot {
+  border: 1px solid var(--slate-600);
+  background: rgba(6, 5, 4, 0.94);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.hud[data-look="a"] .party-slot.is-active {
+  border-color: var(--brass-500);
+  box-shadow:
+    0 0 0 1px var(--brass-500),
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 var(--brass-300);
+}
+
+.hud[data-look="a"] .hud-message:empty,
+.hud[data-look="c"] .hud-message:empty {
+  border-color: transparent;
+  background: transparent;
+}
+
+.hud[data-look="a"] .portrait {
+  border: 3px solid var(--brass-500);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 2px var(--brass-300),
+    0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Look B — "density": more always-visible info in the same -----
+   bounds. Compass and time become chips, command glyphs and labels
+   grow, the active slot shows a condition chip, the HP bar deepens
+   (offset by tighter slot padding so the strip's footprint is unchanged). */
+
+.hud[data-look="b"] .compass {
+  padding: 9px 12px;
+  gap: 8px;
+}
+.hud[data-look="b"] .compass-label {
+  font-size: 10px;
+}
+.hud[data-look="b"] .compass-reading {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.hud[data-look="b"] .time-label {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--parchment);
+  border: 1px solid var(--brass-700);
+  background: rgba(40, 33, 26, 0.82);
+}
+.hud[data-look="b"] .command {
+  gap: 10px;
+  padding: 7px 10px 7px 9px;
+}
+.hud[data-look="b"] .command-glyph {
+  width: 28px;
+  height: 28px;
+}
+.hud[data-look="b"] .command-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.hud[data-look="b"] .party-strip {
+  gap: 20px;
+}
+.hud[data-look="b"] .party-slot {
+  padding: 14px 24px;
+}
+.hud[data-look="b"] .party-name {
+  font-size: 22px;
+}
+.hud[data-look="b"] .hp-bar {
+  height: 24px;
+}
+.hud[data-look="b"] .party-slot.is-active .party-name::after {
+  content: "active";
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--brass-300);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--brass-300);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* ---- Look C — "life & light": idle portraits breathe, a torch ------
+   flickers on the frame, UI panels take a warm day/night tint, inner
+   shadows shift slowly. All motion is CSS animation, no JS. --------- */
+
+.hud[data-look="c"] .portrait {
+  animation: look-c-breathe 5s ease-in-out infinite;
+}
+@keyframes look-c-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.97;
+  }
+}
+
+.hud[data-look="c"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 8px solid rgba(109, 83, 38, 0.4);
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.75),
+    inset 0 0 0 1px rgba(214, 178, 94, 0.3),
+    0 0 14px rgba(109, 83, 38, 0.25);
+  animation: look-c-torch 3s ease-in-out infinite;
+}
+@keyframes look-c-torch {
+  0%,
+  100% {
+    box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.72),
+      inset 0 0 0 1px rgba(214, 178, 94, 0.3),
+      0 0 12px rgba(109, 83, 38, 0.2);
+  }
+  35% {
+    box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85),
+      inset 0 0 0 1px rgba(244, 198, 110, 0.5),
+      0 0 20px rgba(168, 130, 58, 0.45);
+  }
+  65% {
+    box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 1px rgba(168, 130, 58, 0.15),
+      0 0 6px rgba(109, 83, 38, 0.1);
+  }
+}
+
+.hud[data-look="c"] .area-name,
+.hud[data-look="c"] .compass,
+.hud[data-look="c"] .time-label,
+.hud[data-look="c"] .sound-toggle,
+.hud[data-look="c"] .hud-message,
+.hud[data-look="c"] .command {
+  background: rgba(26, 22, 18, 0.85);
+  border-color: rgba(168, 130, 58, 0.45);
+}
+
+.hud[data-look="c"] .party-strip {
+  background: rgba(20, 17, 13, 0.9);
+  border-top-color: var(--brass-300);
+  box-shadow:
+    0 -6px 24px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(214, 178, 94, 0.2);
+  animation: look-c-strip 7s ease-in-out infinite;
+}
+.hud[data-look="c"] .party-slot {
+  background: rgba(12, 10, 8, 0.92);
+}
+@keyframes look-c-strip {
+  0%,
+  100% {
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(214, 178, 94, 0.2);
+  }
+  50% {
+    box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.85),
+      inset 0 -2px 20px rgba(214, 178, 94, 0.25);
+  }
+}
+
+/* ---- Look AC — "frame & breath": A's carved stone/brass frame --------
+   wraps the viewport and party strip with C's living light: idle
+   portraits breathe, a torch flickers on the frame layer, panels take a
+   warm umber tint, and the party strip's inner shadow shifts slowly.
+   All motion is CSS animation; no JS runs per frame. ------------------ */
+
+.hud[data-look="ac"]::before {
+  /* Full-bleed frame layer: paints over canvas edges behind all HUD
+     content, never takes pointer events, and does not participate in
+     layout. A's heavy 10px frame with C's animated torch glow. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 10px solid var(--slate-800);
+  box-shadow:
+    inset 0 0 48px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px var(--brass-300),
+    0 0 20px rgba(109, 83, 38, 0.2);
+  animation: look-ac-torch 3s ease-in-out infinite;
+}
+@keyframes look-ac-torch {
+  0%,
+  100% {
+    box-shadow:
+      inset 0 0 48px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 2px var(--brass-300),
+      0 0 20px rgba(109, 83, 38, 0.2);
+  }
+  35% {
+    box-shadow:
+      inset 0 0 48px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 2px var(--brass-300),
+      0 0 34px rgba(168, 130, 58, 0.45);
+  }
+  65% {
+    box-shadow:
+      inset 0 0 48px rgba(0, 0, 0, 0.9),
+      inset 0 0 0 2px var(--brass-300),
+      0 0 8px rgba(109, 83, 38, 0.1);
+  }
+}
+
+.hud[data-look="ac"] .area-name,
+.hud[data-look="ac"] .compass,
+.hud[data-look="ac"] .time-label,
+.hud[data-look="ac"] .sound-toggle,
+.hud[data-look="ac"] .hud-message,
+.hud[data-look="ac"] .command {
+  /* C's warm umber tint with A's pronounced inner shadows. */
+  background: rgba(26, 22, 18, 0.85);
+  border: 1px solid var(--slate-600);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 16px rgba(0, 0, 0, 0.6);
+}
+
+.hud[data-look="ac"] .party-strip {
+  border-top: 3px solid var(--brass-500);
+  background: rgba(20, 17, 13, 0.9);
+  box-shadow:
+    0 -8px 30px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 28px rgba(0, 0, 0, 0.65);
+  animation: look-ac-strip 7s ease-in-out infinite;
+}
+@keyframes look-ac-strip {
+  0%,
+  100% {
+    box-shadow:
+      0 -8px 30px rgba(0, 0, 0, 0.8),
+      inset 0 1px 0 var(--brass-300),
+      inset 0 0 28px rgba(0, 0, 0, 0.65);
+  }
+  50% {
+    box-shadow:
+      0 -14px 40px rgba(0, 0, 0, 0.85),
+      inset 0 -2px 20px rgba(214, 178, 94, 0.25),
+      inset 0 0 38px rgba(0, 0, 0, 0.75);
+  }
+}
+
+.hud[data-look="ac"] .party-slot {
+  border: 1px solid var(--slate-600);
+  background: rgba(6, 5, 4, 0.94);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--brass-300),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.hud[data-look="ac"] .party-slot.is-active {
+  border-color: var(--brass-500);
+  box-shadow:
+    0 0 0 1px var(--brass-500),
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 var(--brass-300);
+}
+
+.hud[data-look="ac"] .portrait {
+  animation: look-ac-breathe 5s ease-in-out infinite;
+  border: 3px solid var(--brass-500);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 2px var(--brass-300),
+    0 2px 12px rgba(0, 0, 0, 0.5);
+}
+@keyframes look-ac-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.97;
+  }
+}

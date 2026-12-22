@@ -48,6 +48,7 @@ removes them from this list.
 | HUD-03 | Compass and map overlay | HUD | backlog | unclaimed | `src/ui/hud.ts` |
 | HUD-04 | Pack overlay (inventory display) | HUD | backlog | unclaimed | `src/ui/hud.ts` |
 | HUD-05 | Portrait registry — character ID → `/portraits/*.png` for all companions | HUD | done | ai | `src/ui/hud.ts`, `src/main.ts`, `e2e/features/hud.feature` |
+| HUD-06 | Fuller HUD: carved brass/stone frame around viewport + party strip, idle portrait breathe, torch flicker, warm umber UI tint (same footprint, no contrast loss) | HUD | planned | unclaimed | `src/ui/hud.ts`, `src/styles/hud.css` · sign-off: visual · Done when: party strip and viewport wrapped in carved frame; portraits breathe at idle; torch flicker on frame; warm day/night tint on panels; HUD footprint unchanged; readability/contrast preserved |
 
 ## Combat (src/gameplay/, src/systems/)
 

@@ -66,6 +66,17 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 }
 
 export function createHud(): HudController {
+  const hudEl = requireElement<HTMLElement>("#hud");
+
+  // URL-driven visual look: ?look=a | b | c | ac. Anything else (including
+  // absent) leaves the default look untouched — pixel-identical to before.
+  const look = new URLSearchParams(location.search).get("look");
+  type HudLook = "a" | "b" | "c" | "ac";
+  const hudLook: HudLook | null =
+    look === "a" || look === "b" || look === "c" || look === "ac" ? look : null;
+  if (hudLook) hudEl.dataset.look = hudLook;
+  else hudEl.removeAttribute("data-look");
+
   const areaName = requireElement<HTMLElement>("#area-name");
   const compassReading = requireElement<HTMLElement>("#compass-reading");
   const timeLabel = requireElement<HTMLElement>("#time-label");
