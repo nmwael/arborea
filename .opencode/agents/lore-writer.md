@@ -1,7 +1,7 @@
 ---
 description: Writes original lore, scenario, and companion content from a fixed brief, scoped to docs/lore and src/content. Run only via the work-triage skill.
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 steps: 30
 permissions:
   - action: edit

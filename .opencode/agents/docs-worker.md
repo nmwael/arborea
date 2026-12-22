@@ -1,7 +1,7 @@
 ---
 description: Performs mechanical docs chores (cross-links, registries, research-note formatting) scoped to docs/research, docs/assets, and docs/plans. Run only via the work-triage skill.
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-bolt-e4b
+model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 steps: 20
 permissions:
   - action: edit
