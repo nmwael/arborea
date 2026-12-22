@@ -23,6 +23,13 @@
     { "action": "shell", "resource": "git restore *", "effect": "ask" },
     { "action": "shell", "resource": "rm -rf *", "effect": "ask" }
   ],
+  // `plan` is built in; give back the read-only explore it lost to the global
+  // subagent deny, without overriding its built-in prompt.
+  "agents": {
+    "plan": {
+      "permissions": [{ "action": "subagent", "resource": "explore", "effect": "allow" }]
+    }
+  },
   "experimental": {
     "todo": true
   },
