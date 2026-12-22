@@ -69,8 +69,8 @@ case "$cmd" in
       BEGIN { FS=OFS="|" }
       /^\| ID \|/ { print; next }
       /^\| [A-Z]+-[0-9]+ \|/ {
-        gsub(/^ /, "", $2); gsub(/ $/, "", $2)
-        if ($2 == id) { $6 = " " owner " " }
+        cell = $2; gsub(/^ +| +$/, "", cell)
+        if (cell == id) { $6 = " " owner " " }
       }
       { print }
     ' "$TRACKER" > "$tmp"
@@ -101,8 +101,8 @@ case "$cmd" in
       BEGIN { FS=OFS="|" }
       /^\| ID \|/ { print; next }
       /^\| [A-Z]+-[0-9]+ \|/ {
-        gsub(/^ /, "", $2); gsub(/ $/, "", $2)
-        if ($2 == id) { $5 = " " status " " }
+        cell = $2; gsub(/^ +| +$/, "", cell)
+        if (cell == id) { $5 = " " status " " }
       }
       { print }
     ' "$TRACKER" > "$tmp"
