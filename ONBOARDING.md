@@ -53,7 +53,7 @@ you ──► build (thin delegator) ──► qa ─► developer / ui / conten
 
 1. **Tell the AI what you want.** Edit the **"Next session"** section at the
    top of `docs/work-tracker.md` (plans, blockers, notes) and commit it. The
-   AI reads this first.
+   AI reads this first. To plan new work, see section 4.
 2. **Pick a model.** Run `/nim`. NIM endpoints come and go; it suggests a
    healthy model for the session (switch with OpenCode's model picker) and
    warns if a pinned agent's model is down.
@@ -69,11 +69,44 @@ you ──► build (thin delegator) ──► qa ─► developer / ui / conten
 5. **End the session** with `/handoff`, then `/new` next time. A fresh session
    picks up from `HANDOFF.md`.
 
-## 4. Commands
+## 4. Planning work and ideas
+
+Plans have four sizes. Use the smallest one that fits:
+
+| You have… | Do this | Where it lands |
+| --- | --- | --- |
+| A passing thought | `/idea add fog to the lower decks` | One line in the tracker's **Ideas inbox**. Nothing is built. |
+| A pile of ideas or a stale backlog | `/groom` (or `/groom combat`) | Proper tracker items: ID, system, **done when**, suggested stage. You approve before anything is written. |
+| One feature you want to see planned first | `/team-brief <request>` | A unit-by-unit plan with agents and a cut list. Run it, adjust it, or park it. |
+| Direction for the next weeks | `/planner <scope>` | Stages in `docs/plans/roadmap.md`, each with visible and technical milestones. |
+
+How an idea becomes shipped work:
+
+```
+/idea ──► Ideas inbox ──/groom──► backlog item ──(ready)──► planned ──/next──► commit
+                                     │
+                                     └─ big idea ─► docs/plans/<slug>.md + one item
+```
+
+- **`planned` means "ready to build":** it has a clear "done when" and no open
+  product questions. `/next` takes `planned` items before `backlog` ones, so
+  promoting an item is how you set priorities. Use
+  `scripts/work.sh status <id> planned`, or ask in `/groom`.
+- **Steer the next session** with the "Next session" section of the tracker,
+  e.g. "Plans: finish Stage 1 (HUD-02, GPL-01, GPL-02)".
+- **Agents don't wander:** if an agent notices something worth doing outside
+  its task, it lands in the Ideas inbox for you to groom, not in the current
+  change.
+- **The AI decides technical details itself.** Grooming and planning ask you
+  only product questions, about what the player should see or feel.
+
+## 5. Commands
 
 | Command | What it does |
 | --- | --- |
 | `/next [hint]` | Do the next eligible tracker item from start to commit |
+| `/idea <text>` | Capture an idea; nothing is started |
+| `/groom [focus]` | Turn ideas and backlog into ready-to-build items |
 | `/triage <request>` | Split a big request into units and run them |
 | `/persona <role> <request>` | Send one request straight to one agent |
 | `/team-brief <request>` | Plan only, no changes |
@@ -85,14 +118,14 @@ you ──► build (thin delegator) ──► qa ─► developer / ui / conten
 | `/asset-gen <slug>` | Portrait generation command for your host GPU |
 | `/handoff`, `/menu`, `/search <query>` | Wrap up, numbered menu, web search |
 
-## 5. Owning work yourself
+## 6. Owning work yourself
 
 - Claim an item so the AI leaves it alone: `scripts/work.sh claim HUD-03 human`.
 - Release it later with `scripts/work.sh claim HUD-03 unclaimed` (or `ai`).
 - The AI only takes items owned by `ai` or `unclaimed`. It never touches
   yours.
 
-## 6. Running it unattended
+## 7. Running it unattended
 
 All risky actions are blocked outright rather than prompted, so auto-approve
 is reasonably safe:
@@ -107,7 +140,7 @@ opencode run --agent build --auto \
 
 Review the resulting commits afterwards. CI re-checks every push.
 
-## 7. Guardrails you can rely on
+## 8. Guardrails you can rely on
 
 - Every commit passes `scripts/gate.sh` in the pre-commit hook. BDD runs when
   game files change; docs-only commits skip the gate. CI runs everything on
@@ -120,7 +153,7 @@ Review the resulting commits afterwards. CI re-checks every push.
 - All art, text, and audio are original. Ishar 2 inspires the mechanics and
   mood only.
 
-## 8. When something goes wrong
+## 9. When something goes wrong
 
 | Symptom | What it means / what to do |
 | --- | --- |
@@ -132,7 +165,7 @@ Review the resulting commits afterwards. CI re-checks every push.
 | `/asset-gen` instead of an image | The host GPU service (`host.docker.internal:8188`) is down. Run the printed command on your host, then tell the AI it's ready. |
 | The session feels slow or confused | `/handoff`, then `/new`. |
 
-## 9. Where things live
+## 10. Where things live
 
 - `AGENTS.md`: team rules and ownership (every agent reads this)
 - `docs/work-tracker.md`: all work items plus your "Next session" plans
