@@ -13,7 +13,8 @@
     "test:bdd": "bddgen && playwright test",
     "sprites:export": "node scripts/export-sprites.mjs",
     "gate": "scripts/gate.sh",
-    "nim": "node scripts/nim-models.mjs"
+    "nim": "node scripts/nim-models.mjs",
+    "snap": "node scripts/snap.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
