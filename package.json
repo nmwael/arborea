@@ -11,7 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:bdd": "bddgen && playwright test",
-    "sprites:export": "node scripts/export-sprites.mjs"
+    "sprites:export": "node scripts/export-sprites.mjs",
+    "gate": "scripts/gate.sh",
+    "nim": "node scripts/nim-models.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
