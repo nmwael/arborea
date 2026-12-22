@@ -12,6 +12,7 @@ Generated from the game content in `src/content/lore/islands.ts` and `src/conten
   - [Bonegate](#bonegate)
   - [Glassharbor](#glassharbor)
   - [Mournhaven](#mournhaven)
+  - [Saltwater](#saltwater)
 - [City islands](#city-islands)
   - [Highmarch](#highmarch)
   - [Lumenfall](#lumenfall)
@@ -116,6 +117,20 @@ The last island is a basalt ring around a keep with no windows. The horizon fold
 - **Hazard:** The horizon folds closer each time the ring is crossed.
 - **Reagent:** Night iron
 - **Tags:** `finale`, `keep`, `sky`
+
+### Saltwater
+
+> *Below the tide, the water is cold and patient.*
+
+Saltwater is a basalt isle drowned at its edges, where the sea never fully recedes and the cliffs continue downward past the light. Kelp forests tangle in shapes that watch without moving, and each evening the tide returns heavier than before. Nothing here was built to be left behind.
+
+- **Daylight:** The water turns slate and still; birds cry from ledges no climber reaches.
+- **Nightfall:** The kelp glows in slow pulses, and the deep sounds like a door opening.
+- **Landmarks:** The drowned causeway, Kelp choir, The heavy tide shelf
+- **Discovery:** A tide-log carved into basalt names a moon that never rose.
+- **Hazard:** The rising water seals the lower ledges before the party can climb.
+- **Reagent:** Black kelp
+- **Tags:** `sea`, `depth`, `tide`
 
 ## City islands
 
