@@ -20,10 +20,11 @@ If you change `.devcontainer/devcontainer.json`, Zed will not rebuild automatica
 
 ## Provider credentials
 
-The devcontainer forwards only two host environment variables into the container:
+The devcontainer forwards three host environment variables into the container:
 
 - `OPENCODE_API_KEY` — OpenCode Console/Go key (`opencode/...` models).
 - `NVIDIA_API_KEY` — NVIDIA NIM key (`nvidia/...` models).
+- `GH_TOKEN` — GitHub token so `gh` works inside the container.
 
 Set them on your host before opening the container, then recreate the container if they change. Only references are stored in the repo; no key values are committed. If you change a key after OpenCode's shared service has started, run `opencode service set env NAME value` or start with `opencode --standalone`.
 
@@ -110,22 +111,9 @@ The packed sprite sheet is `public/sprites/atlas.png`.
 
 The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system packages there. VS Code customizations are also included for compatibility.
 
-## OpenCode personas
+## Working with the AI pipeline
 
-Run `opencode` inside the container. The built-in `build` agent is the default. There are no custom agents or subagents; disciplines are lightweight, on-demand persona skills that load only when needed. Ownership rules live in `AGENTS.md`.
-
-Available personas: `director`, `developer`, `ui`, `content`, `sound`, `qa`, and `tooling`. Start with `@persona-director` for ambiguous work, or switch with `/persona <role>`.
-
-Useful commands:
-
-- `/persona <role>` — adopt one persona for this task.
-- `/team-brief <request>` — director produces a scoped brief and persona sequence.
-- `/team-review <scope>` — QA review.
-- `/playtest <focus>` — Playwright browser smoke test.
-- `/adr <decision>` — draft an Architecture Decision Record.
-- `/changelog <change>` — update `CHANGELOG.md`.
-
-Task skills are auto-discovered from `.opencode/skills/`: `game-slice`, `bdd-tdd`, `gherkin-stories`, `game-feel`, `game-ui-ux`, `web-audio`, `raycaster`, `playtest`, `content-originality`, `adr`, and `changelog`. Persona skills use the `persona-*` prefix. Research notes are in `docs/research/` (OpenCode skills, sprite pipeline, Ishar 2 UI reference, audio basics, music, spells and classes, weapons and armor, herbalism, recruitable characters).
+Run `opencode` inside the container. The default `build` agent is a thin delegator that hands work to path-scoped persona subagents (`qa`, `developer`, `ui`, `content`, `sound`, `integrator`, `tooling`), runs the verification gate, and commits. Start with **[ONBOARDING.md](ONBOARDING.md)** for setup, the daily loop, commands, and troubleshooting. Team rules and ownership live in `AGENTS.md`.
 
 ## Decisions and history
 
