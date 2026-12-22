@@ -12,7 +12,6 @@ Generated from the game content in `src/content/lore/islands.ts` and `src/conten
   - [Bonegate](#bonegate)
   - [Glassharbor](#glassharbor)
   - [Mournhaven](#mournhaven)
-  - [Saltwater](#saltwater)
 - [City islands](#city-islands)
   - [Highmarch](#highmarch)
   - [Lumenfall](#lumenfall)
@@ -24,15 +23,15 @@ Generated from the game content in `src/content/lore/islands.ts` and `src/conten
 
 > *Bells ring from towers that no longer stand.*
 
-Pale shelves of rock rise out of a flat, bright sea. Between the stumps of old beacon towers, tide pools hold scraps of sky that do not match the one overhead. The bells sound whenever fog touches the stairs.
+Pale shelves of rock rise out of a flat, bright sea. Between the stumps of old beacon towers, tide pools hold scraps of sky that do not match the one overhead. Below, the sea deepens into kelp-shadowed trenches where the tide hangs cold and patient. The bells sound whenever fog touches the stairs.
 
-- **Daylight:** Gulls wheel above white stone; the tide gauges point inland.
-- **Nightfall:** The broken beacons blink in sequence, as if something offshore is answering.
+- **Daylight:** Gulls wheel above white stone; the tide gauges point inland, and black kelp sways in the channel below.
+- **Nightfall:** The broken beacons blink in sequence as the deep sounds like a door opening.
 - **Landmarks:** Beacon stumps, Mirror tide pools, The drowned signal room
 - **Discovery:** A salt-stiff map fragment is pinned inside the lowest bell.
 - **Hazard:** Fog shifts the stair ends when the bells toll.
-- **Reagent:** Saltglass
-- **Tags:** `navigation`, `fog`, `coast`
+- **Reagent:** Saltglass, black kelp
+- **Tags:** `navigation`, `fog`, `coast`, `depth`, `tide`
 
 ### Thornhollow
 
@@ -117,20 +116,6 @@ The last island is a basalt ring around a keep with no windows. The horizon fold
 - **Hazard:** The horizon folds closer each time the ring is crossed.
 - **Reagent:** Night iron
 - **Tags:** `finale`, `keep`, `sky`
-
-### Saltwater
-
-> *Below the tide, the water is cold and patient.*
-
-Saltwater is a basalt isle drowned at its edges, where the sea never fully recedes and the cliffs continue downward past the light. Kelp forests tangle in shapes that watch without moving, and each evening the tide returns heavier than before. Nothing here was built to be left behind.
-
-- **Daylight:** The water turns slate and still; birds cry from ledges no climber reaches.
-- **Nightfall:** The kelp glows in slow pulses, and the deep sounds like a door opening.
-- **Landmarks:** The drowned causeway, Kelp choir, The heavy tide shelf
-- **Discovery:** A tide-log carved into basalt names a moon that never rose.
-- **Hazard:** The rising water seals the lower ledges before the party can climb.
-- **Reagent:** Black kelp
-- **Tags:** `sea`, `depth`, `tide`
 
 ## City islands
 
