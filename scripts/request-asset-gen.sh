@@ -113,7 +113,7 @@ generate_request() {
 
 === Portrait Generation Request: $slug ===
 
-I (the AI) cannot run the GPU image generator. Please run this on your host:
+The GPU API is not reachable from the devcontainer right now. Please run this on your host:
 
   python .devcontainer/arborea-portrait.py \\
     --repo /workspaces/arborea \\

@@ -65,8 +65,4 @@ When the human needs to give instructions, the AI presents `scripts/menu.sh show
 as a numbered list (1–12). The human replies with a number. The AI then
 interprets the choice via `scripts/menu.sh handle <n>` and acts accordingly.
 
-**Asset generation:** The AI cannot run the GPU image generator. When a portrait
-is needed, the AI presents `scripts/request-asset-gen.sh <slug>` output in chat.
-The human runs the printed command on their host, then tells the AI to commit
-the result and update the work tracker.
-
+**Asset generation:** GPU generation runs on the human's host (`host.docker.internal:8188`) and is only available while that server is up. Agents check `$VGI_API_BASE/health` once (`gpu-inference` skill): if it is up they generate directly; if not, they present `scripts/request-asset-gen.sh <slug>` output in chat and continue other work. The human runs the printed command on their host, then tells the AI to commit the result and update the work tracker. Portraits live at `art/generated/portraits/<slug>.png`; in-game busts at `public/portraits/`.

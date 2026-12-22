@@ -1,6 +1,6 @@
 ---
 name: GPU Inference
-description: Generate original Arborea portraits, concept art, and audio with the local RTX 5070 GPU API at host.docker.internal:8188. Use for image/audio generation requests.
+description: Generate original Arborea portraits, concept art, and audio with the local RTX 5070 GPU API at host.docker.internal:8188 when the host server is up; otherwise hand off with /asset-gen. Use for image/audio generation requests.
 ---
 
 # GPU Inference
@@ -20,11 +20,20 @@ The host API is available inside the devcontainer at:
 
 `VGI_API_URL` is kept as a backwards-compatible alias for the image endpoint. The base env var covers both audio and visual generation.
 
-Check it first:
+## Step 0: is the host API up? (always, before anything else)
+
+The API only exists while the human's Windows host is running the GPU server,
+so it is often down. Check once, with a short timeout:
 
 ```bash
-curl -fsS "$VGI_API_BASE/health" | python3 -m json.tool
+curl -fsS -m 5 "$VGI_API_BASE/health" | python3 -m json.tool
 ```
+
+- **Up** (`ok: true`): continue with the sections below.
+- **Down** (timeout, connection refused, or `ok` is not true): do **not** retry
+  or poll. Hand the job to the human with `scripts/request-asset-gen.sh <slug>`
+  (the `/asset-gen` command), which prints the exact host command, and move on
+  to other work. Pick the asset up when the human says it is ready.
 
 ## Companion portraits
 
@@ -74,4 +83,7 @@ Only generate original Arborea characters and designs. Ishar-era *style* is fine
 - Generated files are written inside the repo, not left only on the host.
 - Prompts come from Arborea character briefs or original art briefs.
 - No copyrighted characters, logos, text, or watermarks.
-- `GET /health` reports `ok: true`.
+- `GET /health` reports `ok: true`, or the job was handed off via
+  `/asset-gen` after a single failed health check.
+- Portraits land at `art/generated/portraits/<slug>.png` (the path
+  `request-asset-gen.sh list` checks); in-game busts go to `public/portraits/`.

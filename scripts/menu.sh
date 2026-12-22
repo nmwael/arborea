@@ -71,7 +71,7 @@ handle_option() {
     4)
       echo "Option 4 — Request AI asset generation (portrait)."
       echo ""
-      echo "I (the AI) cannot run the GPU image generator."
+      echo "If the host GPU API is up I generate it directly; otherwise"
       echo "I'll give you a command to run on your host."
       echo "Reply with a character slug (e.g. brannoc-tull) or 'list' to see all."
       ;;
