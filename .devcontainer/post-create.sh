@@ -8,7 +8,8 @@ echo "Installing Chromium for Playwright..."
 npx playwright install chromium
 
 echo "Installing opencode-subagent-statusline plugin..."
-opencode plugin add opencode-sub-agent-statusline 2>/dev/null || true
+opencode plugin add opencode-subagent-statusline \
+  || echo "WARN: opencode-subagent-statusline install failed; run it again by hand to see the subagent sidebar."
 
 echo "Linking versioned git hooks..."
 scripts/install-hooks.sh
