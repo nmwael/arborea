@@ -70,6 +70,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Refined the inspiration target to *Ishar 2: Messenger of Doom*: first-person exploration, party management, real-time combat, map discovery, and day/night atmosphere, with all content original.
 - HUD portrait registry: companion portraits are now resolved from a character-ID → `/portraits/*.png` map (`PORTRAIT_URLS` / `portraitUrl` in `src/content/slice.ts`) instead of a single hardcoded URL, so any party member can show their downscaled AI-generated portrait; empty slots fall back gracefully.
 - HUD portrait presentation: party slots doubled in size (64px → 96px), party strip given a heavier bottom-panel feel with beveled brass-tinted borders, and portraits rendered on a dark `void` background with inset framing so AI-generated busts no longer show white surroundings.
+- Bottom party strip made dedicated/opaque: solid `var(--void)` background with a brass top border and drop shadow, matching Ishar 2's solid control panel instead of a translucent overlay.
 - Default OpenCode agent is the built-in `build`; subagent use is denied so work stays in one lightweight session.
 - Devcontainer runs as `root` to avoid Windows Docker Desktop bind-mount permission failures during `npm install`.
 
