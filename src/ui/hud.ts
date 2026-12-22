@@ -68,12 +68,15 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 export function createHud(): HudController {
   const hudEl = requireElement<HTMLElement>("#hud");
 
-  // URL-driven visual look: ?look=a | b | c | ac. Anything else (including
-  // absent) leaves the default look untouched — pixel-identical to before.
+  // URL-driven visual look: ?look=a | b | c | ac | f. Anything else
+  // (including absent) leaves the default look untouched — pixel-identical to
+  // before. Look f re-shapes the right side of the HUD into a full-height
+  // panel; the default look is unchanged.
   const look = new URLSearchParams(location.search).get("look");
-  type HudLook = "a" | "b" | "c" | "ac";
+  type HudLook = "a" | "b" | "c" | "ac" | "f";
   const hudLook: HudLook | null =
-    look === "a" || look === "b" || look === "c" || look === "ac" ? look : null;
+    look === "a" || look === "b" || look === "c" || look === "ac" ||
+    look === "f" ? look : null;
   if (hudLook) hudEl.dataset.look = hudLook;
   else hudEl.removeAttribute("data-look");
 

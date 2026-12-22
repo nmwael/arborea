@@ -888,3 +888,61 @@ kbd {
     opacity: 0.97;
   }
 }
+
+/* ------------------------------------------------------------------
+   Right-side panel look — opt in via ?look=f.
+   The rule is scoped by [data-look="f"] on #hud, so the default
+   look (no attribute) stays byte-identical. The viewport is never
+   touched; only the right side is re-shaped into a bordered panel.
+   ------------------------------------------------------------------ */
+
+/* ---- Look F — "Full status panel": a full-height right panel --------
+   holding commands + compass + time + sound + area name + party HP
+   summary. Top bar is empty; this is the densest panel look. --------- */
+
+.hud[data-look="f"] .command-rail {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  right: 16px;
+  width: 250px;
+  transform: none;
+  flex-direction: column;
+  gap: 16px;
+  padding: 200px 16px 16px;
+  border: 1px solid var(--brass-700);
+  border-radius: 4px;
+  background: rgba(6, 5, 4, 0.92);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(214, 178, 94, 0.12);
+  pointer-events: auto;
+  z-index: 12;
+}
+.hud[data-look="f"] .command {
+  width: 100%;
+  min-width: auto;
+}
+.hud[data-look="f"] .compass,
+.hud[data-look="f"] .time-label,
+.hud[data-look="f"] .sound-toggle,
+.hud[data-look="f"] #area-name {
+  position: absolute;
+  pointer-events: auto;
+  right: 32px;
+}
+.hud[data-look="f"] #area-name { top: 36px; text-align: right; }
+.hud[data-look="f"] .compass { top: 86px; }
+.hud[data-look="f"] .time-label { top: 120px; }
+.hud[data-look="f"] .sound-toggle { top: 154px; }
+.hud[data-look="f"] .party-hp-summary {
+  display: block;
+  margin-top: 10px;
+  color: var(--bone-200);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.hud[data-look="f"] .party-hp-label { color: var(--slate-500); }
+.hud[data-look="f"] .party-hp-value { color: var(--bone-100); font-weight: 700; }
