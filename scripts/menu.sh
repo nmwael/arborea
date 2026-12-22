@@ -29,7 +29,8 @@ Pick a number:
 8)  Update CHANGELOG.md
 9)  Playtest / smoke test the browser build
 10) Search the web (research, roadmap references, asset pipeline info)
-11) Exit (do nothing)
+11) Do the next work item autonomously (/next) — or check NIM model health (/nim)
+12) Exit (do nothing)
 
 MENU
 }
@@ -76,7 +77,7 @@ handle_option() {
       ;;
     5)
       echo "Option 5 — Run verification gate."
-      echo "I will run: npm test && npm run test:bdd && npm run build"
+      echo "I will run: scripts/gate.sh (npm test + test:bdd + build, compact output)"
       ;;
     6)
       echo "Option 6 — Check session state."
@@ -100,7 +101,13 @@ handle_option() {
       echo "I'll run web-search.sh and summarize the results."
       ;;
     11)
-      echo "Option 11 — Exit. No action taken."
+      echo "Option 11 — Autonomous work or model health."
+      echo ""
+      echo "  1) /next  pick the next ai/unclaimed tracker item and drive it to a commit"
+      echo "  2) /nim   check NVIDIA NIM endpoint health and suggest models per task"
+      ;;
+    12)
+      echo "Option 12 — Exit. No action taken."
       ;;
     *)
       echo "Invalid option: $opt"

@@ -1,17 +1,32 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "default_agent": "thin-delegator",
+  // `build` is overridden in .opencode/agents/build.md as a thin delegator.
+  // See docs/adr/0016-thin-delegator-build-agent.md.
+  "default_agent": "build",
+  // Global rules apply to every agent and are evaluated before each agent's
+  // own rules; the LAST matching rule wins. Agents re-allow what they need.
   "permissions": [
     { "action": "skill", "resource": "*", "effect": "allow" },
-    { "action": "subagent", "resource": "*", "effect": "allow" },
-    { "action": "subagent", "resource": "lore-writer", "effect": "allow" },
-    { "action": "subagent", "resource": "docs-worker", "effect": "allow" },
-    { "action": "subagent", "resource": "explore", "effect": "allow" }
+    // Only `build` may spawn children (re-allowed in build.md). This stops
+    // children, including built-in explore/general, from fanning out further.
+    { "action": "subagent", "resource": "*", "effect": "deny" },
+    // Only `build` stages, commits, and pushes (re-allowed in build.md).
+    { "action": "shell", "resource": "git add *", "effect": "deny" },
+    { "action": "shell", "resource": "git commit *", "effect": "deny" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    // Irreversible git/file operations are never automatic for any agent.
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "git checkout -- *", "effect": "ask" },
+    { "action": "shell", "resource": "git restore *", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" }
   ],
   "experimental": {
     "todo": true
   },
   "watcher": {
-    "ignore": ["dist/**", "node_modules/**", "coverage/**", "playwright-report/**", "test-results/**"]
+    "ignore": ["dist/**", "node_modules/**", "coverage/**", "playwright-report/**", "test-results/**", ".features-gen/**"]
   }
 }

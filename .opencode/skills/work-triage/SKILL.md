@@ -1,6 +1,6 @@
 ---
 name: Work triage
-description: Route work across model tiers and scoped subagents to parallelize safely. Use when a request contains multiple independent units, when deciding whether a cheaper model (Nemotron bolt-e4b) can handle part of the work, before fanning out lore or docs batches, or when grooming a backlog. Code, design, integration, and commits always stay with the primary model.
+description: Route work units to the path-scoped persona subagents and the cheaper Tier 2 NIM agents. Use when a request contains multiple units, when deciding whether a cheap pinned model can take part of the work, before fanning out lore or docs batches, or when grooming a backlog. Planning, review, and commits stay with the build agent.
 ---
 
 # Work triage
@@ -14,14 +14,22 @@ so delegation no longer trades away isolation. Judgment-heavy work stays put.
 
 ## Tiers
 
+The primary `build` agent is a thin delegator (ADR 0016): it plans, routes,
+gates, reviews, and commits, but does not implement. Tier 1 work runs in
+path-scoped persona subagents on the session model.
+
 | Tier | Worker | Model | Scope |
 | --- | --- | --- | --- |
-| 1 | Primary session (`build`) | session model | All code (`src/**`), BDD scenario design, game feel, UI/UX, integration, commits, pushes, anything ambiguous |
-| 2 | `lore-writer` subagent | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | `docs/lore/**`, `src/content/**` — brief-driven original content |
-| 2 | `docs-worker` subagent | `nvidia/nvidia/nemotron-3.5-bolt-e4b` | `docs/research/**`, `docs/assets/**`, `docs/plans/**` — mechanical chores |
-| 3 | `explore` subagent (built-in) | inherited | Read-only research sweeps, codebase mapping |
+| 0 | `build` (primary) | session model | Planning, routing, gate, diff review, commits, pushes, tracker, `HANDOFF.md` |
+| 1 | `qa`, `developer`, `ui`, `content`, `sound`, `tooling`, `integrator` | session model | All code (`src/**`), BDD/tests, game feel, UI/UX, wiring, ADRs, anything ambiguous — each only in its own paths |
+| 2 | `lore-writer` | pinned cheap NIM model | `docs/lore/**`, `src/content/**` — brief-driven original content |
+| 2 | `docs-worker` | pinned cheap NIM model | `docs/research/**`, `docs/assets/**`, `docs/plans/**` — mechanical chores |
+| 3 | `explore` (built-in) | session model | Read-only research sweeps, codebase mapping |
 
-Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
+Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1. Before routing to
+Tier 2, confirm its pinned model is Healthy (`node scripts/nim-models.mjs
+--check`); if not, route to the Tier 1 fallback (`lore-writer` → `content`,
+`docs-worker` → `integrator`).
 
 ## Procedure
 
@@ -33,8 +41,10 @@ Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
    - *Risk area* — docs/lore only, or does it touch `src/**`, UI, or audio?
    - *Independence* — disjoint ownership paths from the other units?
 3. **Route**: Tier 2 requires all four favorable (clear brief, mechanical,
-   low-risk area, independent). Tier 3 for read-only sweeps. Otherwise Tier 1.
-4. **Brief** each Tier 2 child. Children start with fresh context, so the
+   low-risk area, independent). Tier 3 for read-only sweeps. Otherwise Tier 1,
+   to the persona that owns the paths; a unit spanning two ownership areas is
+   two units.
+4. **Brief** each child (Tier 1 and Tier 2). Children start with fresh context, so the
    brief must be self-contained:
 
    ```
@@ -46,7 +56,8 @@ Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
    - Report: files touched, deviations, blockers
    ```
 
-5. **Fan out** with the `subagent` tool, at most 3 children in parallel.
+5. **Fan out** with the `subagent` tool, at most 3 children in parallel,
+   only when their paths are disjoint.
    Children run in the background; collect their reports. Watch live
    progress in the subagent sidebar (`opencode-subagent-statusline`;
    `<leader>z` focuses the list).
@@ -61,8 +72,9 @@ Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
 - Reject and rework on: scope violations, originality violations, weakened or
   deleted tests, invented facts. Two failures on the same unit → reassign to
   Tier 1 and stop fanning out that area.
-- The director alone commits and pushes, one cluster per child output, per
-  `docs/commit-protocol.md`. Children never commit or push.
+- `build` alone commits and pushes, one cluster per unit, per
+  `docs/commit-protocol.md`. Children never commit, push, or stage (their
+  shell permissions deny mutating git commands).
 
 ## Escalation and limits
 
@@ -78,5 +90,5 @@ Everything not Tier 2/3 is Tier 1. When in doubt, Tier 1.
 - Zero out-of-scope edits (permissions enforce; anomalies get reported).
 - Child outputs pass gates on integration; no quality regression is
   traceable to a downshifted batch.
-- Tier 1 session time is spent on design, code, and integration — not on
-  brief-driven content filling.
+- The `build` session's context is spent on planning, routing, and review;
+  implementation detail lives in child sessions.

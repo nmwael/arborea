@@ -1,7 +1,7 @@
 ---
-description: QA review of current Arborea work
+description: QA review of current Arborea work (via qa)
 ---
 
-Load `@persona-qa`. Review $ARGUMENTS
+Delegate to the `qa` subagent: review $ARGUMENTS
 
-Use the `playtest` skill for browser behavior when relevant. Verify the build and tests, and report findings by severity with file and line references. Do not fix production code.
+The brief should include the relevant `git diff --stat` and ask it to run `scripts/gate.sh`, use `playtest` for browser behavior when relevant, and report findings by severity with file:line references. It must not fix production code. Relay the findings and offer to route fixes to owners.

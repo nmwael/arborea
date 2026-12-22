@@ -1,7 +1,7 @@
 ---
-description: Browser smoke test for Arborea
+description: Browser smoke test for Arborea (via qa)
 ---
 
-Load `@persona-qa` and `@playtest`. Smoke-test the browser build. Focus: $ARGUMENTS
+Delegate to the `qa` subagent: smoke-test the browser build with the `playtest` skill. Focus: $ARGUMENTS
 
-Report commands run, observations, and findings by severity. Do not edit production code.
+It must not edit production code. Relay its findings by severity. For each confirmed bug, offer to route a fix to the owning persona (numbered list).

@@ -1,7 +1,7 @@
 ---
-description: Triage a request into work units and route across model tiers
+description: Triage a request into work units and route them across the roster
 ---
 
-Load `@work-triage`. Triage this request: $ARGUMENTS
+Load `work-triage`. Triage this request: $ARGUMENTS
 
-Decompose into work units, score each axis, and route Tier 2/3 units to the scoped subagents. Keep Tier 1 work (code, design, BDD, integration, commits) in this session.
+Decompose into cluster-sized units, score each axis, assign each unit to a roster agent (Tier 1 persona subagents on the session model, Tier 2 `lore-writer`/`docs-worker` on the cheap model, Tier 3 `explore`), and run them. Gate, review, and commit per unit.

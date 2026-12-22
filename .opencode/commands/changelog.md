@@ -1,7 +1,7 @@
 ---
-description: Update CHANGELOG.md
+description: Update CHANGELOG.md (via integrator)
 ---
 
-Load `@persona-director` and `@changelog`. Update `CHANGELOG.md` for: $ARGUMENTS
+Delegate to the `integrator` subagent with a BRIEF: update `CHANGELOG.md` for: $ARGUMENTS
 
-Keep everything under `[Unreleased]` unless a release was explicitly requested.
+The brief must tell it to load `changelog` and keep entries under `[Unreleased]` unless a release was explicitly requested. Review the diff; commit it with the cluster it describes, or as its own `docs(changelog)` cluster.

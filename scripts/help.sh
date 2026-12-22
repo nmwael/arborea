@@ -1,20 +1,30 @@
 #!/usr/bin/env bash
-# help.sh - display usage information for the Opcode harness
+# help.sh - list the Arborea OpenCode commands and helper scripts
 
 cat <<'ENDHELP'
 
-=== Opcode Harness Help ===
+=== Arborea harness ===
 
-Available commands (run from any directory):
-  /help               Show this help message
-  /diagnose           Generate a diagnostic snapshot (git status, session info, etc.)
-  /wt <worktree>      Switch to a worktree by name (updates working directory)
-  /issue <title>      Create a new GitHub issue and link to HANDOFF.md
-  /auto-handoff       (internal) Auto‑append commit info to HANDOFF.md after git commit
+Default agent: build (thin delegator; see .opencode/agents/build.md, ADR 0016)
 
-Additional utilities:
-  post-commit.sh      Git hook that auto‑updates HANDOFF.md (installed in .git/hooks)
-  pre-commit.sh       Pre‑commit hook that runs tests and build (installed in .git/hooks)
+OpenCode commands:
+  /next [guidance]      Pick the next ai/unclaimed tracker item, drive it to a commit
+  /triage <request>     Split into units and run them across the persona subagents
+  /persona <role> <req> Route one request to one persona subagent
+  /team-brief <req>     Plan units and pipeline only
+  /team-review <scope>  QA review       /playtest <focus>  Browser smoke test
+  /gate [unit|bdd|build] Verification gate (compact)
+  /nim                  NIM endpoint health + model suggestions
+  /adr  /changelog  /planner  /handoff  /work  /menu  /asset-gen  /search
 
-For more details, see the README in /workspaces/arborea/README.md
+Scripts (scripts/):
+  gate.sh               npm test + test:bdd + build; one line per step, logs on disk
+  nim-models.mjs        nimstats.aathil.com health -> ranked models, pin check (--check)
+  work.sh               list/claim/status work items in docs/work-tracker.md
+  install-hooks.sh      link pre-commit (gate) and post-commit (HANDOFF block) hooks
+  issue.sh <title>      gh issue create + link in HANDOFF.md
+  diagnose.sh           git/session snapshot
+  menu.sh               numbered human menu
+  request-asset-gen.sh  print the host command for GPU portrait generation
+  web-search.sh         lynx + DuckDuckGo search
 ENDHELP
