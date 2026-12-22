@@ -24,6 +24,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - HUD portraits: downscaled AI-generated companion portraits (from `public/portraits/`) now render in the party strip via `setPortraitImage`, replacing the procedural atlas portrait. Smooth `background-size: cover` scaling replaces pixelated rendering for portraits.
 - Agent harness: the default `build` agent is now a thin delegator that routes work to path-scoped persona subagents (`qa`, `developer`, `ui`, `content`, `sound`, `tooling`, `integrator`), runs `scripts/gate.sh`, and commits; new `/next`, `/gate`, `/nim`, `/work`, `/menu`, `/search`, `/asset-gen`, and `/planner` commands (ADR 0016).
 - CI gate workflow on every push to `main` and on pull requests; the pre-commit hook skips BDD when no runtime or e2e files are staged. Source portraits moved from the repo root to `art/generated/portraits/`. `SESSION_START.md` folded into the tracker's "Next session" section.
+- `/idea`, `/groom`, and `/feedback`: an Ideas inbox in the tracker, grooming into ready-to-build items, and guided shaping of look-and-feel feedback with `scripts/snap.mjs` screenshots and visual sign-off.
 - `scripts/nim-models.mjs`: live NVIDIA NIM endpoint health from nimstats.aathil.com, ranked model suggestions per task profile, and a check for agents pinned to unhealthy models.
 - Zed-compatible devcontainer with Node 22, Playwright/Chromium, and pinned OpenCode CLI `@opencode/cli` 2.6.6.
 - Vite + TypeScript starter with a canvas first-person grid dungeon raycaster and keyboard movement.

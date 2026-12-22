@@ -75,6 +75,7 @@ Plans have four sizes. Use the smallest one that fits:
 
 | You have… | Do this | Where it lands |
 | --- | --- | --- |
+| A feeling about how it looks or plays | `/feedback the HUD should feel fuller` | Screenshots, a few numbered questions, then concrete items with your sign-off. |
 | A passing thought | `/idea add fog to the lower decks` | One line in the tracker's **Ideas inbox**. Nothing is built. |
 | A pile of ideas or a stale backlog | `/groom` (or `/groom combat`) | Proper tracker items: ID, system, **done when**, suggested stage. You approve before anything is written. |
 | One feature you want to see planned first | `/team-brief <request>` | A unit-by-unit plan with agents and a cut list. Run it, adjust it, or park it. |
@@ -100,6 +101,38 @@ How an idea becomes shipped work:
 - **The AI decides technical details itself.** Grooming and planning ask you
   only product questions, about what the player should see or feel.
 
+### Giving feedback on look and feel
+
+Feedback about a *feeling* gets shaped before anything is built, so the AI
+doesn't build its guess. Example:
+
+```
+/feedback the HUD should carry more of a visually full feeling
+```
+
+1. **It shows you the current state.** `scripts/snap.mjs` captures the game
+   and gives you the PNG paths (`code <path>` opens one).
+2. **It asks up to 3 numbered questions** with options you can see, e.g.:
+   *What does "fuller" mean here?* 1) carved stone/brass frame around the
+   view and strip, 2) more always-visible info (bars, quick slots, compass),
+   3) subtle motion (idle portraits, torch flicker), 4) HUD takes more of
+   the screen, 5) textured panels and lighting. *What must stay as it is?*
+   You answer with numbers, e.g. "1 and 3, keep the viewport size".
+3. **Optionally you compare variants.** The `ui` agent builds 2–3 looks
+   behind `?look=a/b` flags, you get screenshots of each, and you pick one.
+   The rest are thrown away.
+4. **It becomes concrete work:** a tracker item whose "done when" spells out
+   what you chose, marked `sign-off: visual`.
+5. **You sign it off.** After the change passes the tests, you get
+   before/after screenshots. The item is only marked `done` once you approve.
+
+Precise feedback ("portraits 20% bigger") and bugs skip the questions and
+go straight to the tracker. `/idea` and `/groom` will also offer
+`/feedback` when an idea describes a feeling.
+
+Take screenshots yourself any time: `npm run snap -- --view all` (views:
+`game`, `map`, `pack`; `--size 960x540`; `--query look=b`).
+
 ## 5. Commands
 
 | Command | What it does |
@@ -107,6 +140,7 @@ How an idea becomes shipped work:
 | `/next [hint]` | Do the next eligible tracker item from start to commit |
 | `/idea <text>` | Capture an idea; nothing is started |
 | `/groom [focus]` | Turn ideas and backlog into ready-to-build items |
+| `/feedback <text>` | Shape look-and-feel feedback: screenshots, numbered questions, optional variants |
 | `/triage <request>` | Split a big request into units and run them |
 | `/persona <role> <request>` | Send one request straight to one agent |
 | `/team-brief <request>` | Plan only, no changes |
