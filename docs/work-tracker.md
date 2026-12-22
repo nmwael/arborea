@@ -35,7 +35,8 @@ add ideas they notice instead of widening their current task. Nothing here is
 worked on directly: `/groom` turns ideas into tracker items below, then
 removes them from this list.
 
-- (empty)
+- Saltwater textures — seamless water texture generation via GPU API (outside scope this session; do not build)
+- Saltwater lore — island/biome lore for saltwater regions (outside scope this session; do not build)
 
 ---
 
