@@ -399,6 +399,177 @@ function drawWayfarerPortrait() {
   return canvas;
 }
 
+function drawDrowned(frame) {
+  const canvas = createCanvas(64, 96);
+  const sway = frame === 0 ? 0 : 1;
+  const dripX = frame === 0 ? 2 : 0;
+
+  // Bloated waterlogged corpse beneath a ragged burial shroud.
+  const shroud = [
+    [24, 34], [40, 34], [45, 46], [48, 64], [50, 84],
+    [46, 92], [42, 88], [38, 94], [32, 89], [26, 95], [22, 89],
+    [18, 94], [14, 88], [10, 93], [8, 84], [10, 64], [13, 50],
+  ];
+  fillPolygon(canvas, shroud, C.tide800);
+  fillPolygon(canvas, [[24, 34], [13, 50], [10, 64], [8, 84], [10, 93], [14, 88], [16, 70], [22, 52]], C.tide900);
+  fillPolygon(canvas, [[40, 34], [45, 46], [48, 64], [50, 84], [46, 92], [42, 88], [40, 68], [34, 50]], C.tide700);
+
+  // Pale, waterlogged face and hands.
+  fillEllipse(canvas, 32, 30, 11, 10, C.parchment);
+  fillEllipse(canvas, 28, 26, 5, 5, C.bone200);
+  fillEllipse(canvas, 36, 34, 4, 4, C.umber700);
+  fillRect(canvas, 28, 30, 2, 4, C.void);
+  fillRect(canvas, 34, 30, 2, 4, C.void);
+  fillRect(canvas, 30, 35, 4, 1, C.umber900);
+
+  // Left arm drifting at the side.
+  fillPolygon(canvas, [[18, 44], [12, 56], [8, 70], [10, 74], [14, 72], [18, 62], [22, 52]], C.tide800, -sway, 0);
+  fillPolygon(canvas, [[18, 44], [12, 56], [10, 64], [13, 66], [17, 56], [21, 50]], C.tide700, -sway, 0);
+  for (let finger = 0; finger < 3; finger++) {
+    fillRect(canvas, 8 - sway + finger * 2, 74, 1, 4 + (finger === 1 ? 1 : 0), C.bone100);
+  }
+  setPixel(canvas, 9 - sway, 75, C.parchment);
+
+  // Right arm with trailing seaweed.
+  fillPolygon(canvas, [[46, 44], [52, 56], [56, 68], [55, 72], [50, 70], [46, 60], [42, 52]], C.tide900);
+  fillPolygon(canvas, [[47, 46], [52, 56], [54, 66], [52, 66], [48, 58], [44, 52]], C.tide700);
+  strokeLine(canvas, 54 + sway, 72, 55 + sway, 86, C.moss700);
+  strokeLine(canvas, 52 + sway, 72, 51 + sway, 84, C.moss500);
+  for (const [x, y] of [[53 + sway, 82], [49 + sway, 80], [55 + sway, 78]]) {
+    setPixel(canvas, x, y, C.moss300);
+  }
+
+  // Seaweed caught in the hair and on the shoulders.
+  strokeLine(canvas, 22, 30, 20, 40, C.moss700);
+  strokeLine(canvas, 24, 32, 26, 42, C.moss500);
+  strokeLine(canvas, 42, 30, 44, 40, C.moss700);
+  strokeLine(canvas, 40, 32, 38, 42, C.moss500);
+  for (const [x, y] of [[20, 40], [26, 42], [44, 40], [38, 42]]) {
+    setPixel(canvas, x, y, C.moss300);
+  }
+
+  // Brine drips along the shroud hem.
+  for (const [x, y] of [[26 + dripX, 92], [30 + dripX, 94], [34 + dripX, 92], [38 + dripX, 94]]) {
+    setPixel(canvas, x, y, C.tide300);
+  }
+  for (const [x, y] of [[24, 88], [32, 86], [40, 88]]) {
+    setPixel(canvas, x, y, C.tide500);
+  }
+
+  addOutline(canvas);
+  return canvas;
+}
+
+function drawTideWretch(frame) {
+  const canvas = createCanvas(64, 96);
+  const sway = frame === 0 ? 0 : 1;
+
+  // Hunched kelp-bound figure with its head bowed beneath a cowl of fronds.
+  const cowl = [
+    [22, 30], [42, 30], [46, 40], [49, 56], [50, 74],
+    [46, 82], [42, 78], [38, 84], [32, 79], [26, 84], [22, 78],
+    [18, 82], [14, 74], [15, 56], [18, 46],
+  ];
+  fillPolygon(canvas, cowl, C.tide900);
+  fillPolygon(canvas, [[22, 30], [18, 46], [15, 56], [14, 74], [18, 82], [22, 78], [24, 64], [28, 52]], C.tide800);
+  fillPolygon(canvas, [[42, 30], [46, 40], [49, 56], [50, 74], [46, 82], [42, 78], [40, 66], [36, 50]], C.tide700);
+
+  // Pale drawn face in shadow.
+  fillEllipse(canvas, 32, 36, 9, 8, C.umber500);
+  fillRect(canvas, 28, 34, 2, 3, C.void);
+  fillRect(canvas, 34, 34, 2, 3, C.void);
+  fillRect(canvas, 29, 38, 6, 1, C.umber900);
+  setPixel(canvas, 30, 40, C.bone200);
+  setPixel(canvas, 34, 40, C.bone200);
+
+  // Left arm, limp at the side.
+  fillPolygon(canvas, [[18, 48], [13, 60], [9, 72], [11, 76], [15, 74], [19, 64], [23, 54]], C.tide800, -sway, 0);
+  fillPolygon(canvas, [[18, 48], [13, 60], [11, 68], [14, 70], [18, 60], [22, 52]], C.tide700, -sway, 0);
+  for (let finger = 0; finger < 3; finger++) {
+    fillRect(canvas, 9 - sway + finger * 2, 76, 1, 4 + (finger === 1 ? 1 : 0), C.bone100);
+  }
+  setPixel(canvas, 10 - sway, 77, C.parchment);
+
+  // Right arm wrapped in kelp.
+  fillPolygon(canvas, [[46, 48], [52, 60], [56, 70], [55, 74], [50, 72], [46, 62], [42, 54]], C.tide900);
+  fillPolygon(canvas, [[47, 50], [52, 60], [54, 68], [52, 68], [48, 60], [44, 54]], C.tide700);
+  strokeLine(canvas, 54 + sway, 74, 55 + sway, 88, C.moss700);
+  strokeLine(canvas, 52 + sway, 74, 51 + sway, 86, C.moss500);
+  strokeLine(canvas, 56 + sway, 75, 57 + sway, 84, C.moss700);
+  for (const [x, y] of [[54 + sway, 84], [50 + sway, 82], [56 + sway, 80]]) {
+    setPixel(canvas, x, y, C.moss300);
+  }
+
+  // Kelp fronds across the chest and shoulders.
+  for (const [x, y] of [[24, 46], [22, 52], [20, 58], [44, 46], [46, 52], [48, 58]]) {
+    setPixel(canvas, x, y, C.moss700);
+  }
+  strokeLine(canvas, 30, 44, 28, 54, C.moss500);
+  strokeLine(canvas, 34, 44, 36, 54, C.moss500);
+  for (const [x, y] of [[28, 54], [36, 54]]) {
+    setPixel(canvas, x, y, C.moss300);
+  }
+
+  // Salt encrustation on the hem.
+  for (const [x, y] of [[24, 84], [28, 86], [32, 84], [36, 86], [40, 84]]) {
+    setPixel(canvas, x, y, C.salt100);
+  }
+
+  addOutline(canvas);
+  return canvas;
+}
+
+function drawCoastalHorror(frame) {
+  const canvas = createCanvas(80, 80);
+  const sway = frame === 0 ? 0 : 1;
+  const weep = frame === 0 ? 0 : 1;
+
+  // Bloated central mass, darker at the core.
+  const mass = [
+    [24, 40], [34, 32], [46, 32], [56, 40], [60, 52], [58, 64],
+    [50, 72], [42, 74], [34, 72], [26, 64], [22, 52],
+  ];
+  fillPolygon(canvas, mass, C.slate800);
+  fillPolygon(canvas, [[24, 40], [30, 34], [36, 34], [42, 40], [42, 48], [36, 52], [30, 48]], C.slate700);
+  fillPolygon(canvas, [[46, 32], [52, 38], [52, 46], [46, 52], [40, 48]], C.tide900);
+
+  // Pale, glistening underside.
+  fillEllipse(canvas, 40, 52, 14, 10, C.parchment);
+  fillEllipse(canvas, 36, 50, 6, 4, C.bone200);
+  fillEllipse(canvas, 44, 54, 6, 4, C.bone200);
+
+  // Lashing appendages that shift between frames.
+  const left = [[20, 48], [12, 56], [8, 64], [6, 70], [10, 68], [16, 60], [22, 52]];
+  const right = [[60, 48], [68, 56], [72, 64], [74, 70], [70, 68], [64, 60], [58, 52]];
+  fillPolygon(canvas, left.map(([x, y]) => [x - sway, y]), C.slate900);
+  fillPolygon(canvas, left.map(([x, y]) => [x - sway + 1, y + 1]), C.tide900);
+  fillPolygon(canvas, right.map(([x, y]) => [x + sway, y]), C.slate900);
+  fillPolygon(canvas, right.map(([x, y]) => [x + sway - 1, y + 1]), C.tide900);
+
+  // Beady eyes and a gill slit.
+  fillRect(canvas, 32, 42, 2, 1, C.void);
+  fillRect(canvas, 46, 42, 2, 1, C.void);
+  setPixel(canvas, 33, 42, C.bone100);
+  setPixel(canvas, 47, 42, C.bone100);
+  fillRect(canvas, 48, 46, 2, 8, C.void);
+  fillRect(canvas, 47, 48, 1, 6, C.slate900);
+
+  // Barnacles and salt on the mass.
+  for (const [x, y] of [[28, 46], [32, 40], [48, 44], [52, 50]]) {
+    setPixel(canvas, x, y, C.salt100);
+  }
+  fillEllipse(canvas, 30, 44, 2, 2, C.moss700);
+  fillEllipse(canvas, 50, 52, 2, 2, C.moss700);
+
+  // Brine weeping from the gill.
+  for (const [x, y] of [[46 + weep, 54], [48 + weep, 56], [50 + weep, 54]]) {
+    setPixel(canvas, x, y, C.tide300);
+  }
+
+  addOutline(canvas);
+  return canvas;
+}
+
 function drawGlyphInteract() {
   const canvas = createCanvas(24, 24);
   // Door frame.
@@ -548,6 +719,24 @@ function buildSprites() {
       heightTiles: 1,
       anims: { idle: { frames: ["saltwatch.wretch#0", "saltwatch.wretch#1"], fps: 2, loop: true } },
       frames: [drawWretch(0), drawWretch(1)],
+    },
+    {
+      id: "saltwatch.drowned",
+      heightTiles: 1,
+      anims: { idle: { frames: ["saltwatch.drowned#0", "saltwatch.drowned#1"], fps: 2, loop: true } },
+      frames: [drawDrowned(0), drawDrowned(1)],
+    },
+    {
+      id: "saltwatch.tide-wretch",
+      heightTiles: 1,
+      anims: { idle: { frames: ["saltwatch.tide-wretch#0", "saltwatch.tide-wretch#1"], fps: 2, loop: true } },
+      frames: [drawTideWretch(0), drawTideWretch(1)],
+    },
+    {
+      id: "saltwatch.coastal-horror",
+      heightTiles: 1,
+      anims: { idle: { frames: ["saltwatch.coastal-horror#0", "saltwatch.coastal-horror#1"], fps: 2, loop: true } },
+      frames: [drawCoastalHorror(0), drawCoastalHorror(1)],
     },
     {
       id: "reagent.saltglass",

@@ -61,6 +61,7 @@ removes them from this list.
 | CMB-03 | Real-time combat loop (attacks, damage, pack item use) | Combat | backlog | unclaimed | `src/gameplay/`, `src/systems/` |
 | CMB-04 | Monster movement and range combat | Combat | backlog | unclaimed | `src/gameplay/` |
 | CMB-05 | Combat reach and hit detection tuning | Combat | backlog | unclaimed | `docs/plans/first-attack-slots.md` |
+| CMB-06 | Saltwatch mobs & enemy definitions (wretch, drowned, tide-husk, brine-crawler) | Combat | done | ai | `src/content/slice.ts` |
 
 ## Gameplay (src/gameplay/, src/systems/, src/main.ts)
 
@@ -70,6 +71,8 @@ removes them from this list.
 | GPL-02 | Main.ts wiring — gate input/render behind title state | Gameplay | planned | unclaimed | `src/main.ts`, `docs/plans/intro-screen.md` |
 | GPL-03 | Day/night cycle and atmosphere | Gameplay | backlog | unclaimed | `src/main.ts`, `src/render/` |
 | GPL-04 | Map discovery / fog of war | Gameplay | backlog | unclaimed | `src/render/` |
+| GPL-05 | Saltwatch island map 60×61 (15 rooms, corridors, alcoves, all reachable) | Gameplay | done | ai | `src/content/slice.ts` |
+| GPL-06 | Raycaster wall/floor texture support + main.ts loadTextures() wiring | Gameplay | done | ai | `src/render/raycaster.ts`, `src/main.ts`, `public/textures/` |
 
 ## Islands (docs/lore/islands.md, docs/lore/scenarios/, docs/lore/characters/)
 
@@ -113,6 +116,7 @@ its own work item; use the menu option 4 to request one.
 |----|-------|--------|--------|-------|-------|
 | ASSET-01 | Portrait pipeline — generate all 40 companion portraits | Asset Gen | planned | unclaimed | `.devcontainer/arborea-portrait.py`, `docs/lore/characters/` |
 | ASSET-02 | Sprite exports for UI elements (icons, atlas frames) | Asset Gen | backlog | unclaimed | `scripts/export-portraits.mjs`, `src/systems/assets.ts` |
+| ASSET-03 | Saltwatch wall/floor textures (96×96 seamless, palette-locked, recipes + seam previews) | Asset Gen | done | ai | `art/generated/textures/saltwatch-wall/`, `art/generated/textures/saltwatch-floor/`, `public/textures/` |
 
 ---
 

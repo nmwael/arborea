@@ -93,6 +93,8 @@ let enemyDamageCount = 0;
 
 let atlas: SpriteAtlas | null = null;
 let atlasReady = false;
+let wallTextureImage: HTMLImageElement | null = null;
+let floorTextureImage: HTMLImageElement | null = null;
 let overlay: OverlayKind | null = null;
 let message = "";
 
@@ -472,8 +474,37 @@ function render() {
       time: elapsedSeconds,
       sprites,
     },
-    { atlas, stats },
+    {
+      atlas,
+      stats,
+      wallTexture: wallTextureImage,
+      floorTexture: floorTextureImage,
+    },
   );
+}
+
+/** Load the Saltwatch wall/floor textures and decode them before rendering.
+ *
+ * Follows the loadSpriteAtlas pattern: load assets, decode, set ready flags,
+ * and degrade gracefully to solid-color fallback if either image fails.
+ */
+function loadTextures(): Promise<void> {
+  const wallUrl = assetUrl("textures/saltwatch-wall.png");
+  const floorUrl = assetUrl("textures/saltwatch-floor.png");
+
+  const loadOne = (url: string): Promise<HTMLImageElement> => {
+    const img = new Image();
+    img.src = url;
+    return img.decode().then(() => img);
+  };
+
+  return Promise.all([loadOne(wallUrl), loadOne(floorUrl)]).then(([wall, floor]) => {
+    wallTextureImage = wall;
+    floorTextureImage = floor;
+  }).catch((error: unknown) => {
+    console.warn("Saltwatch textures unavailable; continuing with solid-color fallback.", error);
+    say("Textures unavailable — using solid-color view.");
+  });
 }
 
 let lastFrame = performance.now();
@@ -586,6 +617,7 @@ title.show();
   title.onPlay(() => {
     title.hide();
     // Re‑run the atlas load so the game starts fresh
+    loadTextures();
     loadSpriteAtlas(assetUrl("sprites/"))
       .then(async (loaded) => {
         atlas = loaded;
@@ -641,6 +673,7 @@ title.show();
   title.onLoad(() => {
     title.hide();
     // Re‑run the atlas load for a loaded save
+    loadTextures();
     loadSpriteAtlas(assetUrl("sprites/"))
       .then(async (loaded) => {
         atlas = loaded;
@@ -693,6 +726,7 @@ title.show();
 
   requestAnimationFrame(loop);
 
+loadTextures();
 loadSpriteAtlas(assetUrl("sprites/"))
   .then(async (loaded) => {
     atlas = loaded;

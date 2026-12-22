@@ -15,6 +15,8 @@ export interface RaycasterView {
 export interface RenderOptions {
   atlas?: SpriteAtlas | null;
   stats?: SpriteRenderStats;
+  wallTexture?: CanvasImageSource | null;
+  floorTexture?: CanvasImageSource | null;
 }
 
 export interface RaycasterRenderer {
@@ -29,6 +31,17 @@ function isWall(map: readonly string[], x: number, y: number): boolean {
   if (row === undefined) return true;
   const cell = row[x];
   return cell === undefined || cell === "1";
+}
+
+function textureSize(tex: CanvasImageSource | null | undefined): { w: number; h: number } {
+  if (!tex) return { w: 0, h: 0 };
+  const el = tex as unknown as { width?: number; height?: number };
+  return { w: el.width ?? 0, h: el.height ?? 0 };
+}
+
+function texelX(frac: number, size: number): number {
+  const x = Math.floor(frac * size);
+  return Math.min(size - 1, Math.max(0, x));
 }
 
 export function createRaycasterRenderer(): RaycasterRenderer {
@@ -67,6 +80,14 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const planeX = -dirY * planeScale;
       const planeY = dirX * planeScale;
       const stripeWidth = width / rayCount + 1;
+
+      // Nearest-neighbor (pixelated) sampling for wall and floor textures.
+      ctx.imageSmoothingEnabled = false;
+
+      const wallTex = options?.wallTexture ?? null;
+      const floorTex = options?.floorTexture ?? null;
+      const wallSize = textureSize(wallTex);
+      const floorSize = textureSize(floorTex);
 
       for (let index = 0; index < rayCount; index++) {
         const cameraX = 2 * ((index + 0.5) / rayCount) - 1;
@@ -124,9 +145,54 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         zBuffer[index] = perp;
 
         const wallHeight = Math.min(height, height / perp);
-        const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
-        ctx.fillStyle = `rgb(${Math.floor(126 * shade)}, ${Math.floor(108 * shade)}, ${Math.floor(84 * shade)})`;
-        ctx.fillRect((index / rayCount) * width, (height - wallHeight) / 2, stripeWidth, wallHeight);
+        const wallTop = (height - wallHeight) / 2;
+        const stripeX = (index / rayCount) * width;
+        const hitX = playerX + perp * rayDirX;
+        const hitY = playerY + perp * rayDirY;
+
+        if (wallTex && wallSize.w > 0 && wallSize.h > 0) {
+          // U: fractional offset along the wall at the hit point (the axis that
+          // runs along the wall depends on which side was struck). V: the
+          // vertical screen position, stretched across the wall height so each
+          // screen row maps to a texture row.
+          const wallU = side === 0 ? hitY : hitX;
+          const srcX = texelX(wallU - Math.floor(wallU), wallSize.w);
+          ctx.drawImage(
+            wallTex,
+            srcX,
+            0,
+            1,
+            wallSize.h,
+            stripeX,
+            wallTop,
+            stripeWidth,
+            wallHeight,
+          );
+        } else {
+          const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
+          ctx.fillStyle = `rgb(${Math.floor(126 * shade)}, ${Math.floor(108 * shade)}, ${Math.floor(84 * shade)})`;
+          ctx.fillRect(stripeX, wallTop, stripeWidth, wallHeight);
+        }
+
+        // Floor texture below the wall. U/V are sampled from the floor
+        // intersection point at the wall base (the nearest floor point in this
+        // column); V is stretched down to the bottom of the screen.
+        const floorTop = wallTop + wallHeight;
+        if (floorTex && floorSize.w > 0 && floorSize.h > 0 && floorTop < height) {
+          const floorU = hitX - Math.floor(hitX);
+          const srcX = texelX(floorU, floorSize.w);
+          ctx.drawImage(
+            floorTex,
+            srcX,
+            0,
+            1,
+            floorSize.h,
+            stripeX,
+            floorTop,
+            stripeWidth,
+            height - floorTop,
+          );
+        }
       }
 
       if (options?.atlas) {
