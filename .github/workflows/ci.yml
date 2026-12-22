@@ -1,0 +1,40 @@
+name: CI gate
+
+# Same gate as the local pre-commit hook (scripts/gate.sh), so commits made
+# with --no-verify or from another machine are still checked.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GATE_LOG_DIR: ${{ github.workspace }}/gate-logs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: scripts/gate.sh --all
+      - name: Upload gate logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gate-logs
+          path: |
+            gate-logs/
+            playwright-report/
+          retention-days: 7
