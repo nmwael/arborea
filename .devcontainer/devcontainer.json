@@ -30,7 +30,7 @@
     "VGI_AUDIO_URL": "http://host.docker.internal:8188/v1/audio/generate",
     "VGI_API_URL": "http://host.docker.internal:8188/v1/images/generate"
   },
-  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "postCreateCommand": "bash -c 'apt-get update && apt-get install -y gh && bash .devcontainer/post-create.sh'",
   "features": {
     "ghcr.io/devcontainers-extra/features/npm-package:1.0.4": {
       "package": "@opencode/cli",

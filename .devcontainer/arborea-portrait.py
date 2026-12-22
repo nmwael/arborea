@@ -77,6 +77,7 @@ def main() -> int:
     p.add_argument("--guidance", type=float, default=7.5)
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--model", default=None)
+    p.add_argument("--negative", default=None, help="Negative prompt to avoid unwanted features")
     args = p.parse_args()
 
     repo = Path(args.repo).resolve()
