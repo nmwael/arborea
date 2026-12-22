@@ -19,6 +19,7 @@ OpenCode uses the built-in `thin-delegator` agent as the default. This agent doe
 | Sound | `persona-sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music, mix |
 | QA | `persona-qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports |
 | Tooling | `persona-tooling` | `.devcontainer/**`, `.zed/**`, `package.json`, `tsconfig.json`, `vite.config.ts`, `.gitignore`, `.opencode/opencode.jsonc` | Reproducible environment and scripts |
+| Planner | `persona-planner` | `docs/plans/roadmap.md`, stage definitions, milestone criteria, work-tracker-to-stage mapping | Stage-by-stage roadmap planning, visual + technical milestone pairing, release sequencing |
 
 ## Working rules
 
@@ -50,11 +51,13 @@ OpenCode uses the built-in `thin-delegator` agent as the default. This agent doe
 - `/work` — list or claim work items from `docs/work-tracker.md` (see `scripts/work.sh`).
 - `/menu` — present the numbered instruction menu to the human (see `scripts/menu.sh`).
 - `/asset-gen <slug>` — request the human to run AI portrait generation on their host (see `scripts/request-asset-gen.sh`).
+- `/search <query>` — search the web using lynx + DuckDuckGo (see `scripts/web-search.sh`).
+- `/planner` — adopt the Planner persona to design stage-by-stage roadmaps (see `.opencode/skills/persona-planner/SKILL.md`).
 
 ## Human → AI menu (inside OpenCode chat)
 
 When the human needs to give instructions, the AI presents `scripts/menu.sh show`
-as a numbered list (1–10). The human replies with a number. The AI then
+as a numbered list (1–11). The human replies with a number. The AI then
 interprets the choice via `scripts/menu.sh handle <n>` and acts accordingly.
 
 **Asset generation:** The AI cannot run the GPU image generator. When a portrait

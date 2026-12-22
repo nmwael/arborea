@@ -90,6 +90,19 @@ its own work item; use the menu option 4 to request one.
 
 ---
 
+## Planning (docs/plans/roadmap.md, stage sequencing)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| PLN-01 | Roadmap stages 0–7 defined and committed | Planning | done | ai | `docs/plans/roadmap.md` |
+| PLN-02 | Stage 1 — Title Screen & Save/Load | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-1` |
+| PLN-03 | Stage 2 — Island Travel & World Chart | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-2` |
+| PLN-04 | Stage 3 — Real-Time Combat | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-3` |
+| PLN-05 | Stage 4 — Companions & Recruitment | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-4` |
+| PLN-06 | Stage 5 — Magic & Resonance System | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-5` |
+| PLN-07 | Stage 6 — Equipment & Armor | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-6` |
+| PLN-08 | Stage 7 — Polish & Alpha Release | Planning | planned | unclaimed | `docs/plans/roadmap.md#stage-7` |
+
 ## Tooling (.devcontainer/, scripts/, opencode.jsonc)
 
 | ID | Title | System | Status | Owner | Links |
@@ -99,6 +112,7 @@ its own work item; use the menu option 4 to request one.
 | TOL-03 | Post-commit HANDOFF.md auto-update | Tooling | done | ai | `scripts/post-commit.sh`, `.git/hooks/` |
 | TOL-04 | gh CLI in devcontainer | Tooling | done | ai | `.devcontainer/Dockerfile` |
 | TOL-05 | Numbered menu + asset generation request scripts | Tooling | done | ai | `scripts/menu.sh`, `scripts/request-asset-gen.sh` |
+| TOL-06 | Web search + devcontainer CLI (lynx, @devcontainers/cli) | Tooling | done | ai | `scripts/web-search.sh`, `.devcontainer/Dockerfile` |
 
 ---
 

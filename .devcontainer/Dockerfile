@@ -26,5 +26,7 @@ RUN apt-get update \
      libxkbcommon0 \
      libxrandr2 \
      gh \
+      lynx \
   && rm -rf /var/lib/apt/lists/*
+RUN npm install -g @devcontainers/cli
 USER root

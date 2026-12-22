@@ -28,7 +28,8 @@ Pick a number:
 7)  Create an ADR (architecture decision record)
 8)  Update CHANGELOG.md
 9)  Playtest / smoke test the browser build
-10) Exit (do nothing)
+10) Search the web (research, roadmap references, asset pipeline info)
+11) Exit (do nothing)
 
 MENU
 }
@@ -94,7 +95,12 @@ handle_option() {
       echo "I'll run the Playwright browser tests."
       ;;
     10)
-      echo "Option 10 — Exit. No action taken."
+      echo "Option 10 — Search the web."
+      echo "Reply with a search query, e.g. \"game development roadmap stages\""
+      echo "I'll run web-search.sh and summarize the results."
+      ;;
+    11)
+      echo "Option 11 — Exit. No action taken."
       ;;
     *)
       echo "Invalid option: $opt"
