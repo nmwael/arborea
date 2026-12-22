@@ -94,6 +94,7 @@ Before each `git commit`:
 - Never weaken a test or skip a gate (`--no-verify`) to get a commit through.
 
 ### Push cadence
+After each commit (once the verification gate has passed), run `git push` to update the remote repository. This per‑commit push ensures the remote is always a source of truth and that unpushed work is not lost across session boundaries.
 
 - Push at every cluster boundary: a committed cluster is green and
   single-intent, so the remote stays a source of truth and work survives
