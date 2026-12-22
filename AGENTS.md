@@ -48,3 +48,17 @@ OpenCode uses the built-in `thin-delegator` agent as the default. This agent doe
 - `/changelog <change>` — director updates `CHANGELOG.md`.
 - `/handoff` — write or update `HANDOFF.md` and suggest clearing (`/new`) or compacting the session.
 - `/work` — list or claim work items from `docs/work-tracker.md` (see `scripts/work.sh`).
+- `/menu` — present the numbered instruction menu to the human (see `scripts/menu.sh`).
+- `/asset-gen <slug>` — request the human to run AI portrait generation on their host (see `scripts/request-asset-gen.sh`).
+
+## Human → AI menu (inside OpenCode chat)
+
+When the human needs to give instructions, the AI presents `scripts/menu.sh show`
+as a numbered list (1–10). The human replies with a number. The AI then
+interprets the choice via `scripts/menu.sh handle <n>` and acts accordingly.
+
+**Asset generation:** The AI cannot run the GPU image generator. When a portrait
+is needed, the AI presents `scripts/request-asset-gen.sh <slug>` output in chat.
+The human runs the printed command on their host, then tells the AI to commit
+the result and update the work tracker.
+

@@ -77,6 +77,19 @@ Owner values: `human` | `ai` | `unclaimed`
 | CNT-02 | Character roster (40 companions by island) | Content | backlog | unclaimed | `docs/lore/characters/README.md` |
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
 
+## Asset Generation (Portraits) — human runs on host
+
+The AI cannot run the GPU image generator. Portrait generation is a human-host
+task requested via `scripts/request-asset-gen.sh`. Each character portrait is
+its own work item; use the menu option 4 to request one.
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| ASSET-01 | Portrait pipeline — generate all 40 companion portraits | Asset Gen | planned | unclaimed | `.devcontainer/arborea-portrait.py`, `docs/lore/characters/` |
+| ASSET-02 | Sprite exports for UI elements (icons, atlas frames) | Asset Gen | backlog | unclaimed | `scripts/export-portraits.mjs`, `src/systems/assets.ts` |
+
+---
+
 ## Tooling (.devcontainer/, scripts/, opencode.jsonc)
 
 | ID | Title | System | Status | Owner | Links |
@@ -85,6 +98,7 @@ Owner values: `human` | `ai` | `unclaimed`
 | TOL-02 | Pre-commit verification gate | Tooling | done | ai | `scripts/pre-commit.sh`, `.git/hooks/` |
 | TOL-03 | Post-commit HANDOFF.md auto-update | Tooling | done | ai | `scripts/post-commit.sh`, `.git/hooks/` |
 | TOL-04 | gh CLI in devcontainer | Tooling | done | ai | `.devcontainer/Dockerfile` |
+| TOL-05 | Numbered menu + asset generation request scripts | Tooling | done | ai | `scripts/menu.sh`, `scripts/request-asset-gen.sh` |
 
 ---
 
