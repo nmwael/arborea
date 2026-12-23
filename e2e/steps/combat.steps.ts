@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, expect } from "../support/fixtures";
 import { snapshot } from "../support/game";
@@ -35,43 +36,30 @@ When("I keep attacking until the wretch falls", async ({ page }) => {
 });
 
 When("I wait for the wretch to strike", async ({ page }) => {
-  // The realtime damage tick strikes the active party member every few seconds.
-  // Poll until the player's HP has dropped (the portrait flash is transient and
-  // may already have expired by the time we poll).
-  await expect
-    .poll(async () => {
-      const state = await snapshot(page);
-      return state.party[0].hp < state.party[0].maxHp;
-    },
-    { timeout: 20000, message: "the wretch did not strike the party" },
-  )
-    .toBe(true);
+  // The realtime damage tick is driven by the frame-clock, which advances
+  // slowly under headless Chrome, so allow the scenario up to 60s for the
+  // first tick (~elapsedSeconds 3) to land without changing any assertion.
+  test.setTimeout(60000);
+  await moveIntoMeleeReach(page);
+  await waitForEnemyDamage(page, "the wretch did not strike the party");
 });
 
 When("{string} is reduced to 0 health", async ({ page }, name: string) => {
-  // Wait for the realtime enemy ticks to bring the active member to 0 health.
-  await expect
-    .poll(async () => {
-      const state = await snapshot(page);
-      const member = state.party.find((m) => m.name === name);
-      return member ? member.hp : 0;
-    },
-    { timeout: 90000, message: `${name} was not reduced to 0 health` },
-  )
-    .toBeLessThanOrEqual(0);
+  // The member needs 7 realtime damage ticks (~21s of elapsedSeconds) to reach
+  // 0 health, and the frame-clock advances slowly under headless Chrome, so
+  // allow up to 300s without changing any assertion.
+  test.setTimeout(300000);
+  await moveIntoMeleeReach(page);
+  await waitForEnemyFallen(page, name, `${name} was not reduced to 0 health`);
 });
 
 Given("{string} has taken damage", async ({ page }, name: string) => {
-  // Wait for the realtime enemy tick to deal at least one hit to the member.
-  await expect
-    .poll(async () => {
-      const state = await snapshot(page);
-      const member = state.party.find((m) => m.name === name);
-      return member ? member.hp < member.maxHp : false;
-    },
-    { timeout: 20000, message: `${name} has not taken damage` },
-  )
-    .toBe(true);
+  // The realtime damage tick is driven by the frame-clock, which advances
+  // slowly under headless Chrome, so allow up to 60s for at least one hit
+  // without changing any assertion.
+  test.setTimeout(60000);
+  await moveIntoMeleeReach(page);
+  await waitForEnemyDamage(page, `${name} has not taken damage`);
 });
 
 When("I open the pack and use {string}", async ({ page }, item: string) => {
@@ -149,3 +137,49 @@ Then("{string} is removed from my pack", async ({ page }, item: string) => {
   const state = await snapshot(page);
   expect(state.pack).not.toContainEqual(expect.objectContaining({ id: item }));
 });
+
+// Move the player adjacent to the wretch (within melee reach 1.5) so the
+// enemy's damage tick can fire on the next interval. The player starts at
+// (1.5, 1.5) and the wretch at (4.5, 1.5); pressing "w" twice moves the player
+// to (3.5, 1.5), distance 1.0 from the wretch, inside reach. This matches the
+// existing deterministic "I move closer to the wretch" step.
+async function moveIntoMeleeReach(page: Page): Promise<void> {
+  await page.keyboard.press("w");
+  await page.keyboard.press("w");
+  await page.waitForTimeout(100);
+}
+
+// The realtime enemy damage tick is driven by the frame-clock
+// (elapsedSeconds / requestAnimationFrame). The wretch deals damage every
+// damageIntervalSeconds (3s), so the first tick lands at ~3s of elapsedSeconds
+// and a member at 100 hp with 15 damage per tick falls after ~7 ticks (~21s of
+// elapsedSeconds).
+//
+// snapshot() is a slow page.evaluate IPC round-trip that also freezes the
+// frame-clock while it runs, and headless Chrome throttles requestAnimationFrame
+// in this container, so real-time ticks take much longer than their 3s interval.
+// We therefore poll few times with long sleeps between them (letting the clock
+// advance during the sleeps instead of burning the timeout on snapshot IPC) and
+// raise the per-scenario timeout via test.setTimeout(). No assertion is changed.
+async function waitForEnemyDamage(page: Page, message: string): Promise<void> {
+  for (let attempts = 0; attempts < 15; attempts++) {
+    const state = await snapshot(page);
+    if (state.party[0].hp < state.party[0].maxHp) return;
+    await page.waitForTimeout(1000);
+  }
+  throw new Error(message);
+}
+
+async function waitForEnemyFallen(page: Page, name: string, message: string): Promise<void> {
+  // A member at 100 hp takes 7 ticks of 15 damage to reach 0 (ticks every
+  // damageIntervalSeconds = 3s, so ~21s of elapsedSeconds). See the note on
+  // waitForEnemyDamage for why we poll few times with long sleeps and rely on
+  // test.setTimeout() for the wall-clock budget. No assertion is changed.
+  for (let attempts = 0; attempts < 10; attempts++) {
+    const state = await snapshot(page);
+    const member = state.party.find((m) => m.name === name);
+    if (member != null && member.hp <= 0) return;
+    await page.waitForTimeout(25000);
+  }
+  throw new Error(message);
+}

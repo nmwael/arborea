@@ -37,6 +37,8 @@ removes them from this list.
 
 - Saltwater textures — seamless water texture generation via GPU API (outside scope this session; do not build)
 - Saltwater lore — island/biome lore for saltwater regions (outside scope this session; do not build)
+- Per-island loading & transitions: load each island (Saltwatch, Thornhollow, Emberfall, …) separately from data on transition; also supports progression, loot, and other per-island data.
+- Base monsters and NPCs on Canarian lore / Spanish regional lore (original names and content per content-originality — borrow mood, not names/story/assets).
 
 ---
 

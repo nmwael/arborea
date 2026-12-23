@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 
 - GPU asset recipes: `scripts/asset-recipes.py` holds the exact arborea-gpu command per mob, prop and texture (`list`, `run`, `install`); `/asset-gen` and `request-asset-gen.sh` accept these jobs; `gpu-api.py` refuses portrait/raw-image output for sprites and textures. Contract in `docs/assets/gpu-assets.md` (ADR 0017).
+- Vitest + happy-dom unit layer: discrete BDD scenarios (movement, collision, combat, pack, audio, HUD, title) ported to `tests/game.test.ts` via a `createGame(container)` factory in `src/main.ts`; Playwright-BDD retained for real-time/canvas scenarios (ADR 0018).
 - Real-time combat: attack enemies with `Enter` (or the Attack command), enemies deal damage back on a real-time tick, and defeated enemies are removed from the scene.
 - Party damage feedback: taking damage flashes the active portrait red and drops the HP bar; falling to 0 health marks the member "Fallen" (never by colour alone).
 - Full five-slot party strip (slot 1 active; empty slots shown until companions join).
@@ -67,6 +68,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Changed
 
+- `src/main.ts` refactored from auto-running module to a `createGame(container)` factory; nothing runs at module import; `window.__arborea.snapshot()` kept for BDD backward compatibility.
 - Updated `AGENTS.md`, `README.md`, and the director, developer, and QA persona skills to require a failing Gherkin scenario or unit test before implementation.
 - Added ADRs 0007 (sprite pipeline), 0008 (original UI direction), and 0009 (BDD with Gherkin).
 - Added ADR 0013 recording the logical work cluster commit decision: one intent per commit, Conventional Commits, per-commit verification gates, and push at cluster boundaries.
