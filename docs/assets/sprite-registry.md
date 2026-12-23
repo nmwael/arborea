@@ -1,6 +1,6 @@
 # Sprite provenance registry
 
-Every shipped sprite is listed here before it enters `public/sprites/atlas.json`. Record method, source, tool, licence/terms, and cleanup. Never ship raw AI-generated output; concepts belong in the notes column only.
+Every shipped sprite is listed here before it enters `public/sprites/atlas.json`. Record method, source, tool, licence/terms, and cleanup. Never ship raw AI-generated output; concepts belong in the notes column only. GPU sprites from `/v1/sprites/generate` are finished assets, not raw output (ADR 0017): record method "GPU sprite (VGI)", the `scripts/asset-recipes.py` job and the `.recipe.json` path. See `gpu-assets.md`.
 
 | Sprite id | Source file | Method | Tool / author | Licence / terms | Cleanup notes |
 | --- | --- | --- | --- | --- | --- |

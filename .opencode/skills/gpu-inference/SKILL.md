@@ -25,6 +25,8 @@ and which assets ship. Never ask VGI to "know" a character; send it the prompt.
 
 ## Start here: pick the endpoint by what the asset is
 
+Contract and workflow: `docs/assets/gpu-assets.md` (ADR 0017).
+
 | Asset | Endpoint | How |
 |---|---|---|
 | Companion portrait (face, bust for the party panel) | portraits | `arborea-portrait.py --character <island>/<slug>` |

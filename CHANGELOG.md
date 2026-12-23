@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- GPU asset recipes: `scripts/asset-recipes.py` holds the exact arborea-gpu command per mob, prop and texture (`list`, `run`, `install`); `/asset-gen` and `request-asset-gen.sh` accept these jobs; `gpu-api.py` refuses portrait/raw-image output for sprites and textures. Contract in `docs/assets/gpu-assets.md` (ADR 0017).
 - Real-time combat: attack enemies with `Enter` (or the Attack command), enemies deal damage back on a real-time tick, and defeated enemies are removed from the scene.
 - Party damage feedback: taking damage flashes the active portrait red and drops the HP bar; falling to 0 health marks the member "Fallen" (never by colour alone).
 - Full five-slot party strip (slot 1 active; empty slots shown until companions join).

@@ -1,7 +1,7 @@
 # 0007: Sprite creation pipeline and atlas format
 
 - Date: 2026-12-20
-- Status: Accepted
+- Status: Accepted, amended by ADR-0017 (GPU-generated sprites and textures through fixed recipes)
 
 ## Context
 
