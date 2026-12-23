@@ -1,6 +1,6 @@
 ---
 name: Content originality
-description: Keep Arborea inspired by Ishar 2: Messenger of Doom without copying its names, story, text, art, or audio. Use for lore, items, dialogue, maps, and visual direction.
+description: "Keep Arborea inspired by Ishar 2: Messenger of Doom without copying its names, story, text, art, or audio. Use for lore, items, dialogue, maps, and visual direction."
 ---
 
 # Content originality

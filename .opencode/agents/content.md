@@ -1,5 +1,5 @@
 ---
-description: Level and narrative designer for judgment-heavy content: maps, encounters, items, dialogue, lore in src/content and docs/lore. Delegated by build with a BRIEF. Use lore-writer instead for brief-driven batches.
+description: "Level and narrative designer for judgment-heavy content: maps, encounters, items, dialogue, lore in src/content and docs/lore. Delegated by build with a BRIEF. Use lore-writer instead for brief-driven batches."
 mode: subagent
 steps: 40
 permissions:
