@@ -35,7 +35,7 @@ from pathlib import Path
 BASE = os.getenv("VGI_API_BASE", "http://host.docker.internal:8188")
 
 # The server's standard post keys; --no-standard sends null for each to switch it off.
-STANDARD_POST_KEYS = ("size", "palette_auto", "dither", "dither_strength", "cleanup")
+STANDARD_POST_KEYS = ("size", "palette_auto", "dither", "dither_strength", "cleanup", "crisp", "bevel", "ramp")
 
 
 def get(path: str):
@@ -93,7 +93,8 @@ def strip_b64(body):
 # --- post options shared by portrait / texture / postprocess --------------------------------
 
 def add_post_args(p: argparse.ArgumentParser, standard: bool = True) -> None:
-    title = ("post (merged over the server standard: 96x96, auto 128 colours, bayer4 0.25, cleanup)" if standard
+    title = ("post (merged over the server standard: 96x96, auto 128 colours, bayer4 0.25, cleanup; textures add "
+             "crisp, bevel 0.8, ramp 8, dither 0.6; sprites add crisp, binary alpha)" if standard
              else "post (no standard here: only what you set is applied)")
     g = p.add_argument_group(title)
     g.add_argument("--size", help="final size: 96 or 64x80")
@@ -106,6 +107,12 @@ def add_post_args(p: argparse.ArgumentParser, standard: bool = True) -> None:
     g.add_argument("--no-cleanup", action="store_true")
     g.add_argument("--alpha", choices=["keep", "opaque", "binary"])
     g.add_argument("--resample", choices=["box", "lanczos", "nearest"])
+    g.add_argument("--crisp", action=argparse.BooleanOptionalAction, default=None,
+                   help="simplify detail under one final pixel, then restore edges (texture/sprite default on)")
+    g.add_argument("--bevel", type=float, help="lit upper-left rim, 0-3 (texture default 0.8; 0 = off)")
+    g.add_argument("--ramp", type=int, help="max same-hue shades per material, 2-32 (texture default 8; 0 = off)")
+    g.add_argument("--ramp-hues", type=int, choices=[1, 2, 3], help="materials for --ramp (default: decided per image)")
+    g.add_argument("--outline", help="#rrggbb 1 px outline around opaque pixels (sprites), e.g. #0e0d0c")
     if standard:
         g.add_argument("--no-standard", action="store_true", help="switch off the server standard except what you set")
 
@@ -124,6 +131,15 @@ def build_post(args) -> dict:
             out[key] = getattr(args, key)
     if args.no_cleanup:
         out["cleanup"] = False
+    if args.crisp is not None:
+        out["crisp"] = args.crisp
+    if args.bevel is not None:
+        out["bevel"] = args.bevel
+    if args.ramp is not None:
+        out["ramp"] = None if args.ramp == 0 else args.ramp
+    for key in ("ramp_hues", "outline"):
+        if getattr(args, key) is not None:
+            out[key] = getattr(args, key)
     return out
 
 
@@ -135,8 +151,8 @@ def add_gen_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--seed", type=int)
     p.add_argument("--count", type=int, default=1, help="variants (seed, seed+1, ...) sharing one palette, max 8")
     p.add_argument("--steps", type=int)
-    p.add_argument("--width", type=int, help="master width (default 896 portrait / 960 texture)")
-    p.add_argument("--height", type=int, help="master height (default 1152 portrait / 960 texture)")
+    p.add_argument("--width", type=int, help="master width (default 896 portrait / 960 texture / 832 sprite)")
+    p.add_argument("--height", type=int, help="master height (default 1152 portrait / 960 texture / 1216 sprite)")
     p.add_argument("--guidance", type=float)
     p.add_argument("--model")
     p.add_argument("--name", help="server-side file stem")
@@ -261,14 +277,26 @@ def main() -> int:
 
     tex = sub.add_parser("texture", help="POST /v1/textures/generate (seamless tile + retro post)")
     add_gen_args(tex)
-    tex.add_argument("--not-tileable", action="store_true")
+    tex.add_argument("--not-tileable", action="store_true", help="old switch; prefer --tiling none")
+    tex.add_argument("--tiling", choices=["both", "x", "none"],
+                     help="both = floors/dungeon walls (default); x = wraps left/right only: sky panoramas, "
+                          "forest/cliff/hedge wall faces")
     tex.add_argument("--template", choices=["bricks", "flagstones", "planks", "none"], help="structure guide")
     tex.add_argument("--rows", type=int)
     tex.add_argument("--cols", type=int)
     tex.add_argument("--template-seed", type=int)
     tex.add_argument("--structure-strength", type=float)
     tex.add_argument("--edge-map", help="own structure guide: white lines on black PNG")
-    tex.add_argument("--seam-preview", action="store_true", help="also write a 2x2 tiled preview (<out>.seam.png)")
+    tex.add_argument("--seam-preview", action="store_true",
+                     help="also write a tiled preview (<out>.seam.png): 2x2, or 2x1 for --tiling x")
+
+    spr = sub.add_parser("sprite", help="POST /v1/sprites/generate (cut-out figure or object in a transparent frame)")
+    add_gen_args(spr)
+    spr.add_argument("--kind", choices=["figure", "object"],
+                     help="figure = creatures/people (default, full body); object = trees, bushes, rocks, props")
+    spr.add_argument("--anchor", choices=["bottom", "center"], help="bottom = stands on the frame floor (default)")
+    spr.add_argument("--margin", type=int, help="free pixels around the figure at final size (default 2)")
+    spr.add_argument("--no-single-subject", action="store_true", help="allow groups (default: one figure)")
 
     pp = sub.add_parser("postprocess", help="POST /v1/images/postprocess (CPU: crop/downscale/palette)")
     pp.add_argument("--in", dest="inp", required=True)
@@ -316,6 +344,8 @@ def main() -> int:
             payload = build_gen(args)
             if args.not_tileable:
                 payload["tileable"] = False
+            if args.tiling:
+                payload["tiling"] = args.tiling
             if args.seam_preview:
                 payload["seam_preview"] = True
             structure = {}
@@ -328,6 +358,14 @@ def main() -> int:
             if structure:
                 payload["structure"] = structure
             result = save_variants(post("/v1/textures/generate", payload), args)
+        elif args.command == "sprite":
+            payload = build_gen(args)
+            for key, val in (("kind", args.kind), ("anchor", args.anchor), ("margin", args.margin)):
+                if val is not None:
+                    payload[key] = val
+            if args.no_single_subject:
+                payload["single_subject"] = False
+            result = save_variants(post("/v1/sprites/generate", payload), args)
         elif args.command == "postprocess":
             payload = {"image_base64": b64_file(args.inp), "crop": args.crop, "tileable": args.tileable,
                        "post": build_post(args), "return_base64": True}

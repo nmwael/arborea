@@ -1,14 +1,15 @@
 ---
 name: GPU Inference
-description: Generate original Arborea portraits, wall/floor/ceiling textures, music/ambience and SFX with the local RTX 5070 GPU API (arborea-gpu) at host.docker.internal:8188 when the host server is up; otherwise hand off with /asset-gen. Use for any image, texture or audio generation request.
+description: Generate original Arborea portraits, wall/floor/ceiling textures, outdoor skies and forest faces, mob and prop sprites, music/ambience and SFX with the local RTX 5070 GPU API (arborea-gpu) at host.docker.internal:8188 when the host server is up; otherwise hand off with /asset-gen. Use for any image, texture or audio generation request.
 ---
 
 # GPU Inference
 
 ## When to use
 
-Use this skill to generate portraits, companion art, item icons, wall, floor and ceiling textures, ambience, music
-beds or SFX drafts on the local GPU, instead of a remote image provider.
+Use this skill to generate portraits, companion art, item icons, wall, floor and ceiling textures, outdoor sky
+panoramas and forest/cliff faces, mob and prop sprites, ambience, music beds or SFX drafts on the local GPU, instead
+of a remote image provider.
 
 ## What the pipeline is
 
@@ -31,12 +32,13 @@ and which assets ship. Never ask VGI to "know" a character; send it the prompt.
 | Endpoint | Use | Client command |
 |---|---|---|
 | `POST /v1/portraits/generate` | Portrait bust: SDXL master, bust crop, retro post | `arborea-portrait.py`, `gpu-api.py portrait` |
-| `POST /v1/textures/generate` | Seamless wall/floor/ceiling/door tile, optional structure guide | `gpu-api.py texture` |
+| `POST /v1/textures/generate` | Seamless wall/floor/ceiling/door tile, optional structure guide; `--tiling x` for sky panoramas and forest/cliff faces | `gpu-api.py texture` |
+| `POST /v1/sprites/generate` | Mob/NPC (`--kind figure`) or tree/bush/rock (`--kind object`) cut out into a transparent frame | `gpu-api.py sprite` |
 | `POST /v1/images/postprocess` | Re-crop, downscale or re-palette an existing image (CPU, fast) | `gpu-api.py postprocess` |
 | `POST /v1/palettes/extract` | Build an N-colour palette (up to 256) from approved art, keeping locked colours | `gpu-api.py palette` |
 | `POST /v1/audio/generate` | `engine: music` (MusicGen, ≤30 s) or `sfx` (Stable Audio Open, ≤47 s) | `gpu-api.py audio` / `gpu-api.py sfx` |
 | `POST /v1/audio/postprocess` | Loop, resample or 8-bit an existing clip (CPU) | `curl` (no client command yet) |
-| `POST /v1/images/generate` | Raw SDXL image, no retro post (concept art only) | `gpu-api.py image` |
+| `POST /v1/images/generate` | Raw SDXL image, no retro post: concept art only, **never game sprites or textures** | `gpu-api.py image` |
 
 Run `python3 .devcontainer/gpu-api.py <command> --help` for every option.
 
@@ -58,7 +60,16 @@ curl -fsS -m 5 "$VGI_API_BASE/health" | python3 -m json.tool
 
 **Images: "AGA 128 shared, 96 px".** The final asset is 96×96. It uses a 128-colour palette built from the images of
 this call and shared by all its variants, Bayer 4×4 dither at 0.25, and removal of isolated stray pixels. Masters are
-960² for textures and 896×1152 for portraits.
+960² for textures, 896×1152 for portraits, 832×1216 for figure sprites and 1024² for object sprites.
+
+**Textures add the AGA wall look** on top of that: `crisp` (detail finer than one final pixel is simplified away,
+then edges are sharpened), `bevel 0.8` (a lit rim on upper-left edges) and `ramp 8` with dither 0.6. Each
+material is drawn from at most 8 same-hue shades of `arborea.gpl` (e.g. a slate ramp for a stone wall), with
+visible ordered dither between them; an image with two clear materials (water over sand) gets two ramps. Expect
+5–8 colours per texture. `--ramp 0`, `--bevel 0`, `--no-crisp` switch the parts off; `--ramp-hues 2` forces two
+materials.
+
+**Sprites add** `crisp` and binary alpha; add `--outline "#0e0d0c"` (void) for the 1 px outline.
 
 - **Always pass `--palette-gpl art/palette/arborea.gpl`.** Its 32 colours are locked, so they stay exact, and the
   auto palette adds up to 96 more colours around them.
@@ -112,10 +123,72 @@ python3 .devcontainer/gpu-api.py texture \
 ```
 
 - Textures are tileable by default, using circular padding, so the edges wrap with no seam. `--seam-preview` writes
-  `<out>.seam.png`, a 2×2 tiled preview. Look at it before accepting a tile.
+  `<out>.seam.png`, a 2×2 tiled preview. Look at it before accepting a tile. `--tiling x` wraps left/right only
+  (see "Outdoor areas").
 - Structure guides: `--template bricks|flagstones|planks` (with `--rows/--cols/--template-seed/--structure-strength`),
   or `--edge-map file.png` (white lines on black) for your own layout.
 - The prompt describes material and wear only. The server adds a texture negative prompt (no perspective, objects or text).
+
+## Sprites (mobs, NPCs, props)
+
+```bash
+python3 .devcontainer/gpu-api.py sprite --kind figure \
+  --prompt "dark fantasy RPG monster, front view, a drowned signal-keeper whose head is a corroded brass buoy bell, stooped teal cloak, hanging kelp" \
+  --seed 21 --count 3 --palette-gpl art/palette/arborea.gpl --outline "#0e0d0c" \
+  --out art/generated/sprites/saltwatch-drowned.png
+```
+
+- The server renders at an SDXL-native size, cuts the figure out of its background, trims it and stands it on the
+  bottom edge of a transparent 96×96 frame (`--size 64` for smaller props, `--anchor center` for flying things,
+  `--margin N` for free pixels around it). It adds the framing words itself ("full body, isolated on a plain
+  background", plus a one-figure guard), so the prompt describes only the creature.
+- **Never** make sprites with `gpu-api.py image` at sprite size. SDXL breaks down far below 1024 px; the Saltwatch
+  mobs made that way at 256×384 came out as opaque, repeated colour fragments (ASSET-04).
+- Ask for `--count 3` or more and pick. A response **warning** that a variant's "cut-out reaches the image edge"
+  means SDXL painted a backdrop shape (an orb, a panel) or cut the figure off: don't use that variant.
+- Prompt with strong colour words. Without them the figures come out dark and grey, and small features (a bell
+  head) need to be named as large to read at 96 px.
+- There is no animation-frame feature: a second seed is a different creature. Until one exists, reuse frame 0 for
+  idle frame 1 (or nudge it 1 px in the export script).
+- `--kind object` is for trees, bushes, rocks, signposts. Objects render square and use a white-background cut-out
+  that keeps airy foliage. Wide tree crowns often reach the frame edge and get flagged; ask for `--count 4`. Say
+  "shrub growing from the ground", not "round bush with berries" (that gave a wreath).
+
+## Outdoor areas (open-air islands)
+
+An open-air island is built from four parts, the way grid-based first-person games of the era did it. The
+renderer side is GPL-07; generate the assets with ASSET-06.
+
+| Part | Command |
+|---|---|
+| Sky panorama above the horizon | `texture --tiling x --width 1536 --height 512 --size 384x128` |
+| Ground: grass, dirt, sand | `texture` (default tiling both) |
+| Map edge: forest, hedge, cliff, palisade as opaque wall faces | `texture --tiling x` |
+| Trees, bushes, rocks standing in the open | `sprite --kind object` |
+
+```bash
+# wrapping sky band with a horizon
+python3 .devcontainer/gpu-api.py texture --tiling x --width 1536 --height 512 --size 384x128 \
+  --prompt "wide panoramic daytime sky above a calm sea, soft cumulus clouds, distant low green hills on the horizon, painterly fantasy landscape" \
+  --seed 5 --count 2 --palette-gpl art/palette/arborea.gpl --seam-preview --out art/generated/textures/<island>-sky.png
+
+# forest wall face (wraps left/right, has a top and a bottom)
+python3 .devcontainer/gpu-api.py texture --tiling x \
+  --prompt "dense wall of deciduous forest seen from a clearing, thick tree trunks and leafy green foliage fill the whole frame, ferns and bushes at the base, painterly fantasy RPG" \
+  --seed 7 --count 2 --palette-gpl art/palette/arborea.gpl --seam-preview --out art/generated/textures/<island>-forest.png
+
+# tree billboard
+python3 .devcontainer/gpu-api.py sprite --kind object --prompt "a tall dark green pine tree, painterly fantasy RPG" \
+  --seed 17 --count 4 --palette-gpl art/palette/arborea.gpl --outline "#0e0d0c" --out art/generated/sprites/<island>-pine.png
+```
+
+- `--tiling x` wraps left/right only, so a panorama or a forest face can repeat around the player while keeping a
+  sky at the top and ground at the bottom. Its default negative prompt allows a horizon. The seam preview is 2×1.
+- `--size` on a wrapped axis must divide the master evenly (1536/384, 960/96).
+- Walls with a see-through sky (a treeline with sky between the trunks) are **not** supported: SDXL paints a whole
+  landscape instead of a treeline on a plain sky, and no cut-out gave a clean edge. Use opaque forest faces at the
+  map edge and tree billboards in the open.
+- Ground tiles: say "seen from above" and "even soft daylight" so they read as floor, not as a landscape.
 
 ## Style references (optional)
 
@@ -149,7 +222,7 @@ python3 .devcontainer/gpu-api.py sfx --prompt "steel sword swooshing through the
 ## Timing and the GPU
 
 - Requests are serialized: one GPU job at a time, and later calls queue. Expect about 10–20 s per portrait or texture
-  variant, 10–40 s per music clip and 40–120 s per SFX. It is slower while the human is gaming, because the GPU is shared.
+  variant, 20–25 s per sprite variant (plus about 1 s for the cut-out), 10–40 s per music clip and 40–120 s per SFX. It is slower while the human is gaming, because the GPU is shared.
 - Postprocess and palette calls are CPU only and take well under a second. Prefer re-posting an existing master to
   regenerating it.
 - Do not call `POST /v1/admin/unload` mid-session. Leave memory management to the server, which runs in low-VRAM mode.
@@ -179,3 +252,5 @@ assets. Follow the `content-originality` skill.
 - `GET /health` reported `ok: true`, or the job was handed off via `/asset-gen` after a single failed health check.
 - Portrait masters are at `art/generated/portraits/<slug>.png` and busts at `<slug>.bust.png`. Only approved busts are
   copied to `public/portraits/`.
+- Sprites come from `gpu-api.py sprite` (never `image`), are 96×96 (or `--size`) RGBA with binary alpha, and the
+  chosen variant had no edge warning.
