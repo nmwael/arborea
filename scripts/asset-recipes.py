@@ -56,6 +56,8 @@ MOBS = {
                                   "raised, two bright red eyes on stalks, many jointed legs, low wide body, dark "
                                   "fantasy RPG monster"),
 }
+# Per-mob framing: "upper" = large readable face (head and shoulders), default = the whole body.
+MOB_FRAMING: dict[str, str] = {}
 MOB_SEEDS = {"wretch": 4101, "drowned": 4201, "tide-husk": 4301, "brine-crawler": 4401}
 
 # --- textures: /v1/textures/generate (crisp, bevel, 8-shade ramps, dither by default) ---------
@@ -135,6 +137,7 @@ def job(name: str) -> dict:
         mob_kind, mob_prompt = MOBS[key]
         args = ["sprite", "--kind", mob_kind, "--prompt", mob_prompt, "--seed", str(MOB_SEEDS[key]),
                 "--count", "4", "--size", "96", "--palette-gpl", PALETTE, "--outline", VOID,
+                *(["--framing", MOB_FRAMING[key]] if key in MOB_FRAMING else []),
                 "--animation", "idle=2,attack=3,hurt=1", "--flash", FLASH, "--out", out]
         return {"args": args, "out": out,"check": lambda: _recipe_endpoint(f"art/generated/sprites/saltwatch-{key}-0.png") == "/v1/sprites/generate",
                 "next": f"look at the 3 variants (no edge warning), then: python3 scripts/asset-recipes.py install {name} --variant N"}

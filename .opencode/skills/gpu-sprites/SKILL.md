@@ -21,6 +21,10 @@ hands at 96 px. The server also asks for cel shading, bold dark outlines and fla
 margin: painterly texture and dither turn to mush at 96 px (do not add "painterly" or "chunky large head" wording: the
 latter turns full-body figures into busts). With attack frames the resting figure is drawn smaller to leave room for the
 lunge; if a mob is too small on screen, generate `idle` only or fewer attack frames.
+**Eyes and expression:** at 96 px a full-body head is ~12 px wide, so eyes and expression vanish. For a mob whose
+face matters (a boss, a talker, a close-up), set `MOB_FRAMING["name"] = "upper"` in `scripts/asset-recipes.py` (or
+`--framing upper`): a waist-up portrait with the face a quarter of the frame, eyes and expression clearly readable;
+the cost is that it becomes head-and-shoulders and hands mostly drop out. Keep crisp on (off is softer).
 Never prompt "hooded", "cloaked" or "faceless" for a mob you want to read: those render as black blobs.
 
 ## Workflow (do the work, not only the tooling)

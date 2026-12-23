@@ -367,6 +367,9 @@ def main() -> int:
                      help="humanoid = people and humanoid monsters (visible face, eyes, hands); creature = animals "
                           "and non-humanoid monsters (visible head, eyes, limbs); figure = plain framing (default); "
                           "object = trees, bushes, rocks, props")
+    spr.add_argument("--framing", choices=["full", "upper"],
+                     help="upper = waist-up portrait with a large face (humanoid/creature): eyes and expression stay "
+                          "readable at 96 px; head-and-shoulders, hands mostly drop out (default full)")
     spr.add_argument("--lift", type=float,
                      help="gamma on the figure's colours before the downscale, <1 brightens (default 0.75 for "
                           "humanoid/creature)")
@@ -476,7 +479,8 @@ def main() -> int:
             result = save_variants(post("/v1/textures/generate", payload), args)
         elif args.command == "sprite":
             payload = build_gen(args)
-            for key, val in (("kind", args.kind), ("anchor", args.anchor), ("margin", args.margin), ("lift", args.lift)):
+            for key, val in (("kind", args.kind), ("anchor", args.anchor), ("margin", args.margin), ("lift", args.lift),
+                         ("framing", args.framing)):
                 if val is not None:
                     payload[key] = val
             if args.no_single_subject:
