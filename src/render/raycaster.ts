@@ -17,6 +17,9 @@ export interface RenderOptions {
   stats?: SpriteRenderStats;
   wallTexture?: CanvasImageSource | null;
   floorTexture?: CanvasImageSource | null;
+  skyTexture?: CanvasImageSource | null;
+  wallTextures?: Record<string, CanvasImageSource | null> | null;
+  billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
 }
 
 export interface RaycasterRenderer {
@@ -86,8 +89,22 @@ export function createRaycasterRenderer(): RaycasterRenderer {
 
       const wallTex = options?.wallTexture ?? null;
       const floorTex = options?.floorTexture ?? null;
-      const wallSize = textureSize(wallTex);
+      const skyTex = options?.skyTexture ?? null;
       const floorSize = textureSize(floorTex);
+      const skySize = textureSize(skyTex);
+
+      // Resolves the wall texture for a single column. When `wallTextures` is
+      // provided the texture is chosen per map cell character; otherwise the
+      // legacy single `wallTexture` is used. Returns null to signal solid
+      // color fallback.
+      function columnWallTex(mapX: number, mapY: number): CanvasImageSource | null {
+        const wallTextures = options?.wallTextures ?? null;
+        if (wallTextures) {
+          const cell = map[mapY]?.[mapX];
+          return wallTextures[cell ?? ""] ?? null;
+        }
+        return wallTex;
+      }
 
       for (let index = 0; index < rayCount; index++) {
         const cameraX = 2 * ((index + 0.5) / rayCount) - 1;
@@ -150,19 +167,42 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const hitX = playerX + perp * rayDirX;
         const hitY = playerY + perp * rayDirY;
 
-        if (wallTex && wallSize.w > 0 && wallSize.h > 0) {
+        // Sky panorama above the wall horizon. Scrolls horizontally with the
+        // view angle and wraps when dir passes 0 / 2π.
+        if (skyTex && skySize.w > 0 && skySize.h > 0 && wallTop > 0) {
+          const skyAngle = dir + cameraX * (FOV / 2);
+          const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
+          const srcX = texelX(skyU * skySize.w, skySize.w);
+          ctx.drawImage(
+            skyTex,
+            srcX,
+            0,
+            1,
+            skySize.h,
+            stripeX,
+            0,
+            stripeWidth,
+            wallTop,
+          );
+        }
+
+        // Per-cell wall texture: keyed by the map cell character, falling back
+        // to the legacy single wallTexture, then to solid color.
+        const cellWallTex = columnWallTex(mapX, mapY);
+        const cellWallSize = textureSize(cellWallTex);
+        if (cellWallTex && cellWallSize.w > 0 && cellWallSize.h > 0) {
           // U: fractional offset along the wall at the hit point (the axis that
           // runs along the wall depends on which side was struck). V: the
           // vertical screen position, stretched across the wall height so each
           // screen row maps to a texture row.
           const wallU = side === 0 ? hitY : hitX;
-          const srcX = texelX(wallU - Math.floor(wallU), wallSize.w);
+          const srcX = texelX(wallU - Math.floor(wallU), cellWallSize.w);
           ctx.drawImage(
-            wallTex,
+            cellWallTex,
             srcX,
             0,
             1,
-            wallSize.h,
+            cellWallSize.h,
             stripeX,
             wallTop,
             stripeWidth,
@@ -195,6 +235,20 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         }
       }
 
+      // Merge ground-anchored billboard props into the sprite stream so they
+      // are depth-sorted with other sprites and occluded by walls via zBuffer.
+      // Anchored to the floor by the sprite renderer (bottom at floor level).
+      let allSprites = view.sprites;
+      const billboards = options?.billboardProps;
+      if (billboards && billboards.length) {
+        const merged: SpriteInstance[] = [];
+        merged.push(...view.sprites);
+        for (const prop of billboards) {
+          merged.push({ id: prop.spriteId, x: prop.x, y: prop.y });
+        }
+        allSprites = merged;
+      }
+
       if (options?.atlas) {
         spriteRenderer.draw(
           ctx,
@@ -206,7 +260,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             dir,
             fov: FOV,
             time: view.time,
-            sprites: view.sprites,
+            sprites: allSprites,
           },
           options.atlas,
           zBuffer,

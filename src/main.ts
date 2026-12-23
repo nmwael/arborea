@@ -10,6 +10,7 @@ import {
   PICKUP,
   PLAYER_START,
   SLICE_MAP,
+  getSliceMap,
   SLICE_SPRITES,
   TIME_LABEL,
   type PackItem,
@@ -95,6 +96,12 @@ let atlas: SpriteAtlas | null = null;
 let atlasReady = false;
 let wallTextureImage: HTMLImageElement | null = null;
 let floorTextureImage: HTMLImageElement | null = null;
+let skyTextureImage: HTMLImageElement | null = null;
+
+// Gran Canaria slice map variant selected via ?look= (g/h/i); defaults to SLICE_MAP.
+const look = new URLSearchParams(location.search).get("look");
+const sliceMap = getSliceMap(look);
+
 let overlay: OverlayKind | null = null;
 let message = "";
 
@@ -470,7 +477,7 @@ function render() {
       playerX: player.x,
       playerY: player.y,
       dir: player.dir,
-      map: SLICE_MAP,
+      map: sliceMap,
       time: elapsedSeconds,
       sprites,
     },
@@ -479,8 +486,25 @@ function render() {
       stats,
       wallTexture: wallTextureImage,
       floorTexture: floorTextureImage,
+      skyTexture: skyTextureImage,
     },
   );
+}
+
+/** Load the Saltwatch sky texture and decode it before rendering.
+ *
+ * Follows the loadTextures() pattern: load the asset, decode, assign on
+ * success, degrade gracefully to a solid-color sky fallback on failure.
+ */
+function loadSkyTexture(): Promise<void> {
+  const img = new Image();
+  img.src = assetUrl("textures/saltwatch-sky.png");
+  return img.decode().then(() => {
+    skyTextureImage = img;
+  }).catch((error: unknown) => {
+    console.warn("Saltwatch sky texture unavailable; continuing with solid-color sky.", error);
+    say("Sky texture unavailable — using solid-color sky.");
+  });
 }
 
 /** Load the Saltwatch wall/floor textures and decode them before rendering.
@@ -618,6 +642,7 @@ title.show();
     title.hide();
     // Re‑run the atlas load so the game starts fresh
     loadTextures();
+    loadSkyTexture();
     loadSpriteAtlas(assetUrl("sprites/"))
       .then(async (loaded) => {
         atlas = loaded;
@@ -674,6 +699,7 @@ title.show();
     title.hide();
     // Re‑run the atlas load for a loaded save
     loadTextures();
+    loadSkyTexture();
     loadSpriteAtlas(assetUrl("sprites/"))
       .then(async (loaded) => {
         atlas = loaded;
@@ -727,6 +753,7 @@ title.show();
   requestAnimationFrame(loop);
 
 loadTextures();
+loadSkyTexture();
 loadSpriteAtlas(assetUrl("sprites/"))
   .then(async (loaded) => {
     atlas = loaded;

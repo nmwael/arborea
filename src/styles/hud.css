@@ -967,3 +967,256 @@ kbd {
 }
 .hud[data-look="f"] .party-hp-label { color: var(--slate-500); }
 .hud[data-look="f"] .party-hp-value { color: var(--bone-100); font-weight: 700; }
+
+/* ------------------------------------------------------------------
+   Visual looks G, H, I — opt in via ?look=g | h | i on the URL.
+   Every rule is scoped by [data-look="x"] on #hud, so the default
+   look (no attribute) stays byte-identical. CSS only: no JS, no
+   per-frame work, no changes to position, padding or footprint.
+   Textures are simulated with subtle repeating gradients; no image
+   assets are referenced. ------------------------------------------ */
+
+/* ---- Look G — "Cliff & Roque": dramatic vertical carved stone -----
+   frame wrapping viewport and party strip. Earthy brown/ochre/
+   charcoal palette, wide frame with heavier left/right weight, deep
+   inset shadows, brass inner rim. Textured panel backgrounds. ------ */
+
+.hud[data-look="g"] {
+  --g-frame: #1b1610;
+  --g-stone: var(--umber-900);
+  --g-rim: var(--brass-500);
+}
+
+.hud[data-look="g"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 13px solid var(--g-frame);
+  border-bottom: 13px solid var(--g-frame);
+  border-left: 18px solid var(--g-frame);
+  border-right: 18px solid var(--g-frame);
+  box-shadow:
+    inset 0 0 56px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 2px var(--g-rim),
+    0 0 30px rgba(168, 130, 58, 0.25);
+}
+
+.hud[data-look="g"] .area-name,
+.hud[data-look="g"] .compass,
+.hud[data-look="g"] .time-label,
+.hud[data-look="g"] .sound-toggle,
+.hud[data-look="g"] .hud-message,
+.hud[data-look="g"] .command {
+  background-color: rgba(6, 5, 4, 0.9);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.10) 3px, rgba(0, 0, 0, 0.10) 4px),
+    repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(0, 0, 0, 0.06) 3px, rgba(0, 0, 0, 0.06) 4px);
+  border: 1px solid var(--slate-600);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--g-rim),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+.hud[data-look="g"] .hud-message:empty {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hud[data-look="g"] .party-strip {
+  border-top: 4px solid var(--g-rim);
+  background: var(--g-stone);
+  box-shadow:
+    0 -10px 34px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 var(--g-rim),
+    inset 0 0 34px rgba(0, 0, 0, 0.7);
+}
+
+.hud[data-look="g"] .party-slot {
+  border: 1px solid var(--slate-600);
+  background: rgba(6, 5, 4, 0.96);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--g-rim),
+    inset 0 0 22px rgba(0, 0, 0, 0.55);
+}
+
+.hud[data-look="g"] .party-slot.is-active {
+  border-color: var(--g-rim);
+  box-shadow:
+    0 0 0 1px var(--g-rim),
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 var(--g-rim);
+}
+
+.hud[data-look="g"] .portrait {
+  border: 3px solid var(--g-rim);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 8px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 2px var(--brass-300),
+    0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Look H — "Barranco Ravine": darker shadowed frame, narrow ----
+   vertical emphasis. Deep umber/slate tones, shadowed panel
+   interiors, minimal brass accents. -------------------------------- */
+
+.hud[data-look="h"] {
+  --h-frame: #1d1813;
+  --h-brass: var(--brass-700);
+}
+
+.hud[data-look="h"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 6px solid var(--h-frame);
+  border-bottom: 6px solid var(--h-frame);
+  border-left: 12px solid var(--h-frame);
+  border-right: 12px solid var(--h-frame);
+  box-shadow:
+    inset 0 0 48px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px var(--h-brass),
+    0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.hud[data-look="h"] .area-name,
+.hud[data-look="h"] .compass,
+.hud[data-look="h"] .time-label,
+.hud[data-look="h"] .sound-toggle,
+.hud[data-look="h"] .hud-message,
+.hud[data-look="h"] .command {
+  background-color: rgba(6, 5, 4, 0.92);
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 4px, rgba(0, 0, 0, 0.12) 4px, rgba(0, 0, 0, 0.12) 5px);
+  border: 1px solid var(--slate-600);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(0, 0, 0, 0.4),
+    inset 0 0 24px rgba(0, 0, 0, 0.7);
+}
+
+.hud[data-look="h"] .hud-message:empty {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hud[data-look="h"] .party-strip {
+  border-top: 2px solid var(--h-brass);
+  background: var(--umber-900);
+  box-shadow:
+    0 -8px 28px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.hud[data-look="h"] .party-slot {
+  border: 1px solid var(--slate-600);
+  background: rgba(6, 5, 4, 0.94);
+  box-shadow:
+    0 2px 14px rgba(0, 0, 0, 0.6),
+    inset 0 0 20px rgba(0, 0, 0, 0.6);
+}
+
+.hud[data-look="h"] .party-slot.is-active {
+  border-color: var(--h-brass);
+  box-shadow:
+    0 0 0 1px var(--h-brass),
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.hud[data-look="h"] .portrait {
+  border: 2px solid var(--h-brass);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 6px rgba(0, 0, 0, 0.8),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Look I — "Pine Forest & Clearing": lighter green-tinged -----
+   frame, natural wood/bark tones, organic curved panel edges, lighter
+   umber/umber-500 accents, subtle moss tints. ---------------------- */
+
+.hud[data-look="i"] {
+  --i-frame: #222a22;
+  --i-moss-glow: rgba(62, 82, 62, 0.2);
+}
+
+.hud[data-look="i"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-top: 11px solid var(--i-frame);
+  border-bottom: 11px solid var(--i-frame);
+  border-left: 14px solid var(--i-frame);
+  border-right: 14px solid var(--i-frame);
+  box-shadow:
+    inset 0 0 40px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 2px var(--umber-500),
+    0 0 26px var(--i-moss-glow);
+}
+
+.hud[data-look="i"] .area-name,
+.hud[data-look="i"] .compass,
+.hud[data-look="i"] .time-label,
+.hud[data-look="i"] .sound-toggle,
+.hud[data-look="i"] .hud-message,
+.hud[data-look="i"] .command {
+  background-color: rgba(9, 11, 8, 0.86);
+  background-image: linear-gradient(180deg, rgba(62, 82, 62, 0.08), transparent 40%);
+  border: 1px solid var(--umber-600);
+  border-radius: 10px;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(168, 145, 108, 0.35),
+    inset 0 0 18px rgba(0, 0, 0, 0.55);
+}
+
+.hud[data-look="i"] .hud-message:empty {
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hud[data-look="i"] .party-strip {
+  border-top: 3px solid var(--umber-500);
+  background: rgba(10, 12, 9, 0.9);
+  box-shadow:
+    0 -8px 26px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(168, 145, 108, 0.3);
+}
+
+.hud[data-look="i"] .party-slot {
+  border: 1px solid var(--umber-600);
+  border-radius: 6px;
+  background: rgba(9, 11, 8, 0.92);
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(168, 145, 108, 0.3);
+}
+
+.hud[data-look="i"] .party-slot.is-active {
+  border-color: var(--umber-500);
+  box-shadow:
+    0 0 0 1px var(--umber-500),
+    0 4px 16px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(168, 145, 108, 0.35);
+}
+
+.hud[data-look="i"] .portrait {
+  border: 2px solid var(--umber-500);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    inset 0 2px 6px rgba(0, 0, 0, 0.8),
+    0 2px 10px rgba(0, 0, 0, 0.5);
+}

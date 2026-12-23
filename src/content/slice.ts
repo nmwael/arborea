@@ -260,6 +260,41 @@ export const SLICE_MAP: readonly string[] = [
   "111111111111111111111111111111111111111111111111111111111111",
 ];
 
+// Gran Canaria map variants, derived from SLICE_MAP.
+export const SLICE_MAP_G: readonly string[] = (() => {
+  const rows = [...SLICE_MAP];
+  // Open the west corridor one tile further (row 1, col 5: wall -> floor).
+  rows[1] = "000000" + rows[1].slice(6);
+  return rows;
+})();
+
+export const SLICE_MAP_H: readonly string[] = (() => {
+  const rows = [...SLICE_MAP_G];
+  // Row 2, cols 1-3: wall segment -> floor.
+  rows[2] = rows[2].slice(0, 1) + "000" + rows[2].slice(4);
+  return rows;
+})();
+
+export const SLICE_MAP_I: readonly string[] = (() => {
+  const rows = [...SLICE_MAP_G];
+  // Row 3, cols 2-4: floor -> single wall at col 3.
+  rows[3] = rows[3].slice(0, 2) + "010" + rows[3].slice(5);
+  return rows;
+})();
+
+export function getSliceMap(look: string | null): readonly string[] {
+  switch (look) {
+    case "g":
+      return SLICE_MAP_G;
+    case "h":
+      return SLICE_MAP_H;
+    case "i":
+      return SLICE_MAP_I;
+    default:
+      return SLICE_MAP;
+  }
+}
+
 export const SLICE_SPRITES: readonly SpriteInstance[] = [
   // Mobs — coastal wretch variants and tide-spawned creatures, spread across the ruin.
   { id: "saltwatch.wretch", x: 4.5, y: 1.5 },
