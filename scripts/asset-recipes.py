@@ -33,6 +33,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CLIENT = ".devcontainer/gpu-api.py"
 PALETTE = "art/palette/arborea.gpl"
+WATER_PALETTE = "art/palette/arborea-water.gpl"  # void, pitch, slate, tide, salt
 VOID = "#0e0d0c"
 FLASH = "#d1543c"  # blood-300, the hurt flash
 
@@ -57,8 +58,8 @@ TEXTURES = {
     "wall": ("dark basalt stone wall blocks, dungeon wall texture, dark fantasy RPG, muted dark colors", 684968221, "both", 96),
     "floor": ("dark stone floor tiles, dungeon floor texture, dark fantasy RPG, muted dark colors", 1010737718, "both", 96),
     "floor-wet": ("wet coastal stone floor tiles, damp stone, puddles, dark fantasy RPG, muted dark colors", 1850255837, "both", 96),
-    "shallow": ("shallow coastal saltwater, turquoise and dark teal water, submerged rocks and sand, gentle waves", 1548125171, "both", 96),
-    "deep": ("deep dark saltwater ocean surface, dark teal and charcoal waves, subtle ripples", 1398272510, "both", 96),
+    "shallow": ("calm shallow sea water surface, uniform dark teal and turquoise, small gentle ripples, top-down view, no rocks, no sand", 7731, "both", 96),
+    "deep": ("deep dark ocean water surface, uniform dark teal and navy, subtle ripples, top-down view, no foam, no rocks", 8842, "both", 96),
     "ground-grass": ("dark volcanic grass and dirt ground, dark green and brown earth, small stones", 1551143895, "both", 96),
     # outdoor faces and sky wrap horizontally only: top and bottom differ (crowns / roots, sky / horizon)
     "wall-forest": ("a wall of dense dark pine forest seen from the side, trunks at the bottom, dark green canopy, "
@@ -97,8 +98,9 @@ def job(name: str) -> dict:
         size_args = ["--size", str(size)] if isinstance(size, int) else ["--size", f"{size[0]}x{size[1]}"]
         if not isinstance(size, int):
             size_args += ["--width", "1536", "--height", "512"]  # panorama master
+        # water uses a teal/slate-only palette: with the full one, mid-tones snap to umber and read as sand
         args = ["texture", "--prompt", prompt, "--seed", str(seed), "--tiling", tiling, *size_args,
-                "--palette-gpl", PALETTE, "--seam-preview", "--out", out]
+                "--palette-gpl", WATER_PALETTE if key in ("shallow", "deep") else PALETTE, "--seam-preview", "--out", out]
         return {"args": args, "out": out,
                 "check": lambda: _recipe_has(out, "crisp") and (tiling == "both" or _recipe_tiling(out) == tiling),
                 "next": f"check {Path(out).stem}.seam.png; the human approves before copying to public/textures/"}
