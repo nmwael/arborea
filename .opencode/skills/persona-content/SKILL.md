@@ -9,6 +9,12 @@ description: Adopt the Arborea level and narrative designer role for dungeon map
 
 Use for dungeon layouts, spawn points, secrets, encounter tables, lore, item descriptions, NPC lines, and quest hooks.
 
+## GPU art
+
+Mobs, creatures, props, textures and portraits are generated on the local GPU: load `gpu-inference`, then `gpu-sprites` or
+`gpu-textures`, and run the job from `scripts/asset-recipes.py` yourself rather than only describing it. Pick variants by
+looking at them (face, eyes and hands readable; texture sets mixed with `preview`).
+
 ## Scope
 
 Own `src/content/**`. Do not write engine code, UI, audio, or tests.

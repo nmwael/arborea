@@ -272,12 +272,61 @@ def wrong_endpoint(args) -> str | None:
     """Refuse the classic mistakes: mobs through the portrait endpoint (opaque bust crops),
     sprites or textures through the raw image endpoint (SDXL breaks down far below 1024 px)."""
     out = Path(getattr(args, "out", "") or "").as_posix()
-    if args.command in ("portrait", "image") and ("/sprites/" in out or "/textures/" in out):
-        need = "sprite --kind figure|object" if "/sprites/" in out else "texture"
+    if args.command in ("portrait", "image") and any(f"/{d}/" in out for d in ("sprites", "textures", "items", "effects")):
+        need = {"sprites": "sprite --kind figure|object", "textures": "texture", "items": "item", "effects": "effect"}[
+            next(d for d in ("sprites", "textures", "items", "effects") if f"/{d}/" in out)]
         return (f"'{args.command}' cannot make {out}: use 'gpu-api.py {need}', or pick a job from "
                 "'python3 scripts/asset-recipes.py list'. The portrait endpoint gives an opaque bust crop and "
                 "the image endpoint gives an unpaletted raw render.")
     return None
+
+
+def _type(sch: dict, spec: dict) -> str:
+    if "$ref" in sch:
+        return sch["$ref"].rsplit("/", 1)[-1]
+    if "enum" in sch:
+        return "|".join(str(e) for e in sch["enum"])
+    for key in ("anyOf", "oneOf", "allOf"):
+        if key in sch:
+            return " or ".join(t for t in (_type(x, spec) for x in sch[key]) if t != "null") or "any"
+    if sch.get("type") == "array":
+        return f"[{_type(sch.get('items', {}), spec)}]"
+    return sch.get("type", "any")
+
+
+def schema_text(spec: dict, endpoint: str) -> str:
+    """Request fields of one endpoint, compact: name, type, default, description."""
+    op = (spec.get("paths", {}).get(endpoint) or {}).get("post")
+    if not op:
+        have = ", ".join(p for p, v in spec.get("paths", {}).items() if "post" in v)
+        raise SystemExit(f"no POST {endpoint} in the spec; have: {have}")
+    ref = op["requestBody"]["content"]["application/json"]["schema"]["$ref"].rsplit("/", 1)[-1]
+    schemas = spec["components"]["schemas"]
+
+    def fields(name: str, indent: str, seen: tuple = ()) -> list[str]:
+        out = []
+        for key, sch in schemas[name].get("properties", {}).items():
+            default = f" = {json.dumps(sch['default'])}" if "default" in sch and sch["default"] not in ({}, []) else ""
+            desc = " ".join((sch.get("description") or "").split())
+            out.append(f"{indent}{key}: {_type(sch, spec)}{default}" + (f"  - {desc}" if desc else ""))
+            sub = sch.get("$ref") or next((x["$ref"] for k in ("anyOf", "allOf") for x in sch.get(k, []) if "$ref" in x), None)
+            if sub:
+                n = sub.rsplit("/", 1)[-1]
+                if n in schemas and "properties" in schemas[n] and n not in seen:
+                    out += fields(n, indent + "    ", seen + (name,))
+        return out
+
+    head = f"POST {endpoint} ({ref}): {' '.join((op.get('description') or op.get('summary') or '').split())[:300]}"
+    return head + "\n" + "\n".join(fields(ref, "  "))
+
+
+def load_spec() -> dict:
+    """Live spec if the server answers, else the committed copy (docs/assets/vgi-openapi.json)."""
+    try:
+        return get("/openapi.json")
+    except Exception:
+        path = Path(__file__).resolve().parent.parent / "docs" / "assets" / "vgi-openapi.json"
+        return json.loads(path.read_text(encoding="utf-8"))
 
 
 def main() -> int:
@@ -286,6 +335,10 @@ def main() -> int:
 
     sub.add_parser("health", help="GET /health")
     sub.add_parser("models", help="GET /v1/models (endpoints, standards, loaded models)")
+    sch = sub.add_parser("schema", help="request fields of one endpoint from the OpenAPI spec (live, else the "
+                                        "committed docs/assets/vgi-openapi.json), e.g. schema /v1/sprites/generate")
+    sch.add_argument("endpoint", nargs="?", help="omit to list the endpoints")
+    sch.add_argument("--update", action="store_true", help="refresh docs/assets/vgi-openapi.json from the live server")
 
     por = sub.add_parser("portrait", help="POST /v1/portraits/generate (bust crop + retro post)")
     add_gen_args(por)
@@ -303,13 +356,20 @@ def main() -> int:
     tex.add_argument("--template-seed", type=int)
     tex.add_argument("--structure-strength", type=float)
     tex.add_argument("--edge-map", help="own structure guide: white lines on black PNG")
+    tex.add_argument("--roll", help="extra variants of each tile shifted by half its size: x, y, xy or a comma list "
+                                    "(e.g. xy, or x,y,xy); same material and scale, still seamless")
     tex.add_argument("--seam-preview", action="store_true",
                      help="also write a tiled preview (<out>.seam.png): 2x2, or 2x1 for --tiling x")
 
     spr = sub.add_parser("sprite", help="POST /v1/sprites/generate (cut-out figure or object in a transparent frame)")
     add_gen_args(spr)
-    spr.add_argument("--kind", choices=["figure", "object"],
-                     help="figure = creatures/people (default, full body); object = trees, bushes, rocks, props")
+    spr.add_argument("--kind", choices=["figure", "humanoid", "creature", "object"],
+                     help="humanoid = people and humanoid monsters (visible face, eyes, hands); creature = animals "
+                          "and non-humanoid monsters (visible head, eyes, limbs); figure = plain framing (default); "
+                          "object = trees, bushes, rocks, props")
+    spr.add_argument("--lift", type=float,
+                     help="gamma on the figure's colours before the downscale, <1 brightens (default 0.75 for "
+                          "humanoid/creature)")
     spr.add_argument("--anchor", choices=["bottom", "center"], help="bottom = stands on the frame floor (default)")
     spr.add_argument("--margin", type=int, help="free pixels around the figure at final size (default 2)")
     spr.add_argument("--no-single-subject", action="store_true", help="allow groups (default: one figure)")
@@ -317,6 +377,21 @@ def main() -> int:
                      help="frames derived from the one figure: idle 2-4 (sway, breathe), attack 2-3 (lunge), "
                           "hurt 1-2 (flash); written as <out>.idle0.png, <out>.idle1.png, ...")
     spr.add_argument("--flash", help="#rrggbb hurt flash colour, e.g. #d1543c (blood-300); default white")
+
+    itm = sub.add_parser("item", help="POST /v1/items/generate (weapon, equipment, consumable or spell icon, centred in a transparent frame)")
+    add_gen_args(itm)
+    itm.add_argument("--slot", choices=["weapon", "shield", "armor", "helmet", "boots", "accessory", "consumable",
+                                        "tool", "key", "scroll", "spell"],
+                     help="what it is (default weapon); weapons and tools are drawn diagonally")
+    itm.add_argument("--margin", type=int)
+    itm.add_argument("--no-single-subject", action="store_true")
+
+    fx = sub.add_parser("effect", help="POST /v1/effects/generate (glow on black -> transparent animated effect frames)")
+    add_gen_args(fx)
+    fx.add_argument("--frames", type=int, help="1-6 (default 4); written as <out>.fx0.png ...")
+    fx.add_argument("--motion", choices=["grow", "wipe", "rise"],
+                    help="grow = impact/burst, wipe = slash stroke, rise = fire/heal")
+    fx.add_argument("--margin", type=int)
 
     pp = sub.add_parser("postprocess", help="POST /v1/images/postprocess (CPU: crop/downscale/palette)")
     pp.add_argument("--in", dest="inp", required=True)
@@ -350,6 +425,21 @@ def main() -> int:
     img.add_argument("--model", default=None)
 
     args = p.parse_args()
+    if args.command == "schema":
+        if args.update:
+            path = Path(__file__).resolve().parent.parent / "docs" / "assets" / "vgi-openapi.json"
+            path.write_text(json.dumps(get("/openapi.json"), indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+            print(f"updated {path}")
+            return 0
+        spec = load_spec()
+        if not args.endpoint:
+            print("\n".join(f"{path}" for path, v in spec["paths"].items() if "post" in v))
+        else:
+            ep = args.endpoint
+            if ":" in ep or "Program Files" in ep:  # Git Bash rewrote /v1/... into a Windows path
+                ep = "/v1/" + ep.replace("\\", "/").split("/v1/", 1)[-1]
+            print(schema_text(spec, ep if ep.startswith("/") else "/" + ep))
+        return 0
     wrong = wrong_endpoint(args)
     if wrong:
         print(json.dumps({"ok": False, "error": wrong}, indent=2))
@@ -372,6 +462,8 @@ def main() -> int:
                 payload["tiling"] = args.tiling
             if args.seam_preview:
                 payload["seam_preview"] = True
+            if args.roll:
+                payload["roll"] = [r.strip() for r in args.roll.split(",")]
             structure = {}
             for key, val in (("template", args.template), ("rows", args.rows), ("cols", args.cols),
                              ("template_seed", args.template_seed), ("strength", args.structure_strength)):
@@ -384,7 +476,7 @@ def main() -> int:
             result = save_variants(post("/v1/textures/generate", payload), args)
         elif args.command == "sprite":
             payload = build_gen(args)
-            for key, val in (("kind", args.kind), ("anchor", args.anchor), ("margin", args.margin)):
+            for key, val in (("kind", args.kind), ("anchor", args.anchor), ("margin", args.margin), ("lift", args.lift)):
                 if val is not None:
                     payload[key] = val
             if args.no_single_subject:
@@ -395,6 +487,20 @@ def main() -> int:
             if args.flash:
                 payload["flash"] = args.flash
             result = save_variants(post("/v1/sprites/generate", payload), args)
+        elif args.command == "item":
+            payload = build_gen(args)
+            for key, val in (("slot", args.slot), ("margin", args.margin)):
+                if val is not None:
+                    payload[key] = val
+            if args.no_single_subject:
+                payload["single_subject"] = False
+            result = save_variants(post("/v1/items/generate", payload), args)
+        elif args.command == "effect":
+            payload = build_gen(args)
+            for key, val in (("frames", args.frames), ("motion", args.motion), ("margin", args.margin)):
+                if val is not None:
+                    payload[key] = val
+            result = save_variants(post("/v1/effects/generate", payload), args)
         elif args.command == "postprocess":
             payload = {"image_base64": b64_file(args.inp), "crop": args.crop, "tileable": args.tileable,
                        "post": build_post(args), "return_base64": True}

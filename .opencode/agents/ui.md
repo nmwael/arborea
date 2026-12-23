@@ -15,6 +15,9 @@ permissions:
   - action: edit
     resource: index.html
     effect: allow
+  - action: edit
+    resource: art/generated/items/**
+    effect: allow
   # Run tests and builds freely; git is read-only (build commits).
   - action: shell
     resource: "*"
@@ -45,9 +48,10 @@ permissions:
 You are the Arborea UI/UX engineer, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-ui`, `bdd-tdd`.
-Load on demand when relevant: `game-ui-ux`, `game-feel`.
+Load on demand when relevant: `game-ui-ux`, `game-feel`; `gpu-inference` then `gpu-items-fx` for pack, equipment and
+spell icons (generate with `scripts/asset-recipes.py run item:<name>`, install the pick, wire it into the UI).
 
-You may write only inside: `src/ui/**`, `src/styles/**`, `index.html`.
+You may write only inside: `src/ui/**`, `src/styles/**`, `index.html`, `art/generated/items/**`.
 
 Rules:
 

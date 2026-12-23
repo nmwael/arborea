@@ -15,6 +15,9 @@ permissions:
   - action: edit
     resource: src/render/**
     effect: allow
+  - action: edit
+    resource: art/generated/effects/**
+    effect: allow
   # Run tests and builds freely; git is read-only (build commits).
   - action: shell
     resource: "*"
@@ -45,9 +48,11 @@ permissions:
 You are the Arborea gameplay and rendering engineer, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-developer`, `bdd-tdd`.
-Load on demand when relevant: `raycaster`, `game-feel`.
+Load on demand when relevant: `raycaster`, `game-feel`; `gpu-inference` then `gpu-items-fx` for combat effects
+(`asset-recipes.py run effect:<name>`), and `gpu-textures` / `gpu-sprites` when the renderer consumes variant sets or
+billboards.
 
-You may write only inside: `src/gameplay/**`, `src/systems/**`, `src/render/**`.
+You may write only inside: `src/gameplay/**`, `src/systems/**`, `src/render/**`, `art/generated/effects/**`.
 
 Rules:
 

@@ -1,0 +1,90 @@
+---
+name: GPU Textures
+description: Generate seamless Arborea wall, floor, water, ground, sky and forest/cliff textures on the local GPU, as variant sets so a corridor does not look like one repeated strip. Use for any tile or outdoor face request.
+---
+
+# GPU Textures
+
+Load `gpu-inference` first (health check, standards, hand-off). Contract: `docs/assets/gpu-assets.md`.
+
+## Variant sets (always, for anything repeated)
+
+A wall or floor used on many cells needs several looks, picked per cell by a hash of its coordinates, or a
+corridor reads as one long strip. `asset-recipes.py` generates sets (`TEXTURE_VARIANTS`: wall 4, floor 4,
+floor-wet 3, ground-grass 4, wall-forest 3, wall-cliff 3, water 2). Variants of one call share one palette, so
+they match. The files are `saltwatch-wall-0.png` ... `-3.png`; `saltwatch-wall.png` stays = variant 0 for code that
+loads one tile. The renderer picking variants is tracker item GPL-08.
+
+```bash
+python3 scripts/asset-recipes.py run texture:wall          # or group:textures, group:outdoor
+python3 scripts/asset-recipes.py preview texture:wall      # writes saltwatch-wall.mix.png: 12x3 random cells
+```
+
+Open the mix preview: if the repetition is still obvious, or one variant stands out (different brightness or
+mortar colour), regenerate with other seeds or reword the prompt. Look at each `.seam.png` for visible seams.
+Textures are written in place; no `install` step. The human approves before anything is copied to
+`public/textures/`.
+
+New texture: add a line to `TEXTURES` (and `TEXTURE_VARIANTS`) in `scripts/asset-recipes.py`, then run it.
+
+```bash
+python3 .devcontainer/gpu-api.py texture \
+  --prompt "weathered grey granite block wall, salt crust, moss in the joints, overcast light" \
+  --template bricks --rows 6 --cols 4 --seed 3 --count 2 \
+  --palette-gpl art/palette/arborea.gpl --size 64 --seam-preview \
+  --out art/generated/textures/saltwatch-wall.png
+```
+
+- Textures are tileable by default, using circular padding, so the edges wrap with no seam. `--seam-preview` writes
+  `<out>.seam.png`, a 2×2 tiled preview. Look at it before accepting a tile. `--tiling x` wraps left/right only
+  (see "Outdoor areas").
+- Structure guides: `--template bricks|flagstones|planks` (with `--rows/--cols/--template-seed/--structure-strength`),
+  or `--edge-map file.png` (white lines on black) for your own layout.
+- The prompt describes material and wear only. The server adds a texture negative prompt (no perspective, objects or text).
+
+## Outdoor areas (open-air islands)
+
+An open-air island is built from four parts, the way grid-based first-person games of the era did it. The
+renderer side is GPL-07; generate the assets with ASSET-06.
+
+| Part | Command |
+|---|---|
+| Sky panorama above the horizon | `texture --tiling x --width 1536 --height 512 --size 384x128` |
+| Ground: grass, dirt, sand | `texture` (default tiling both) |
+| Map edge: forest, hedge, cliff, palisade as opaque wall faces | `texture --tiling x` |
+| Trees, bushes, rocks standing in the open | `sprite --kind object` (skill `gpu-sprites`) |
+
+```bash
+# wrapping sky band with a horizon
+python3 .devcontainer/gpu-api.py texture --tiling x --width 1536 --height 512 --size 384x128 \
+  --prompt "wide panoramic daytime sky above a calm sea, soft cumulus clouds, distant low green hills on the horizon, painterly fantasy landscape" \
+  --seed 5 --count 2 --palette-gpl art/palette/arborea.gpl --seam-preview --out art/generated/textures/<island>-sky.png
+
+# forest wall face (wraps left/right, has a top and a bottom)
+python3 .devcontainer/gpu-api.py texture --tiling x \
+  --prompt "dense wall of deciduous forest seen from a clearing, thick tree trunks and leafy green foliage fill the whole frame, ferns and bushes at the base, painterly fantasy RPG" \
+  --seed 7 --count 2 --palette-gpl art/palette/arborea.gpl --seam-preview --out art/generated/textures/<island>-forest.png
+
+```
+
+- `--tiling x` wraps left/right only, so a panorama or a forest face can repeat around the player while keeping a
+  sky at the top and ground at the bottom. Its default negative prompt allows a horizon. The seam preview is 2×1.
+- `--size` on a wrapped axis must divide the master evenly (1536/384, 960/96).
+- Walls with a see-through sky (a treeline with sky between the trunks) are **not** supported: SDXL paints a whole
+  landscape instead of a treeline on a plain sky, and no cut-out gave a clean edge. Use opaque forest faces at the
+  map edge and tree billboards in the open.
+- Ground tiles: say "seen from above" and "even soft daylight" so they read as floor, not as a landscape.
+
+## Water and other hard materials
+
+SDXL paints water badly as a top-down tile (it adds sand, pebbles and foam). Use the water-only palette
+`art/palette/arborea-water.gpl` (teal, slate, salt: the full palette snaps mid-tones to umber and reads as sand), a
+prompt of dense small ripples ("rippling water surface, dense small ripples all over, dark teal, lit from above,
+uniform, game tile") and check candidates; fall back to the ramp/dither of a plain two-colour tile if none reads as
+water.
+
+## Checklist
+
+- Seamless (look at the seam preview), locked to `arborea.gpl` (water: `arborea-water.gpl`), 5-8 colours, crisp.
+- A variant set per repeated material, and the mix preview checked.
+- Recipe's `endpoint` is `/v1/textures/generate`; outdoor faces and the sky were made with `--tiling x`.

@@ -12,9 +12,9 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 | --- | --- | --- | --- | --- |
 | Director | `build` (primary) | `persona-director` | `HANDOFF.md`, `docs/work-tracker.md` | Scope, route, gate, review, commit |
 | Integrator | `integrator` | `persona-director`, `persona-planner` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` except lore | Wiring, ADRs, changelog, roadmap |
-| Developer | `developer` | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Input, movement, collision, state, raycasting, performance |
-| UI | `ui` | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html` | HUD, menus, party panel, accessibility |
-| Content | `content` | `persona-content` | `src/content/**`, `docs/lore/**`, `art/generated/**` | Maps, encounters, lore, items, dialogue; GPU image assets (`gpu-inference`) |
+| Developer | `developer` | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**`, `art/generated/effects/**` | Input, movement, collision, state, raycasting, performance |
+| UI | `ui` | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html`, `art/generated/items/**` | HUD, menus, party panel, accessibility |
+| Content | `content` | `persona-content` | `src/content/**`, `docs/lore/**`, `art/generated/{sprites,textures,portraits}/**` | Maps, encounters, lore, items, dialogue; GPU mobs, props, textures (`gpu-sprites`, `gpu-textures`) |
 | Sound | `sound` | `persona-sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music, mix |
 | QA | `qa` | `persona-qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports |
 | Tooling | `tooling` | `persona-tooling` | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Reproducible environment, scripts, agent config |
@@ -26,7 +26,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 1. `build` handles every request: it decomposes into cluster-sized units and routes each to its owner subagent with a self-contained BRIEF. A permission denial means the unit was mis-routed; split it, never widen permissions.
 2. Before starting any work, read `HANDOFF.md` and `docs/work-tracker.md` (its "Next session" section holds the human's plans), and run `node scripts/nim-models.mjs --check`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
 3. A subagent edits only its ownership area and reports anything outside as an integration note.
-4. Load technical skills on demand (`game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
+4. Load technical skills on demand (`gpu-inference` then `gpu-sprites`, `gpu-textures` or `gpu-items-fx` for any GPU art; `game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
 5. Work test-first and BDD-first: `qa` describes player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic) and watches it fail; owners implement until it passes.
 6. Prefer new typed modules over growing `src/main.ts`. Define small exported APIs and clear data shapes.
 7. Keep the game keyboard-first and performant: stable frame loop, no per-frame allocations where avoidable.

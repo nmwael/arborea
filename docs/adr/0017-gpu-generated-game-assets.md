@@ -21,10 +21,13 @@ a versioned recipe in `scripts/asset-recipes.py`, and a human approves them. The
 | Asset | VGI endpoint | Arborea entry point |
 | --- | --- | --- |
 | Companion portrait (party panel bust) | `POST /v1/portraits/generate` | `.devcontainer/arborea-portrait.py` |
-| Mob / NPC billboard | `POST /v1/sprites/generate`, `kind: figure` | `asset-recipes.py run mob:<name>` |
+| Humanoid mob / NPC billboard | `POST /v1/sprites/generate`, `kind: humanoid` (face, eyes, hands) | `asset-recipes.py run mob:<name>` |
+| Animal / creature billboard | `POST /v1/sprites/generate`, `kind: creature` | `asset-recipes.py run mob:<name>` |
 | Tree / bush / rock billboard | `POST /v1/sprites/generate`, `kind: object` | `asset-recipes.py run prop:<name>` |
 | Wall, floor, water, ground tile | `POST /v1/textures/generate`, `tiling: both` | `asset-recipes.py run texture:<name>` |
 | Sky strip, forest or cliff face | `POST /v1/textures/generate`, `tiling: x` | `asset-recipes.py run texture:<name>` |
+| Weapon / equipment / spell icon | `POST /v1/items/generate` | `asset-recipes.py run item:<name>` |
+| Attack / impact / fire / heal effect | `POST /v1/effects/generate` | `asset-recipes.py run effect:<name>` |
 | Music, ambience, SFX | `POST /v1/audio/generate` | `.devcontainer/gpu-api.py audio` / `sfx` |
 
 - `/v1/images/generate` (raw SDXL) stays concept-only, as in 0007. The portrait endpoint is only for companion
@@ -35,8 +38,10 @@ a versioned recipe in `scripts/asset-recipes.py`, and a human approves them. The
   picked variant to the shipped names that `scripts/export-sprites.mjs` reads.
 - Provenance is the committed `.recipe.json` next to each asset: endpoint, full request, seeds, prompt actually
   used, palette and model versions. `asset-recipes.py list` marks an asset `[REDO]` when its recipe endpoint is wrong.
-- `content` owns `art/generated/**` and generates image assets with the `gpu-inference` skill; `sound` handles
-  generated audio. When the server is down, `/asset-gen <slug|job>` hands the exact command to the human.
+- Agents load the `gpu-inference` router, then `gpu-sprites`, `gpu-textures` or `gpu-items-fx`. `content` owns mobs,
+  props, textures and portraits; `ui` item icons; `developer` combat effects; `sound` generated audio; `tooling` the
+  atlas export and the recipe script. Repeated textures are generated as variant sets so the renderer can vary cells.
+  Agents run the jobs themselves, pick variants by looking at them, and install the pick. When the server is down, `/asset-gen <slug|job>` hands the exact command to the human.
 
 ## Consequences
 

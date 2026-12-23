@@ -41,14 +41,20 @@ FLASH = "#d1543c"  # blood-300, the hurt flash
 # Prompts describe the creature only (full body, standing). No "bust", "portrait" or "framing":
 # that is the portrait endpoint's job and gives opaque head-and-shoulders crops.
 MOBS = {
-    "wretch": "a hunched coastal undead wretch, gaunt grey-green skin, tattered sailcloth rags, seaweed hanging "
-              "from its arms, clawed hands, dark fantasy RPG monster, full body, standing",
-    "drowned": "a drowned undead sailor, pale bloated body, barnacles and kelp on its torn coat, dripping wet, "
-               "dark fantasy RPG monster, full body, standing",
-    "tide-husk": "a salt-crusted husk of a fisherman, cracked white salt skin, dried kelp and shells grown into "
-                 "its body, empty eye sockets, dark fantasy RPG monster, full body, standing",
-    "brine-crawler": "a crab-like brine crawler monster, dark teal chitin shell, large pincers, many jointed legs, "
-                     "low crouching body, dark fantasy RPG monster, full body",
+    # kind humanoid = visible face, glowing eyes and open hands; creature = visible head, eyes and limbs.
+    # No hoods, cloaks over the face or "dark" body colours: those render as black blobs at 96 px.
+    "wretch": ("humanoid", "a gaunt coastal undead wretch, grey-green skin, sunken face with glowing yellow eyes and "
+                           "an open mouth, tattered sailcloth rags, seaweed hanging from its bony arms, long clawed "
+                           "hands, dark fantasy RPG monster"),
+    "drowned": ("humanoid", "a drowned undead sailor, pale blue-white bloated skin, visible face with glowing white "
+                            "eyes, torn navy coat with barnacles, kelp draped on the shoulders, dripping wet, hands "
+                            "open and reaching forward, dark fantasy RPG monster"),
+    "tide-husk": ("humanoid", "a salt-crusted husk of a fisherman, cracked white salt skin, face with hollow glowing "
+                              "teal eyes, dried kelp and shells grown into its body, hands with long cracked fingers, "
+                              "dark fantasy RPG monster"),
+    "brine-crawler": ("creature", "a large crab-like brine crawler monster, teal chitin shell, two big pincers "
+                                  "raised, two bright red eyes on stalks, many jointed legs, low wide body, dark "
+                                  "fantasy RPG monster"),
 }
 MOB_SEEDS = {"wretch": 4101, "drowned": 4201, "tide-husk": 4301, "brine-crawler": 4401}
 
@@ -58,8 +64,8 @@ TEXTURES = {
     "wall": ("dark basalt stone wall blocks, dungeon wall texture, dark fantasy RPG, muted dark colors", 684968221, "both", 96),
     "floor": ("dark stone floor tiles, dungeon floor texture, dark fantasy RPG, muted dark colors", 1010737718, "both", 96),
     "floor-wet": ("wet coastal stone floor tiles, damp stone, puddles, dark fantasy RPG, muted dark colors", 1850255837, "both", 96),
-    "shallow": ("calm shallow sea water surface, uniform dark teal and turquoise, small gentle ripples, top-down view, no rocks, no sand", 7731, "both", 96),
-    "deep": ("deep dark ocean water surface, uniform dark teal and navy, subtle ripples, top-down view, no foam, no rocks", 8842, "both", 96),
+    "shallow": ("rippling water surface, dense small ripples all over, dark teal, lit from above, uniform, game tile", 203, "both", 96),
+    "deep": ("rippling water surface, dense small ripples all over, very dark navy teal, lit from above, uniform, game tile", 303, "both", 96),
     "ground-grass": ("dark volcanic grass and dirt ground, dark green and brown earth, small stones", 1551143895, "both", 96),
     # outdoor faces and sky wrap horizontally only: top and bottom differ (crowns / roots, sky / horizon)
     "wall-forest": ("a wall of dense dark pine forest seen from the side, trunks at the bottom, dark green canopy, "
@@ -68,14 +74,53 @@ TEXTURES = {
     "sky": ("a stormy dusk sky panorama, layered clouds, teal and charcoal, faint light near the horizon", 275483037, "x", (384, 128)),  # scrolling strip
 }
 
+# Texture variant sets: a wall or floor used on many cells needs several looks (picked per cell by hash),
+# or a corridor reads as one repeated strip. Variants of one call share a palette, so they match.
+TEXTURE_VARIANTS = {  # name: (seeds, roll). Variants = seeds x (tile + rolled copies): wall 2x2 = 4, ...
+    "wall": (2, "xy"), "floor": (2, "xy"), "floor-wet": (2, "xy"), "ground-grass": (2, "xy"),
+    "wall-forest": (2, "x"), "wall-cliff": (2, "x"), "shallow": (2, None), "deep": (2, None),
+}
+# A structure guide locks the scale and layout, so seeds draw the same material (without it one wall seed gave fine
+# rubble and the next big blocks, and a corridor of mixed variants looked like a patchwork).
+TEXTURE_STRUCTURE = {
+    "wall": ["--template", "bricks", "--rows", "6", "--cols", "4"],
+    "floor": ["--template", "flagstones", "--rows", "4", "--cols", "4"],
+    "floor-wet": ["--template", "flagstones", "--rows", "4", "--cols", "4"],
+}
+
+# --- items: /v1/items/generate (weapons, equipment, consumables, spell icons) ------------------
+# A proposed Saltwatch starter kit; `content` decides which ones ship. slot steers framing.
+ITEMS = {
+    "rusty-cutlass": ("weapon", "a rusty curved sailor's cutlass with a worn leather grip", 5101),
+    "driftwood-club": ("weapon", "a single thick wooden club, rough bark, a few rusty nails driven into the head", 5202),
+    "harpoon": ("weapon", "a short iron harpoon with a barbed head and a coil of rope on the shaft", 5103),
+    "tarred-buckler": ("shield", "a small round wooden buckler painted with black tar, iron rim and boss", 5104),
+    "oilskin-coat": ("armor", "a dark yellow oilskin sailor's coat with brass buttons", 5105),
+    "salvage-helm": ("helmet", "a dented iron salvage helmet made from a ship's bucket", 5106),
+    "healing-draught": ("consumable", "a small glass bottle of glowing green healing draught with a cork", 5107),
+    "brass-bell-key": ("key", "a single old ornate brass key, simple, no ring, no frame, no chain", 5208),
+}
+
+# --- effects: /v1/effects/generate (glow on black -> transparent animated frames) ---------------
+# (motion, prompt, seed). grow = impact or burst, wipe = slash stroke, rise = fire or heal.
+EFFECTS = {
+    "slash": ("wipe", "one single curved white and gold sword slash streak, thin tapering arc, motion trail", 6101),
+    "impact": ("grow", "a hit impact burst, white-yellow star flash with sparks", 6102),
+    "fire": ("rise", "one single column of orange and yellow flames", 6103),
+    "heal": ("rise", "soft green healing glow with rising sparkles", 6104),
+    "tide-burst": ("grow", "a teal water magic burst, glowing energy rings and droplets", 6105),
+}
+
 # --- outdoor props: /v1/sprites/generate --kind object (ground-anchored billboards) -------------
 PROPS = {
     "pine": ("a tall dark green pine tree, painterly fantasy RPG", 17),
     "bush": ("a low dark green coastal shrub, painterly fantasy RPG", 27),
-    "rock": ("a single large weathered dark grey basalt boulder resting on the ground, painterly fantasy RPG", 37),
+    "rock": ("one single round grey granite boulder, whole rock visible, smaller in the frame with lots of white space around it, painterly fantasy RPG", 300),
 }
 
 GROUPS = {
+    "items": [f"item:{i}" for i in ITEMS],
+    "effects": [f"effect:{e}" for e in EFFECTS],
     "mobs": [f"mob:{m}" for m in MOBS],
     "textures": [f"texture:{t}" for t in TEXTURES if t not in ("wall-forest", "wall-cliff", "sky", "ground-grass")],
     "outdoor": ["texture:sky", "texture:wall-forest", "texture:wall-cliff", "texture:ground-grass"]
@@ -87,8 +132,9 @@ def job(name: str) -> dict:
     kind, _, key = name.partition(":")
     if kind == "mob" and key in MOBS:
         out = f"art/generated/sprites/candidates/saltwatch-{key}.png"
-        args = ["sprite", "--kind", "figure", "--prompt", MOBS[key], "--seed", str(MOB_SEEDS[key]),
-                "--count", "3", "--size", "96", "--palette-gpl", PALETTE, "--outline", VOID,
+        mob_kind, mob_prompt = MOBS[key]
+        args = ["sprite", "--kind", mob_kind, "--prompt", mob_prompt, "--seed", str(MOB_SEEDS[key]),
+                "--count", "4", "--size", "96", "--palette-gpl", PALETTE, "--outline", VOID,
                 "--animation", "idle=2,attack=3,hurt=1", "--flash", FLASH, "--out", out]
         return {"args": args, "out": out,"check": lambda: _recipe_endpoint(f"art/generated/sprites/saltwatch-{key}-0.png") == "/v1/sprites/generate",
                 "next": f"look at the 3 variants (no edge warning), then: python3 scripts/asset-recipes.py install {name} --variant N"}
@@ -99,11 +145,15 @@ def job(name: str) -> dict:
         if not isinstance(size, int):
             size_args += ["--width", "1536", "--height", "512"]  # panorama master
         # water uses a teal/slate-only palette: with the full one, mid-tones snap to umber and read as sand
+        seeds_n, roll = TEXTURE_VARIANTS.get(key, (1, None))
+        n = seeds_n * (1 + (len(roll.split(",")) if roll else 0))
         args = ["texture", "--prompt", prompt, "--seed", str(seed), "--tiling", tiling, *size_args,
+                "--count", str(seeds_n), *(["--roll", roll] if roll else []), *TEXTURE_STRUCTURE.get(key, []),
                 "--palette-gpl", WATER_PALETTE if key in ("shallow", "deep") else PALETTE, "--seam-preview", "--out", out]
-        return {"args": args, "out": out,
+        return {"args": args, "out": out, "variants": n,
                 "check": lambda: _recipe_has(out, "crisp") and (tiling == "both" or _recipe_tiling(out) == tiling),
-                "next": f"check {Path(out).stem}.seam.png; the human approves before copying to public/textures/"}
+                "next": f"python3 scripts/asset-recipes.py preview {name} (mixed strip: does it look like one repeated "
+                        "tile?), check the seam previews; the human approves before copying to public/textures/"}
     if kind == "prop" and key in PROPS:
         prompt, seed = PROPS[key]
         out = f"art/generated/sprites/candidates/saltwatch-{key}.png"
@@ -112,6 +162,23 @@ def job(name: str) -> dict:
         return {"args": args, "out": out,
                 "check": lambda: _recipe_endpoint(f"art/generated/sprites/saltwatch-{key}.png") == "/v1/sprites/generate",
                 "next": f"pick a variant with no edge warning (crown inside the frame), then: "
+                        f"python3 scripts/asset-recipes.py install {name} --variant N"}
+    if kind == "item" and key in ITEMS:
+        slot, prompt, seed = ITEMS[key]
+        out = f"art/generated/items/candidates/{key}.png"
+        args = ["item", "--slot", slot, "--prompt", prompt, "--seed", str(seed), "--count", "4", "--size", "48",
+                "--palette-gpl", PALETTE, "--outline", VOID, "--out", out]
+        return {"args": args, "out": out,
+                "check": lambda: _recipe_endpoint(f"art/generated/items/{key}.png") == "/v1/items/generate",
+                "next": f"pick a variant (whole item, no white backing), then: python3 scripts/asset-recipes.py install {name} --variant N"}
+    if kind == "effect" and key in EFFECTS:
+        motion, prompt, seed = EFFECTS[key]
+        out = f"art/generated/effects/candidates/{key}.png"
+        args = ["effect", "--motion", motion, "--frames", "4", "--prompt", prompt, "--seed", str(seed), "--count", "4",
+                "--size", "64", "--palette-gpl", PALETTE, "--out", out]
+        return {"args": args, "out": out,
+                "check": lambda: _recipe_endpoint(f"art/generated/effects/{key}-fx0.png") == "/v1/effects/generate",
+                "next": f"look at the .sheet.png of each variant (one clean effect, not a pattern or a white mass), then: "
                         f"python3 scripts/asset-recipes.py install {name} --variant N"}
     raise SystemExit(f"unknown job: {name}\nrun: python3 scripts/asset-recipes.py list")
 
@@ -159,7 +226,8 @@ def command(name: str, py: str = "python3") -> str:
 
 
 def all_jobs() -> list[str]:
-    return [f"mob:{m}" for m in MOBS] + [f"texture:{t}" for t in TEXTURES] + [f"prop:{p}" for p in PROPS]
+    return ([f"mob:{m}" for m in MOBS] + [f"texture:{t}" for t in TEXTURES] + [f"prop:{p}" for p in PROPS]
+            + [f"item:{i}" for i in ITEMS] + [f"effect:{e}" for e in EFFECTS])
 
 
 def cmd_list(_):
@@ -209,38 +277,73 @@ def cmd_run(a):
             warnings = []
         for w in warnings:
             print(f"   WARNING: {w}")
+        if j.get("variants", 1) > 1:
+            # the client wrote <stem>-0.png ...; keep <stem>.png (what the game loads today) = variant 0
+            base = ROOT / j["out"]
+            shutil.copyfile(base.with_name(f"{base.stem}-0.png"), base)
         print(f"   next: {j['next']}\n")
     return rc
 
 
 def cmd_install(a):
-    """Copy a picked candidate into the shipped names. Candidates live in sprites/candidates/
-    because the client numbers variants x-0.png, x-1.png: the same names the exporter reads
-    as idle frames."""
+    """Copy a picked candidate to the shipped names. Candidates live in <dir>/candidates/ because the
+    client numbers variants x-0.png, x-1.png: for mobs the same names the exporter reads as idle frames."""
     kind, _, key = a.job.partition(":")
-    if kind not in ("mob", "prop"):
-        raise SystemExit("install is for mob:<name> and prop:<name> jobs")
+    if kind not in ("mob", "prop", "item", "effect"):
+        raise SystemExit("install is for mob:, prop:, item: and effect: jobs (textures are written in place)")
     job(a.job)  # validates the name
-    cand = ROOT / "art/generated/sprites/candidates"
-    dest = ROOT / "art/generated/sprites"
-    stem = f"saltwatch-{key}-{a.variant}"
-    recipe = cand / f"saltwatch-{key}.png.recipe.json"
+    base = "art/generated/" + {"mob": "sprites", "prop": "sprites", "item": "items", "effect": "effects"}[kind]
+    cand, dest = ROOT / base / "candidates", ROOT / base
+    pre = "saltwatch-" if kind in ("mob", "prop") else ""
+    stem = f"{pre}{key}-{a.variant}"
+    recipe = cand / f"{pre}{key}.png.recipe.json"
+    optional = ("attack", "hurt")
     if kind == "mob":
         # idle0/idle1 -> saltwatch-<mob>-0/-1.png (what scripts/export-sprites.mjs reads);
         # attack/hurt frames -> saltwatch-<mob>-attack0.png ... for the atlas anims
-        pairs = [(f"{stem}.idle0.png", f"saltwatch-{key}-0.png"), (f"{stem}.idle1.png", f"saltwatch-{key}-1.png")]
-        pairs += [(f"{stem}.{f}.png", f"saltwatch-{key}-{f}.png") for f in ("attack0", "attack1", "attack2", "hurt0")]
+        pairs = [(f"{stem}.idle0.png", f"{pre}{key}-0.png"), (f"{stem}.idle1.png", f"{pre}{key}-1.png")]
+        pairs += [(f"{stem}.{f}.png", f"{pre}{key}-{f}.png") for f in ("attack0", "attack1", "attack2", "hurt0")]
+    elif kind == "effect":
+        pairs = [(f"{stem}.fx{i}.png", f"{key}-fx{i}.png") for i in range(6)]
+        optional = ("fx4", "fx5", "fx3", "fx2", "fx1")
     else:
-        pairs = [(f"{stem}.png", f"saltwatch-{key}.png")]
+        pairs = [(f"{stem}.png", f"{pre}{key}.png")]
+    copied = 0
     for src, dst in pairs:
         if (cand / src).exists():
             shutil.copyfile(cand / src, dest / dst)
             if recipe.exists():
                 shutil.copyfile(recipe, dest / (dst + ".recipe.json"))
             print(f"candidates/{src} -> {dst}")
-        elif "attack" not in src and "hurt" not in src:
+            copied += 1
+        elif not any(o in src for o in optional) or copied == 0 and "fx0" in src:
             raise SystemExit(f"missing {cand / src}: run the job first, or pick another --variant")
-    print("then: npm run sprites:export, check the atlas in game; candidates/ is not committed")
+    print("then: " + ("npm run sprites:export, check the atlas in game; " if kind in ("mob", "prop") else "")
+          + "candidates/ is not committed")
+
+
+def cmd_preview(a):
+    """Mixed strip of a texture's variants (random per cell, fixed seed): does the corridor read as one
+    repeated tile? Written next to the texture as <stem>.mix.png."""
+    import random
+
+    from PIL import Image
+
+    kind, _, key = a.job.partition(":")
+    out = ROOT / job(a.job)["out"]
+    tiles = sorted(out.parent.glob(f"{out.stem}-[0-9].png"))
+    if not tiles:
+        raise SystemExit(f"no variants next to {out}: run the job first")
+    imgs = [Image.open(t).convert("RGBA") for t in tiles]
+    w, h = imgs[0].size
+    rng = random.Random(1)
+    sheet = Image.new("RGBA", (w * 12, h * 3))
+    for y in range(3):
+        for x in range(12):
+            sheet.paste(rng.choice(imgs), (x * w, y * h))
+    dst = out.with_name(out.stem + ".mix.png")
+    sheet.save(dst)
+    print(f"{len(imgs)} variants -> {dst}")
 
 
 def main() -> int:
@@ -249,8 +352,11 @@ def main() -> int:
     sub.add_parser("list").set_defaults(fn=cmd_list)
     for n, fn in (("show", cmd_show), ("run", cmd_run)):
         p = sub.add_parser(n)
-        p.add_argument("jobs", nargs="+", help="mob:<name>, texture:<name>, prop:<name> or group:<name>")
+        p.add_argument("jobs", nargs="+", help="mob:, texture:, prop:, item:, effect: <name> or group:<name>")
         p.set_defaults(fn=fn)
+    p = sub.add_parser("preview")
+    p.add_argument("job", help="texture:<name>")
+    p.set_defaults(fn=cmd_preview)
     p = sub.add_parser("install")
     p.add_argument("job")
     p.add_argument("--variant", type=int, required=True)

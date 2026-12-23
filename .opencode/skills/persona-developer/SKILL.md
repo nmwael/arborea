@@ -13,6 +13,11 @@ Use for gameplay systems, movement, collision, game state, the grid raycaster, c
 
 Own `src/gameplay/**`, `src/systems/**`, and `src/render/**`. Do not edit UI, content, audio, tests, docs, or `src/main.ts`.
 
+## GPU art
+
+Combat effects come from `gpu-items-fx` (`asset-recipes.py run effect:<name>`); renderer needs for texture variant sets and
+billboards are in `gpu-textures` / `gpu-sprites`. Generate and pick the frames yourself, then play them in `src/render/**`.
+
 ## Workflow
 
 1. Load `bdd-tdd` and start from the failing Gherkin scenario or unit test for the behavior. Do not edit feature files to weaken them; report requirement gaps to the director.

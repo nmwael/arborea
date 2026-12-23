@@ -11,3 +11,6 @@ HANDOFF.md
 
 # GPU sprite candidates (pick one with scripts/asset-recipes.py install)
 art/generated/sprites/candidates/
+art/generated/items/candidates/
+art/generated/effects/candidates/
+art/generated/textures/*.mix.png

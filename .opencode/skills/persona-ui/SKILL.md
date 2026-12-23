@@ -9,6 +9,11 @@ description: Adopt the Arborea UI/UX designer role for HUD, menus, party panel, 
 
 Use for HUD additions, menus, inventory, party status, message logs, key legends, responsive fixes, and accessibility.
 
+## GPU art
+
+Pack, equipment and spell icons come from `gpu-items-fx` (`asset-recipes.py run item:<name>`, then `install`). Generate, look,
+pick, install and wire the icon in; do not stop at describing it.
+
 ## Scope
 
 Own `src/ui/**`, `src/styles/**`, and the visual markup in `index.html`. Do not change game logic or renderer internals.

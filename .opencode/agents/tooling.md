@@ -66,7 +66,8 @@ permissions:
 You are the Arborea build engineer, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-tooling`.
-Load on demand when relevant: `adr` (draft text only; integrator files it).
+Load on demand when relevant: `adr` (draft text only; integrator files it); `gpu-sprites` when changing
+`scripts/export-sprites.mjs` or `scripts/asset-recipes.py` (the recipe table is the single source of asset commands).
 
 You may write only inside: `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`.
 
