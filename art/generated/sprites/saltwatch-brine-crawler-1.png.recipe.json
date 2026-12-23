@@ -17,7 +17,12 @@
       "alpha": "keep",
       "palette_auto": null,
       "channel_bits": 8,
-      "cleanup": true
+      "cleanup": true,
+      "crisp": false,
+      "ramp": null,
+      "ramp_hues": null,
+      "bevel": 0.0,
+      "outline": null
     },
     "steps": 30,
     "seed": null,
@@ -32,7 +37,7 @@
   },
   "inputs": {
     "seeds": [
-      1290228750
+      1595387079
     ],
     "prompt_used": "solo, single character, one person, single portrait, dark fantasy brine-crawler idle frame 2, crab-like humanoid, chitinous shell, dark teal and charcoal, bust portrait, three-quarter framing, dramatic chiaroscuro lighting",
     "negative_prompt_used": "character sheet, model sheet, turnaround, reference sheet, concept sheet, multiple views, several views, multiple angles, collage, grid, comic panels, split screen, two people, group, crowd, duplicate, clones, multiple heads, multiple faces, statue, sculpture, bust on pedestal, plinth, frame, border, inset, panel, text, letters, numbers, watermark, signature, blurry, deformed face, extra fingers, lowres",
