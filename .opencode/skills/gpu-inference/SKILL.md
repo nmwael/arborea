@@ -1,6 +1,6 @@
 ---
 name: GPU Inference
-description: Router for the local RTX 5070 GPU API (arborea-gpu) at host.docker.internal:8188: health check, which endpoint and skill fits an asset (portraits, sprites, textures, items, effects, audio), house standards, hand-off with /asset-gen. Load first for any image, texture or audio generation request.
+description: Router for the local RTX 5070 GPU API (arborea-gpu) at host.docker.internal:8188 (health check, which endpoint and skill fits an asset (portraits, sprites, textures, items, effects, audio), house standards, hand-off with /asset-gen). Load first for any image, texture or audio generation request.
 ---
 
 # GPU Inference

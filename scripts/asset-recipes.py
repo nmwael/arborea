@@ -78,17 +78,16 @@ TEXTURES = {
 
 # Texture variant sets: a wall or floor used on many cells needs several looks (picked per cell by hash),
 # or a corridor reads as one repeated strip. Variants of one call share a palette, so they match.
-TEXTURE_VARIANTS = {  # name: (seeds, roll). Variants = seeds x (tile + rolled copies): wall 2x2 = 4, ...
-    "wall": (2, "xy"), "floor": (2, "xy"), "floor-wet": (2, "xy"), "ground-grass": (2, "xy"),
-    "wall-forest": (2, "x"), "wall-cliff": (2, "x"), "shallow": (2, None), "deep": (2, None),
+TEXTURE_VARIANTS = {  # name: (seeds, roll). Variants = seeds x (tile + rolled copies)
+    # One seed plus rolled copies: a roll is the same material by construction. A second seed is NOT safe by default
+    # (measured: one wall seed was bricks, the next a noisy pale pattern, so the mix was a patchwork). Raise `seeds`
+    # only after looking at each seed's tile on its own, and always run `preview`.
+    "wall": (1, "x,y,xy"), "floor": (1, "x,y,xy"), "floor-wet": (1, "x,y,xy"), "ground-grass": (1, "x,y,xy"),
+    "wall-forest": (1, "x"), "wall-cliff": (1, "x"), "shallow": (1, None), "deep": (1, None),
 }
-# A structure guide locks the scale and layout, so seeds draw the same material (without it one wall seed gave fine
-# rubble and the next big blocks, and a corridor of mixed variants looked like a patchwork).
-TEXTURE_STRUCTURE = {
-    "wall": ["--template", "bricks", "--rows", "6", "--cols", "4"],
-    "floor": ["--template", "flagstones", "--rows", "4", "--cols", "4"],
-    "floor-wet": ["--template", "flagstones", "--rows", "4", "--cols", "4"],
-}
+# Structure guides (--template bricks|flagstones) are OFF: measured on the wall, the bricks guide turned a seed that
+# gives good bricks without it into a noisy pale pattern. Add an entry only after comparing against the unguided tile.
+TEXTURE_STRUCTURE: dict[str, list[str]] = {}
 
 # --- items: /v1/items/generate (weapons, equipment, consumables, spell icons) ------------------
 # A proposed Saltwatch starter kit; `content` decides which ones ship. slot steers framing.

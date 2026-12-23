@@ -10,9 +10,11 @@ Load `gpu-inference` first (health check, standards, hand-off). Contract: `docs/
 ## Variant sets (always, for anything repeated)
 
 A wall or floor used on many cells needs several looks, picked per cell by a hash of its coordinates, or a
-corridor reads as one long strip. `asset-recipes.py` generates sets (`TEXTURE_VARIANTS`: wall 4, floor 4,
-floor-wet 3, ground-grass 4, wall-forest 3, wall-cliff 3, water 2). Variants of one call share one palette, so
-they match. The files are `saltwatch-wall-0.png` ... `-3.png`; `saltwatch-wall.png` stays = variant 0 for code that
+corridor reads as one long strip. `asset-recipes.py` generates sets (`TEXTURE_VARIANTS`): one seed plus **rolled
+copies** (the tile shifted by half its size: wall, floor and ground get 4, forest and cliff faces 2). A roll is the same
+material and scale by construction and stays seamless. **Do not add seeds blindly:** measured on the wall, seed 1 was
+bricks and seed 2 a noisy pale pattern, so the mix looked like a patchwork. If the rolls repeat too visibly, look at
+other seeds one tile at a time, keep only matching ones, and then raise `seeds` for that texture. The files are `saltwatch-wall-0.png` ... `-3.png`; `saltwatch-wall.png` stays = variant 0 for code that
 loads one tile. The renderer picking variants is tracker item GPL-08.
 
 ```bash
