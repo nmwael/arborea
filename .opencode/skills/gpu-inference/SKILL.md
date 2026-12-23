@@ -135,6 +135,7 @@ python3 .devcontainer/gpu-api.py texture \
 python3 .devcontainer/gpu-api.py sprite --kind figure \
   --prompt "dark fantasy RPG monster, front view, a drowned signal-keeper whose head is a corroded brass buoy bell, stooped teal cloak, hanging kelp" \
   --seed 21 --count 3 --palette-gpl art/palette/arborea.gpl --outline "#0e0d0c" \
+  --animation idle=2,attack=3,hurt=1 --flash "#d1543c" \
   --out art/generated/sprites/saltwatch-drowned.png
 ```
 
@@ -148,8 +149,15 @@ python3 .devcontainer/gpu-api.py sprite --kind figure \
   means SDXL painted a backdrop shape (an orb, a panel) or cut the figure off: don't use that variant.
 - Prompt with strong colour words. Without them the figures come out dark and grey, and small features (a bell
   head) need to be named as large to read at 96 px.
-- There is no animation-frame feature: a second seed is a different creature. Until one exists, reuse frame 0 for
-  idle frame 1 (or nudge it 1 px in the export script).
+- **Animation:** `--animation idle=2,attack=3,hurt=1` derives frames from the one figure (a second seed would be
+  a different creature). Idle (2-4 frames) sways the top 1 px and breathes; attack (2-3) lunges toward the viewer;
+  hurt (1-2) recoils and flashes toward `--flash` (use `#d1543c`, blood-300). Frames are written as
+  `<out>.idle0.png`, `<out>.idle1.png`, `<out>.attack0.png`, …; with `--count N` each variant gets its own set
+  (`<out>-0.idle0.png`, …). They share one crop and one palette, so they align. The atlas export
+  (`scripts/export-sprites.mjs`) reads `saltwatch-<mob>-0.png` / `-1.png` as the two idle frames: copy
+  `idle0`/`idle1` there, or teach the export to read the `.idle0` names and the attack/hurt animations. With attack
+  frames the resting figure is drawn smaller, to leave room for the lunge; generate idle alone if a mob never
+  attacks on screen.
 - `--kind object` is for trees, bushes, rocks, signposts. Objects render square and use a white-background cut-out
   that keeps airy foliage. Wide tree crowns often reach the frame edge and get flagged; ask for `--count 4`. Say
   "shrub growing from the ground", not "round bush with berries" (that gave a wreath).

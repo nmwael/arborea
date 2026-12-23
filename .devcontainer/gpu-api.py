@@ -200,6 +200,10 @@ def save_variants(body: dict, args) -> dict:
             item["master"] = write_bytes(numbered(args.master_out, i, len(variants)), v["master_base64"])
         if v.get("seam_preview_base64"):
             item["seam_preview"] = write_bytes(out.with_name(out.stem + ".seam.png"), v["seam_preview_base64"])
+        if v.get("frames"):
+            # animation frames: <out>.idle0.png, <out>.idle1.png, <out>.attack0.png, ...
+            item["frames"] = {f["name"]: write_bytes(out.with_name(f"{out.stem}.{f['name']}.png"), f["image_base64"])
+                              for f in v["frames"]}
         saved.append(item)
     return {"ok": body.get("ok"), "seconds": body.get("seconds"), "saved": saved,
             "recipe": write_recipe(args.out, body.get("recipe")), "palette": body.get("palette"),
@@ -297,6 +301,10 @@ def main() -> int:
     spr.add_argument("--anchor", choices=["bottom", "center"], help="bottom = stands on the frame floor (default)")
     spr.add_argument("--margin", type=int, help="free pixels around the figure at final size (default 2)")
     spr.add_argument("--no-single-subject", action="store_true", help="allow groups (default: one figure)")
+    spr.add_argument("--animation", metavar="idle=2,attack=3,hurt=1",
+                     help="frames derived from the one figure: idle 2-4 (sway, breathe), attack 2-3 (lunge), "
+                          "hurt 1-2 (flash); written as <out>.idle0.png, <out>.idle1.png, ...")
+    spr.add_argument("--flash", help="#rrggbb hurt flash colour, e.g. #d1543c (blood-300); default white")
 
     pp = sub.add_parser("postprocess", help="POST /v1/images/postprocess (CPU: crop/downscale/palette)")
     pp.add_argument("--in", dest="inp", required=True)
@@ -365,6 +373,11 @@ def main() -> int:
                     payload[key] = val
             if args.no_single_subject:
                 payload["single_subject"] = False
+            if args.animation:
+                payload["animation"] = {k.strip(): int(v) for k, v in
+                                        (part.split("=") for part in args.animation.split(","))}
+            if args.flash:
+                payload["flash"] = args.flash
             result = save_variants(post("/v1/sprites/generate", payload), args)
         elif args.command == "postprocess":
             payload = {"image_base64": b64_file(args.inp), "crop": args.crop, "tileable": args.tileable,
