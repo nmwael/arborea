@@ -2,13 +2,14 @@
 // Source art is authored as palette-indexed pixel drawing code in this script.
 // Run with: npm run sprites:export
 
-import { deflateSync } from "node:zlib";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { deflateSync, inflateSync } from "node:zlib";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = resolve(root, "public/sprites");
+const SPRITES_DIR = resolve(root, "art/generated/sprites");
 
 const PALETTE = [
   "#0e0d0c", "#111827", "#161b26", "#1b1f2a", "#2b2f3a", "#3d4352", "#586073", "#7d8696",
@@ -712,31 +713,107 @@ function encodePng(width, height, rgba) {
   ]);
 }
 
+// ---- Minimal PNG decoder (RGBA, bitDepth 8, colorType 6, no interlace) ----
+// Converts the generated 96x96 RGBA sprite PNGs into the script's canvas
+// shape ({ width, height, data: Uint8Array RGBA }).
+
+function paeth(a, b, c) {
+  const p = a + b - c;
+  const pa = Math.abs(p - a);
+  const pb = Math.abs(p - b);
+  const pc = Math.abs(p - c);
+  if (pa <= pb && pa <= pc) return a;
+  if (pb <= pc) return b;
+  return c;
+}
+
+function unfilterScanline(line, prev, filter, bpp) {
+  const stride = line.length;
+  if (filter === 0) return;
+  for (let i = 0; i < stride; i++) {
+    const left = i >= bpp ? line[i - bpp] : 0;
+    const up = prev[i];
+    const upperLeft = i >= bpp ? prev[i - bpp] : 0;
+    let v = line[i];
+    if (filter === 1) v = (v + left) & 0xff;          // Sub
+    else if (filter === 2) v = (v + up) & 0xff;       // Up
+    else if (filter === 3) v = (v + ((left + up) >>> 1)) & 0xff;  // Average
+    else if (filter === 4) v = (v + paeth(left, up, upperLeft)) & 0xff;   // Paeth
+    line[i] = v;
+  }
+}
+
+function decodePng(buffer) {
+  let offset = 8; // skip PNG signature
+  let width = 0;
+  let height = 0;
+  let bitDepth = 0;
+  let colorType = 0;
+  const idatParts = [];
+  while (offset < buffer.length) {
+    const length = buffer.readUInt32BE(offset);
+    const type = buffer.subarray(offset + 4, offset + 8).toString("ascii");
+    const data = buffer.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      bitDepth = data[8];
+      colorType = data[9];
+    } else if (type === "IDAT") {
+      idatParts.push(data);
+    }
+    offset += 12 + length;
+  }
+  if (bitDepth !== 8 || colorType !== 6) {
+    throw new Error(`Unsupported PNG: bitDepth=${bitDepth} colorType=${colorType} (need 8/6 RGBA)`);
+  }
+  const raw = inflateSync(Buffer.concat(idatParts));
+  const bpp = 4;
+  const stride = width * bpp;
+  const out = new Uint8Array(width * height * 4);
+  const prev = new Uint8Array(stride);
+  let pos = 0;
+  for (let row = 0; row < height; row++) {
+    const filter = raw[pos++];
+    const line = new Uint8Array(stride);
+    for (let i = 0; i < stride; i++) line[i] = raw[pos++];
+    unfilterScanline(line, prev, filter, bpp);
+    out.set(line, row * stride);
+    prev.set(line);
+  }
+  return { width, height, data: out };
+}
+
+function loadSpritePng(name) {
+  const buffer = readFileSync(resolve(SPRITES_DIR, `${name}.png`));
+  return decodePng(buffer);
+}
+
 function buildSprites() {
   return [
     {
       id: "saltwatch.wretch",
       heightTiles: 1,
       anims: { idle: { frames: ["saltwatch.wretch#0", "saltwatch.wretch#1"], fps: 2, loop: true } },
-      frames: [drawWretch(0), drawWretch(1)],
+      frames: [loadSpritePng("saltwatch-wretch-0"), loadSpritePng("saltwatch-wretch-1")],
     },
     {
       id: "saltwatch.drowned",
       heightTiles: 1,
       anims: { idle: { frames: ["saltwatch.drowned#0", "saltwatch.drowned#1"], fps: 2, loop: true } },
-      frames: [drawDrowned(0), drawDrowned(1)],
+      frames: [loadSpritePng("saltwatch-drowned-0"), loadSpritePng("saltwatch-drowned-1")],
     },
     {
-      id: "saltwatch.tide-wretch",
+      id: "saltwatch.tide-husk",
       heightTiles: 1,
-      anims: { idle: { frames: ["saltwatch.tide-wretch#0", "saltwatch.tide-wretch#1"], fps: 2, loop: true } },
-      frames: [drawTideWretch(0), drawTideWretch(1)],
+      anims: { idle: { frames: ["saltwatch.tide-husk#0", "saltwatch.tide-husk#1"], fps: 2, loop: true } },
+      frames: [loadSpritePng("saltwatch-tide-husk-0"), loadSpritePng("saltwatch-tide-husk-1")],
     },
     {
-      id: "saltwatch.coastal-horror",
+      id: "saltwatch.brine-crawler",
       heightTiles: 1,
-      anims: { idle: { frames: ["saltwatch.coastal-horror#0", "saltwatch.coastal-horror#1"], fps: 2, loop: true } },
-      frames: [drawCoastalHorror(0), drawCoastalHorror(1)],
+      anims: { idle: { frames: ["saltwatch.brine-crawler#0", "saltwatch.brine-crawler#1"], fps: 2, loop: true } },
+      frames: [loadSpritePng("saltwatch-brine-crawler-0"), loadSpritePng("saltwatch-brine-crawler-1")],
     },
     {
       id: "reagent.saltglass",
