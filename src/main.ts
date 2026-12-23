@@ -454,7 +454,7 @@ function update() {
         member.effect = effect;
         audio.play("combat:hit");
         say(`The ${enemy.name} strikes you for ${enemy.damage}.`);
-        hud.setPortraitEffect(0, effect);
+        hud.setPortraitEffect(0, effect, enemy.damage);
         hud.setPartyMember({ slot: 0, ...member });
         if (member.hp <= 0) {
           member.alive = false;
