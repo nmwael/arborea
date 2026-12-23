@@ -172,7 +172,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         if (skyTex && skySize.w > 0 && skySize.h > 0 && wallTop > 0) {
           const skyAngle = dir + cameraX * (FOV / 2);
           const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
-          const srcX = texelX(skyU * skySize.w, skySize.w);
+          const srcX = texelX(skyU, skySize.w);
           ctx.drawImage(
             skyTex,
             srcX,
