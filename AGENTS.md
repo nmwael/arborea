@@ -39,7 +39,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 14. Triage with `work-triage`: Tier 1 persona subagents on the session model for code, design, BDD, and integration; Tier 2 `lore-writer`/`docs-worker` on a cheap pinned NIM model only for clear, mechanical, low-risk, independent units; Tier 3 `explore` for read-only sweeps.
 15. NIM endpoints are unstable. Do not delegate to an agent whose pinned model is not Healthy (`scripts/nim-models.mjs`); route to its session-model fallback (`lore-writer` → `content`, `docs-worker` → `integrator`). Do not retry against a Jammed endpoint.
 16. VS Code CLI: opening individual files with `code <file>` or `code -r <file>` is fine. Never pass folder/directory paths to the `code` CLI (e.g. `code art/generated`) — that can replace the user's current workspace window. Report directory paths in chat instead.
-17. There is no scheduler, cron or `automation` tool in OpenCode. Subagent calls are synchronous (read the report); long commands run in the foreground or write a log that is checked in the same turn. Never try to schedule or poll later; if work is unfinished, say what is running and how to check it.
+17. Scheduling (OpenCode 2.4+ automations) exists only if the tool is registered in the session; use it only when it is in your tool list, and never retry after "No tool named ...". Subagent calls are synchronous (read the report); long commands run in the foreground or write a log that is checked in the same turn. If work is unfinished, say what is running and how to check it.
 
 ## Commands
 
