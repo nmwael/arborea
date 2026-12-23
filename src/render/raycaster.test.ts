@@ -145,14 +145,14 @@ describe("wallTextures per-cell", () => {
   it("uses the per-cell texture for a wall cell that has one", () => {
     const options: RenderOptions = { wallTextures: { "1": texA, "2": texB } };
     const { drawCalls } = renderWith(options);
-    const wallDraws = drawCalls.filter((c) => c.dy > 0 && c.dh > 20);
+    const wallDraws = drawCalls.filter((c) => c.dy > 0 && c.dh > 0);
     expect(wallDraws.some((c) => c.image === texA)).toBe(true);
   });
 
   it("falls back to solid color for a cell type with no texture", () => {
     const options: RenderOptions = { wallTextures: { "1": texA } };
     const { drawCalls, fillRects } = renderWith(options);
-    const wallDraws = drawCalls.filter((c) => c.dy > 0 && c.dh > 20 && c.image === texA);
+    const wallDraws = drawCalls.filter((c) => c.dy > 0 && c.dh > 0 && c.image === texA);
     expect(wallDraws.length).toBeGreaterThan(0);
     const solidWalls = fillRects.filter((f) => f.w > 0 && f.h > 20);
     expect(solidWalls.length).toBeGreaterThan(0);

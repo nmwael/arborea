@@ -173,17 +173,29 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           const skyAngle = dir + cameraX * (FOV / 2);
           const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
           const srcX = texelX(skyU, skySize.w);
-          ctx.drawImage(
-            skyTex,
-            srcX,
-            0,
-            1,
-            skySize.h,
-            stripeX,
-            0,
-            stripeWidth,
-            wallTop,
-          );
+          // Horizontal strips: each strip samples a different row of the sky
+          // texture based on vertical screen position. y=0 samples the top row,
+          // y=wallTop (horizon) samples the bottom row.
+          const stripHeight = 2;
+          const numStrips = Math.ceil(wallTop / stripHeight);
+          for (let s = 0; s < numStrips; s++) {
+            const screenY = s * stripHeight;
+            const drawHeight = Math.min(stripHeight, wallTop - screenY);
+            const distRatio = screenY / Math.max(wallTop, 1);
+            const skyV = Math.floor(distRatio * (skySize.h - 1));
+            const srcY = Math.max(0, Math.min(skySize.h - 1, skyV));
+            ctx.drawImage(
+              skyTex,
+              srcX,
+              srcY,
+              1,
+              1,
+              stripeX,
+              screenY,
+              stripeWidth,
+              drawHeight,
+            );
+          }
         }
 
         // Per-cell wall texture: keyed by the map cell character, falling back
@@ -191,47 +203,71 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const cellWallTex = columnWallTex(mapX, mapY);
         const cellWallSize = textureSize(cellWallTex);
         if (cellWallTex && cellWallSize.w > 0 && cellWallSize.h > 0) {
-          // U: fractional offset along the wall at the hit point (the axis that
-          // runs along the wall depends on which side was struck). V: the
-          // vertical screen position, stretched across the wall height so each
-          // screen row maps to a texture row.
+          // U: fractional offset along the wall at the hit point. V: the
+          // vertical screen position within the wall, sampled as horizontal
+          // strips. wallTop samples the bottom texture row,
+          // wallTop+wallHeight samples the top row.
           const wallU = side === 0 ? hitY : hitX;
           const srcX = texelX(wallU - Math.floor(wallU), cellWallSize.w);
-          ctx.drawImage(
-            cellWallTex,
-            srcX,
-            0,
-            1,
-            cellWallSize.h,
-            stripeX,
-            wallTop,
-            stripeWidth,
-            wallHeight,
-          );
+          const stripHeight = 2;
+          const numStrips = Math.ceil(wallHeight / stripHeight);
+          for (let s = 0; s < numStrips; s++) {
+            const screenY = wallTop + s * stripHeight;
+            const drawHeight = Math.min(
+              stripHeight,
+              wallTop + wallHeight - screenY,
+            );
+            const distRatio =
+              (screenY - wallTop) / Math.max(wallHeight, 1);
+            const wallV = Math.floor(
+              (1.0 - distRatio) * (cellWallSize.h - 1),
+            );
+            const srcY = Math.max(
+              0,
+              Math.min(cellWallSize.h - 1, wallV),
+            );
+            ctx.drawImage(
+              cellWallTex,
+              srcX,
+              srcY,
+              1,
+              1,
+              stripeX,
+              screenY,
+              stripeWidth,
+              drawHeight,
+            );
+          }
         } else {
           const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
           ctx.fillStyle = `rgb(${Math.floor(126 * shade)}, ${Math.floor(108 * shade)}, ${Math.floor(84 * shade)})`;
           ctx.fillRect(stripeX, wallTop, stripeWidth, wallHeight);
         }
 
-        // Floor texture below the wall. U/V are sampled from the floor
-        // intersection point at the wall base (the nearest floor point in this
-        // column); V is stretched down to the bottom of the screen.
         const floorTop = wallTop + wallHeight;
         if (floorTex && floorSize.w > 0 && floorSize.h > 0 && floorTop < height) {
           const floorU = hitX - Math.floor(hitX);
           const srcX = texelX(floorU, floorSize.w);
-          ctx.drawImage(
-            floorTex,
-            srcX,
-            0,
-            1,
-            floorSize.h,
-            stripeX,
-            floorTop,
-            stripeWidth,
-            height - floorTop,
-          );
+          const stripHeight = 2;
+          const numStrips = Math.ceil((height - floorTop) / stripHeight);
+          for (let s = 0; s < numStrips; s++) {
+            const screenY = floorTop + s * stripHeight;
+            const drawHeight = Math.min(stripHeight, height - screenY);
+            const distRatio = (screenY - floorTop) / Math.max(height - floorTop, 1);
+            const floorV = Math.floor((1.0 - distRatio) * (floorSize.h - 1));
+            const srcY = Math.max(0, Math.min(floorSize.h - 1, floorV));
+            ctx.drawImage(
+              floorTex,
+              srcX,
+              srcY,
+              1,
+              1,
+              stripeX,
+              screenY,
+              stripeWidth,
+              drawHeight,
+            );
+          }
         }
       }
 
