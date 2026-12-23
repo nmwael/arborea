@@ -168,34 +168,24 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const hitY = playerY + perp * rayDirY;
 
         // Sky panorama above the wall horizon. Scrolls horizontally with the
-        // view angle and wraps when dir passes 0 / 2π.
+        // view angle and wraps when dir passes 0 / 2π. Drawn as one vertical
+        // 1px slice per column stretched to fill the sky area, instead of
+        // per-row strips (which was ~64k drawImage calls per frame).
         if (skyTex && skySize.w > 0 && skySize.h > 0 && wallTop > 0) {
           const skyAngle = dir + cameraX * (FOV / 2);
           const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
           const srcX = texelX(skyU, skySize.w);
-          // Horizontal strips: each strip samples a different row of the sky
-          // texture based on vertical screen position. y=0 samples the top row,
-          // y=wallTop (horizon) samples the bottom row.
-          const stripHeight = 2;
-          const numStrips = Math.ceil(wallTop / stripHeight);
-          for (let s = 0; s < numStrips; s++) {
-            const screenY = s * stripHeight;
-            const drawHeight = Math.min(stripHeight, wallTop - screenY);
-            const distRatio = screenY / Math.max(wallTop, 1);
-            const skyV = Math.floor(distRatio * (skySize.h - 1));
-            const srcY = Math.max(0, Math.min(skySize.h - 1, skyV));
-            ctx.drawImage(
-              skyTex,
-              srcX,
-              srcY,
-              1,
-              1,
-              stripeX,
-              screenY,
-              stripeWidth,
-              drawHeight,
-            );
-          }
+          ctx.drawImage(
+            skyTex,
+            srcX,
+            0,
+            1,
+            skySize.h,
+            stripeX,
+            0,
+            stripeWidth,
+            wallTop,
+          );
         }
 
         // Per-cell wall texture: keyed by the map cell character, falling back
@@ -248,7 +238,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         if (floorTex && floorSize.w > 0 && floorSize.h > 0 && floorTop < height) {
           const floorU = hitX - Math.floor(hitX);
           const srcX = texelX(floorU, floorSize.w);
-          const stripHeight = 2;
+          const stripHeight = 8;
           const numStrips = Math.ceil((height - floorTop) / stripHeight);
           for (let s = 0; s < numStrips; s++) {
             const screenY = floorTop + s * stripHeight;

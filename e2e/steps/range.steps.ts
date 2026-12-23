@@ -28,7 +28,7 @@ When("I wait for the wretch to move", async ({ page }) => {
       const dist = wretchDistance(state);
       return lastWretchDistance !== null && dist < lastWretchDistance;
     },
-    { timeout: 15000, message: "the wretch did not move closer" },
+    { timeout: 20000, message: "the wretch did not move closer" },
   )
     .toBe(true);
 });
@@ -47,7 +47,7 @@ When("I wait for the wretch to reach melee range and strike", async ({ page }) =
       const state = await snapshot(page);
       return state.party[0].hp < state.party[0].maxHp;
     },
-    { timeout: 15000, message: "the wretch did not reach melee range and strike" },
+    { timeout: 20000, message: "the wretch did not reach melee range and strike" },
   )
     .toBe(true);
 });

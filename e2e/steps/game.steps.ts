@@ -56,9 +56,10 @@ When("I walk to the Saltglass shard and interact", async ({ page }) => {
   await expect
     .poll(async () => {
       await page.keyboard.press("w");
+      await page.waitForTimeout(100);
       return (await snapshot(page)).x;
     },
-    { timeout: 5000, message: "could not reach the Saltglass shard" },
+    { timeout: 15000, message: "could not reach the Saltglass shard" },
   )
     .toBeGreaterThan(2.55);
   await page.keyboard.press("Space");

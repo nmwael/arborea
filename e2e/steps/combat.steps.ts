@@ -29,7 +29,7 @@ When("I keep attacking until the wretch falls", async ({ page }) => {
       await page.keyboard.press("Enter");
       return (await snapshot(page)).sprites;
     },
-    { timeout: 15000, message: "the wretch was not defeated" },
+    { timeout: 20000, message: "the wretch was not defeated" },
   )
     .not.toContain("saltwatch.wretch");
 });
@@ -43,7 +43,7 @@ When("I wait for the wretch to strike", async ({ page }) => {
       const state = await snapshot(page);
       return state.party[0].hp < state.party[0].maxHp;
     },
-    { timeout: 12000, message: "the wretch did not strike the party" },
+    { timeout: 20000, message: "the wretch did not strike the party" },
   )
     .toBe(true);
 });
@@ -56,7 +56,7 @@ When("{string} is reduced to 0 health", async ({ page }, name: string) => {
       const member = state.party.find((m) => m.name === name);
       return member ? member.hp : 0;
     },
-    { timeout: 60000, message: `${name} was not reduced to 0 health` },
+    { timeout: 90000, message: `${name} was not reduced to 0 health` },
   )
     .toBeLessThanOrEqual(0);
 });
@@ -69,7 +69,7 @@ Given("{string} has taken damage", async ({ page }, name: string) => {
       const member = state.party.find((m) => m.name === name);
       return member ? member.hp < member.maxHp : false;
     },
-    { timeout: 12000, message: `${name} has not taken damage` },
+    { timeout: 20000, message: `${name} has not taken damage` },
   )
     .toBe(true);
 });

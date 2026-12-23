@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Arborea</title>
+    <link rel="stylesheet" href="/src/styles/hud.css" />
   </head>
   <body>
     <section id="title-screen" class="overlay" hidden aria-label="Title" role="dialog" aria-modal="true">
@@ -137,6 +138,11 @@
       </div>
     </section>
 
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module">
+      import { createGame } from "/src/main.ts";
+      document.addEventListener("DOMContentLoaded", () => {
+        createGame(document.body).start();
+      });
+    </script>
   </body>
 </html>
