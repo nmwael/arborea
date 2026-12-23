@@ -269,7 +269,7 @@ kbd {
 .party-strip {
   grid-area: bottom-panel;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 24px;
   padding: 0 24px 24px 24px;
@@ -286,7 +286,8 @@ kbd {
   display: flex;
   align-items: center;
   gap: 20px;
-  min-width: 420px;
+  min-width: 0;
+  flex: 1;
   padding: 16px 24px;
   border: 1px solid rgba(125, 134, 150, 0.35);
   border-radius: 3px;
