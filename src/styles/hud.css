@@ -969,12 +969,116 @@ kbd {
 .hud[data-look="f"] .party-hp-value { color: var(--bone-100); font-weight: 700; }
 
 /* ------------------------------------------------------------------
+   Full right-side panel shared by looks g, h and i — mirrors look f.
+   Look f keeps its own block above (panel only, no frame). g/h/i layer
+   their own frame styling on top of this same panel: padding, command
+   rail, party strip, command width and top-bar chips are shared with f.
+   CSS only: no JS, no per-frame work. ---------------------------------- */
+
+#hud[data-look="g"],
+#hud[data-look="h"],
+#hud[data-look="i"] {
+  /* Zero padding so #hud's content box equals the full viewport; the
+     command rail then touches the top, right and bottom viewport edges,
+     and the party-strip stops 16px short of the panel. Mirror of look f. */
+  padding: 0;
+}
+
+.hud[data-look="g"] .command-rail,
+.hud[data-look="h"] .command-rail,
+.hud[data-look="i"] .command-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 250px;
+  transform: none;
+  flex-direction: column;
+  gap: 16px;
+  padding: 200px 16px 16px;
+  border: 1px solid var(--brass-700);
+  border-radius: 4px;
+  background: rgba(6, 5, 4, 0.92);
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(214, 178, 94, 0.12);
+  pointer-events: auto;
+  z-index: 16;
+}
+
+.hud[data-look="g"] .party-strip,
+.hud[data-look="h"] .party-strip,
+.hud[data-look="i"] .party-strip {
+  /* The panel owns the full right edge top-to-bottom. The strip stops
+     16px above the bottom edge and ends 16px short of the panel's left
+     edge, so the two never touch; the panel paints on top (z-index 16)
+     over the strip (z-index 15). Mirrors look f. */
+  bottom: 16px;
+  right: 266px;
+  z-index: 15;
+}
+
+.hud[data-look="g"] .command,
+.hud[data-look="h"] .command,
+.hud[data-look="i"] .command {
+  width: 100%;
+  min-width: auto;
+}
+
+.hud[data-look="g"] .compass,
+.hud[data-look="h"] .compass,
+.hud[data-look="i"] .compass,
+.hud[data-look="g"] .time-label,
+.hud[data-look="h"] .time-label,
+.hud[data-look="i"] .time-label,
+.hud[data-look="g"] .sound-toggle,
+.hud[data-look="h"] .sound-toggle,
+.hud[data-look="i"] .sound-toggle,
+.hud[data-look="g"] #area-name,
+.hud[data-look="h"] #area-name,
+.hud[data-look="i"] #area-name {
+  position: absolute;
+  pointer-events: auto;
+  right: 32px;
+}
+.hud[data-look="g"] #area-name,
+.hud[data-look="h"] #area-name,
+.hud[data-look="i"] #area-name { top: 36px; text-align: right; }
+.hud[data-look="g"] .compass,
+.hud[data-look="h"] .compass,
+.hud[data-look="i"] .compass { top: 86px; }
+.hud[data-look="g"] .time-label,
+.hud[data-look="h"] .time-label,
+.hud[data-look="i"] .time-label { top: 120px; }
+.hud[data-look="g"] .sound-toggle,
+.hud[data-look="h"] .sound-toggle,
+.hud[data-look="i"] .sound-toggle { top: 154px; }
+
+.hud[data-look="g"] .party-hp-summary,
+.hud[data-look="h"] .party-hp-summary,
+.hud[data-look="i"] .party-hp-summary {
+  display: block;
+  margin-top: 10px;
+  color: var(--bone-200);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: right;
+}
+.hud[data-look="g"] .party-hp-label,
+.hud[data-look="h"] .party-hp-label,
+.hud[data-look="i"] .party-hp-label { color: var(--slate-500); }
+.hud[data-look="g"] .party-hp-value,
+.hud[data-look="h"] .party-hp-value,
+.hud[data-look="i"] .party-hp-value { color: var(--bone-100); font-weight: 700; }
+
+/* ------------------------------------------------------------------
    Visual looks G, H, I — opt in via ?look=g | h | i on the URL.
-   Every rule is scoped by [data-look="x"] on #hud, so the default
-   look (no attribute) stays byte-identical. CSS only: no JS, no
-   per-frame work, no changes to position, padding or footprint.
-   Textures are simulated with subtle repeating gradients; no image
-   assets are referenced. ------------------------------------------ */
+   Each variant layers its own frame styling on top of look f's full
+   right-side panel (the panel block above). The default look is i, so
+   no-param and ?look=i are byte-identical. CSS only: no JS, no
+   per-frame work. Textures are simulated with subtle repeating
+   gradients; no image assets are referenced. ----------------------- */
 
 /* ---- Look G — "Cliff & Roque": dramatic vertical carved stone -----
    frame wrapping viewport and party strip. Earthy brown/ochre/
