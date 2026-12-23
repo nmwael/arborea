@@ -57,9 +57,14 @@ canvas#game {
   position: fixed;
   inset: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  /* Viewport cell (top-left, empty/transparent: canvas shows through)
+     next to the command rail; full-width bottom panel below. */
+  grid-template-columns: 1fr 250px;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    "viewport command-rail"
+    "bottom-panel bottom-panel";
   padding: 16px;
   pointer-events: none;
 }
@@ -190,14 +195,23 @@ canvas#game {
 }
 
 .command-rail {
-  position: fixed;
-  top: 50%;
-  right: 16px;
+  grid-area: command-rail;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transform: translateY(-50%);
   pointer-events: auto;
+}
+
+/* Stack the top-bar chips (area name, compass, time, sound) vertically
+   inside the narrow command rail so they flow instead of overlapping. */
+.command-rail > .hud-top {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.command-rail > .hud-top > * {
+  width: 100%;
 }
 
 .command {
@@ -253,15 +267,12 @@ kbd {
 }
 
 .party-strip {
+  grid-area: bottom-panel;
   display: flex;
   align-items: stretch;
   gap: 24px;
   padding: 0 24px 24px 24px;
   pointer-events: auto;
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
   border-top: 3px solid var(--brass-500);
   border-bottom: none;
   background: var(--void);
@@ -297,7 +308,7 @@ kbd {
 }
 
 .party-slot.is-empty {
-  min-width: 200px;
+  min-width: 420px;
   justify-content: center;
   border-style: dashed;
   color: var(--slate-600);
@@ -910,15 +921,9 @@ kbd {
 }
 
 .hud[data-look="f"] .command-rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 250px;
-  transform: none;
   flex-direction: column;
   gap: 16px;
-  padding: 200px 16px 16px;
+  padding: 16px;
   border: 1px solid var(--brass-700);
   border-radius: 4px;
   background: rgba(6, 5, 4, 0.92);
@@ -929,33 +934,12 @@ kbd {
   z-index: 16;
 }
 .hud[data-look="f"] .party-strip {
-  /* The panel owns the full right edge top-to-bottom (flush, y 0-720).
-     The strip stops 16px above the bottom edge (bottom: 16px) and ends
-     16px short of the panel's left edge (right: 266px -> strip ends at
-     x=1014, panel starts at x=1030), so the two never touch, collide, or
-     share a collinear bottom edge at the bottom-right corner. The panel
-     paints on top (z-index 16) over the strip (z-index 15) if anything
-     ever meets. */
-  bottom: 16px;
-  right: 266px;
   z-index: 15;
 }
 .hud[data-look="f"] .command {
   width: 100%;
   min-width: auto;
 }
-.hud[data-look="f"] .compass,
-.hud[data-look="f"] .time-label,
-.hud[data-look="f"] .sound-toggle,
-.hud[data-look="f"] #area-name {
-  position: absolute;
-  pointer-events: auto;
-  right: 32px;
-}
-.hud[data-look="f"] #area-name { top: 36px; text-align: right; }
-.hud[data-look="f"] .compass { top: 86px; }
-.hud[data-look="f"] .time-label { top: 120px; }
-.hud[data-look="f"] .sound-toggle { top: 154px; }
 .hud[data-look="f"] .party-hp-summary {
   display: block;
   margin-top: 10px;
@@ -979,23 +963,17 @@ kbd {
 #hud[data-look="h"],
 #hud[data-look="i"] {
   /* Zero padding so #hud's content box equals the full viewport; the
-     command rail then touches the top, right and bottom viewport edges,
-     and the party-strip stops 16px short of the panel. Mirror of look f. */
+     command rail stops 16px above the bottom edge where it meets the
+     party-strip, which fills the bottom edge. Mirror of look f. */
   padding: 0;
 }
 
 .hud[data-look="g"] .command-rail,
 .hud[data-look="h"] .command-rail,
 .hud[data-look="i"] .command-rail {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: 0;
-  width: 250px;
-  transform: none;
   flex-direction: column;
   gap: 16px;
-  padding: 200px 16px 16px;
+  padding: 16px;
   border: 1px solid var(--brass-700);
   border-radius: 4px;
   background: rgba(6, 5, 4, 0.92);
@@ -1009,12 +987,6 @@ kbd {
 .hud[data-look="g"] .party-strip,
 .hud[data-look="h"] .party-strip,
 .hud[data-look="i"] .party-strip {
-  /* The panel owns the full right edge top-to-bottom. The strip stops
-     16px above the bottom edge and ends 16px short of the panel's left
-     edge, so the two never touch; the panel paints on top (z-index 16)
-     over the strip (z-index 15). Mirrors look f. */
-  bottom: 16px;
-  right: 266px;
   z-index: 15;
 }
 
@@ -1024,35 +996,6 @@ kbd {
   width: 100%;
   min-width: auto;
 }
-
-.hud[data-look="g"] .compass,
-.hud[data-look="h"] .compass,
-.hud[data-look="i"] .compass,
-.hud[data-look="g"] .time-label,
-.hud[data-look="h"] .time-label,
-.hud[data-look="i"] .time-label,
-.hud[data-look="g"] .sound-toggle,
-.hud[data-look="h"] .sound-toggle,
-.hud[data-look="i"] .sound-toggle,
-.hud[data-look="g"] #area-name,
-.hud[data-look="h"] #area-name,
-.hud[data-look="i"] #area-name {
-  position: absolute;
-  pointer-events: auto;
-  right: 32px;
-}
-.hud[data-look="g"] #area-name,
-.hud[data-look="h"] #area-name,
-.hud[data-look="i"] #area-name { top: 36px; text-align: right; }
-.hud[data-look="g"] .compass,
-.hud[data-look="h"] .compass,
-.hud[data-look="i"] .compass { top: 86px; }
-.hud[data-look="g"] .time-label,
-.hud[data-look="h"] .time-label,
-.hud[data-look="i"] .time-label { top: 120px; }
-.hud[data-look="g"] .sound-toggle,
-.hud[data-look="h"] .sound-toggle,
-.hud[data-look="i"] .sound-toggle { top: 154px; }
 
 .hud[data-look="g"] .party-hp-summary,
 .hud[data-look="h"] .party-hp-summary,
