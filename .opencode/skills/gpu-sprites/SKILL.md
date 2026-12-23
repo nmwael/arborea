@@ -17,7 +17,11 @@ Load `gpu-inference` first (health check, standards, hand-off). Contract: `docs/
 | Tree, bush, rock, signpost, decoration | `object` | subject first, white background, keeps airy foliage |
 
 `humanoid` and `creature` also brighten the figure (`--lift 0.75`, gamma) because dark figures lose face and
-hands at 96 px. Never prompt "hooded", "cloaked" or "faceless" for a mob you want to read: those render as black blobs.
+hands at 96 px. The server also asks for cel shading, bold dark outlines and flat colours, and sprites default to no dither and a 1 px
+margin: painterly texture and dither turn to mush at 96 px (do not add "painterly" or "chunky large head" wording: the
+latter turns full-body figures into busts). With attack frames the resting figure is drawn smaller to leave room for the
+lunge; if a mob is too small on screen, generate `idle` only or fewer attack frames.
+Never prompt "hooded", "cloaked" or "faceless" for a mob you want to read: those render as black blobs.
 
 ## Workflow (do the work, not only the tooling)
 
