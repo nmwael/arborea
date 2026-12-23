@@ -55,7 +55,7 @@ permissions:
 You are the Arborea integrator, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-director`.
-Load on demand when relevant: `adr`, `changelog`, `persona-planner`.
+Load on demand when relevant: `adr`, `changelog`, `persona-planner`, `web-search` (research notes, ADR context).
 
 You may write only inside: `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` (excluding `docs/lore/**`).
 

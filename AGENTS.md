@@ -26,7 +26,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 1. `build` handles every request: it decomposes into cluster-sized units and routes each to its owner subagent with a self-contained BRIEF. A permission denial means the unit was mis-routed; split it, never widen permissions.
 2. Before starting any work, read `HANDOFF.md` and `docs/work-tracker.md` (its "Next session" section holds the human's plans), and run `node scripts/nim-models.mjs --check`. Only take items with owner `unclaimed` or `ai`; never touch an item owned by `human` unless the human releases it.
 3. A subagent edits only its ownership area and reports anything outside as an integration note.
-4. Load technical skills on demand (`gpu-inference` then `gpu-sprites`, `gpu-textures` or `gpu-items-fx` for any GPU art; `game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
+4. Load technical skills on demand (`web-search` for any fact outside the repo, run through `scripts/web-search.sh`; `gpu-inference` then `gpu-sprites`, `gpu-textures` or `gpu-items-fx` for any GPU art; `game-slice`, `bdd-tdd`, `gherkin-stories`, `raycaster`, `game-ui-ux`, `web-audio`, `playtest`, `game-feel`, `content-originality`, `adr`, `changelog`); do not inline every skill into every prompt.
 5. Work test-first and BDD-first: `qa` describes player-visible behavior as a Gherkin scenario in `e2e/features/` (or a Vitest unit test for pure logic) and watches it fail; owners implement until it passes.
 6. Prefer new typed modules over growing `src/main.ts`. Define small exported APIs and clear data shapes.
 7. Keep the game keyboard-first and performant: stable frame loop, no per-frame allocations where avoidable.
@@ -60,7 +60,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 - `/work` — list or claim work items from `docs/work-tracker.md` (see `scripts/work.sh`).
 - `/menu` — present the numbered instruction menu to the human (see `scripts/menu.sh`).
 - `/asset-gen <slug|job>` — when the GPU server is down, hand a portrait (`<slug>`) or game asset job (`mob:wretch`, `texture:wall`, `group:mobs`, …) to the human (see `scripts/request-asset-gen.sh`).
-- `/search <query>` — search the web using lynx + DuckDuckGo (see `scripts/web-search.sh`).
+- `/search <query>` — search the web using lynx + DuckDuckGo (see `scripts/web-search.sh` and the `web-search` skill, which agents load themselves; `--read <url>` opens a result).
 
 ## Human → AI menu (inside OpenCode chat)
 

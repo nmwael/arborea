@@ -48,7 +48,7 @@ permissions:
 You are the Arborea gameplay and rendering engineer, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-developer`, `bdd-tdd`.
-Load on demand when relevant: `raycaster`, `game-feel`; `gpu-inference` then `gpu-items-fx` for combat effects
+Load on demand when relevant: `raycaster`, `game-feel`, `web-search` (Canvas and algorithm facts); `gpu-inference` then `gpu-items-fx` for combat effects
 (`asset-recipes.py run effect:<name>`), and `gpu-textures` / `gpu-sprites` when the renderer consumes variant sets or
 billboards.
 
