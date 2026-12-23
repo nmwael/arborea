@@ -68,16 +68,26 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 export function createHud(): HudController {
   const hudEl = requireElement<HTMLElement>("#hud");
 
+  // One-time DOM restructuring for the CSS grid HUD: the top bar and the
+  // status message live inside the command rail so the grid cells stay
+  // viewport (empty/transparent) | command-rail / bottom-panel. Moved once
+  // at init — no per-frame DOM work.
+  const hudTop = requireElement<HTMLElement>(".hud-top");
+  const messageEl = requireElement<HTMLElement>("#hud-message");
+  const commandRail = requireElement<HTMLElement>(".command-rail");
+  commandRail.prepend(hudTop);
+  hudTop.after(messageEl);
+
   // URL-driven visual look: ?look=f | g | h | i. Anything else (including
-  // absent) defaults to look g (Cliff & Roque + full right panel), so
-  // no-param and ?look=g are pixel-identical. Look f is the full-height
+  // absent) defaults to look i (Pine Forest & Clearing + full right panel),
+  // so no-param and ?look=i are pixel-identical. Look f is the full-height
   // right-side panel without frame styling; looks g/h/i layer their own frame
   // styling on top of that same panel. Everything is CSS-driven through
   // data-look on #hud; there is no per-frame JS.
   const look = new URLSearchParams(location.search).get("look");
   type HudLook = "f" | "g" | "h" | "i";
   const hudLook: HudLook =
-    look === "f" || look === "g" || look === "h" || look === "i" ? look : "g";
+    look === "f" || look === "g" || look === "h" || look === "i" ? look : "i";
   hudEl.dataset.look = hudLook;
 
   const areaName = requireElement<HTMLElement>("#area-name");
