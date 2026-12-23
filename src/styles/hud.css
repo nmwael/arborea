@@ -269,6 +269,7 @@ kbd {
 .party-strip {
   grid-area: bottom-panel;
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 24px;
   padding: 0 24px 24px 24px;
@@ -308,7 +309,6 @@ kbd {
 }
 
 .party-slot.is-empty {
-  min-width: 420px;
   justify-content: center;
   border-style: dashed;
   color: var(--slate-600);
@@ -320,6 +320,7 @@ kbd {
 
 .portrait {
   display: inline-block;
+  position: relative;
   width: 192px;
   height: 192px;
   flex: 0 0 auto;
@@ -368,6 +369,44 @@ kbd {
   50% {
     filter: saturate(1.6) brightness(1.25) hue-rotate(-10deg);
     border-color: var(--blood-500);
+  }
+}
+
+/* Floating damage number shown over a party portrait when it takes damage.
+   Lives inside the portrait (positioned relative to it), floats upward and
+   fades out over ~1 second, then stays hidden until the next hit. CSS only. */
+.damage-number {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--blood-300);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+  text-shadow: 0 1px 2px var(--void);
+  pointer-events: none;
+  opacity: 0;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.damage-number.float {
+  animation: damage-float 1s ease-out forwards;
+}
+
+@keyframes damage-float {
+  0% {
+    transform: translate(-50%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -30px);
+    opacity: 0;
   }
 }
 

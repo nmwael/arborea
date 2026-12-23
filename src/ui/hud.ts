@@ -41,7 +41,7 @@ export interface HudController {
   setFacing(dir: number): void;
   setMessage(text: string): void;
   setPartyMember(view: PartyMemberView): void;
-  setPortraitEffect(slot: number, kind: EffectKind): void;
+  setPortraitEffect(slot: number, kind: EffectKind, damageAmount?: number): void;
   setEnemy(view: EnemyView): void;
   setPackItems(items: readonly PackItem[]): void;
   setMap(
@@ -103,9 +103,21 @@ export function createHud(): HudController {
   const portrait = requireElement<HTMLElement>(".portrait[data-portrait]");
 
   const partySlots = new Map<number, HTMLElement>();
+  const damageNumbers = new Map<number, HTMLElement>();
   for (let slot = 0; slot < 5; slot++) {
     const slotEl = requireElement<HTMLElement>(`.party-slot[data-slot="${slot}"]`);
     partySlots.set(slot, slotEl);
+
+    // One damage-number element per slot that carries a portrait, created once
+    // at init and reused for every hit. Kept hidden (opacity 0) until shown.
+    const portraitEl = slotEl.querySelector<HTMLElement>(".portrait");
+    if (portraitEl) {
+      const number = document.createElement("span");
+      number.className = "damage-number";
+      number.setAttribute("aria-hidden", "true");
+      portraitEl.appendChild(number);
+      damageNumbers.set(slot, number);
+    }
   }
 
   const glyphs = new Map<HudCommand, HTMLElement>();
@@ -176,6 +188,19 @@ export function createHud(): HudController {
       }
     }
     mapGrid.replaceChildren(fragment);
+  }
+
+  function showDamageNumber(slot: number, amount: number) {
+    const number = damageNumbers.get(slot);
+    if (!number) return;
+    number.textContent = `-${amount}`;
+    // Restart the float + fade animation on every hit, even when one is
+    // already playing, so rapid successive hits each show a number.
+    number.classList.remove("float");
+    void number.getBoundingClientRect();
+    number.classList.add("float");
+    // The animation ends at opacity 0 (forwards fill), so the number hides
+    // itself after ~1 second with no per-frame JS.
   }
 
   return {
@@ -275,7 +300,8 @@ export function createHud(): HudController {
           : "Empty party slot",
       );
     },
-    setPortraitEffect(slot, kind) {
+
+    setPortraitEffect(slot, kind, damageAmount?: number) {
       const slotEl = partySlots.get(slot);
       if (!slotEl) return;
       const portraitEl = slotEl.querySelector<HTMLElement>(".portrait");
@@ -292,6 +318,11 @@ export function createHud(): HudController {
         // The wound mark persists until the next effect change (heal / fallen),
         // so it can be observed reliably — like a wound state on the portrait.
         portraitEl.classList.add("damage-flash");
+        // Floating damage number, backward compatible: when no amount is
+        // provided the flash alone is shown.
+        if (damageAmount !== undefined) {
+          showDamageNumber(slot, damageAmount);
+        }
       }
       if (kind === "heal") {
         // Brief heal flash, then clear.
