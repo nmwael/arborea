@@ -23,6 +23,36 @@ into this repo.
 (`art/palette/arborea.gpl`), style references and their licences, provenance (recipes committed next to the assets),
 and which assets ship. Never ask VGI to "know" a character; send it the prompt.
 
+## Start here: pick the endpoint by what the asset is
+
+| Asset | Endpoint | How |
+|---|---|---|
+| Companion portrait (face, bust for the party panel) | portraits | `arborea-portrait.py --character <island>/<slug>` |
+| Mob, NPC, monster (a figure standing in the dungeon) | **sprites, `--kind figure`** | `scripts/asset-recipes.py run mob:<name>` |
+| Tree, bush, rock, prop billboard | **sprites, `--kind object`** | `scripts/asset-recipes.py run prop:<name>` |
+| Wall, floor, water, ground tile | **textures** (`--tiling both`) | `scripts/asset-recipes.py run texture:<name>` |
+| Sky strip, forest or cliff face | **textures, `--tiling x`** | `scripts/asset-recipes.py run texture:sky` … |
+| Music, ambience, SFX | audio | `gpu-api.py audio` / `sfx` |
+
+**The portrait endpoint is only for companion faces.** It crops a head-and-shoulders bust with an opaque
+background: used for a mob it gives a framed portrait, not a sprite (this is how commit 3a06f8c went wrong).
+`gpu-api.py portrait` and `image` refuse `--out` paths under `sprites/` or `textures/`.
+
+**Game assets go through `scripts/asset-recipes.py`.** It holds the exact command per asset (endpoint, size,
+tiling, palette, outline, animation), so nobody composes flags by hand:
+
+```bash
+python3 scripts/asset-recipes.py list                  # every job; [REDO] = current file made the wrong way
+python3 scripts/asset-recipes.py run group:mobs        # or mob:wretch, texture:wall, group:textures, group:outdoor
+python3 scripts/asset-recipes.py install mob:wretch --variant 1   # copy the picked variant to the shipped names
+npm run sprites:export                                  # rebuild public/sprites/atlas.png
+```
+
+`run` checks `/health` first and prints the hand-off commands if the server is down. Sprite variants are written
+to `art/generated/sprites/candidates/` (not committed): the client numbers variants `x-0.png`, `x-1.png`, which are
+the same names the atlas export reads as idle frames. Look at them, skip any with an edge warning, then `install`.
+For a new asset, add a job to the script (same pattern) rather than running a one-off command.
+
 ## Server
 
 - Base (`VGI_API_BASE`): `http://host.docker.internal:8188`
@@ -136,7 +166,7 @@ python3 .devcontainer/gpu-api.py sprite --kind figure \
   --prompt "dark fantasy RPG monster, front view, a drowned signal-keeper whose head is a corroded brass buoy bell, stooped teal cloak, hanging kelp" \
   --seed 21 --count 3 --palette-gpl art/palette/arborea.gpl --outline "#0e0d0c" \
   --animation idle=2,attack=3,hurt=1 --flash "#d1543c" \
-  --out art/generated/sprites/saltwatch-drowned.png
+  --out art/generated/sprites/candidates/saltwatch-drowned.png
 ```
 
 - The server renders at an SDXL-native size, cuts the figure out of its background, trims it and stands it on the
@@ -154,8 +184,9 @@ python3 .devcontainer/gpu-api.py sprite --kind figure \
   hurt (1-2) recoils and flashes toward `--flash` (use `#d1543c`, blood-300). Frames are written as
   `<out>.idle0.png`, `<out>.idle1.png`, `<out>.attack0.png`, …; with `--count N` each variant gets its own set
   (`<out>-0.idle0.png`, …). They share one crop and one palette, so they align. The atlas export
-  (`scripts/export-sprites.mjs`) reads `saltwatch-<mob>-0.png` / `-1.png` as the two idle frames: copy
-  `idle0`/`idle1` there, or teach the export to read the `.idle0` names and the attack/hurt animations. With attack
+  (`scripts/export-sprites.mjs`) reads `saltwatch-<mob>-0.png` / `-1.png` as the two idle frames:
+  `asset-recipes.py install` copies `idle0`/`idle1` there and the attack/hurt frames to
+  `saltwatch-<mob>-attack0.png` … (the export does not read those yet: ASSET-04). With attack
   frames the resting figure is drawn smaller, to leave room for the lunge; generate idle alone if a mob never
   attacks on screen.
 - `--kind object` is for trees, bushes, rocks, signposts. Objects render square and use a white-background cut-out
@@ -260,5 +291,7 @@ assets. Follow the `content-originality` skill.
 - `GET /health` reported `ok: true`, or the job was handed off via `/asset-gen` after a single failed health check.
 - Portrait masters are at `art/generated/portraits/<slug>.png` and busts at `<slug>.bust.png`. Only approved busts are
   copied to `public/portraits/`.
+- Every sprite and texture recipe's `endpoint` is `/v1/sprites/generate` or `/v1/textures/generate`, never
+  `/v1/portraits/generate` or `/v1/images/generate` (`asset-recipes.py list` shows no `[REDO]` for the item).
 - Sprites come from `gpu-api.py sprite` (never `image`), are 96×96 (or `--size`) RGBA with binary alpha, and the
   chosen variant had no edge warning.

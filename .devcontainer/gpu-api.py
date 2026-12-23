@@ -268,6 +268,18 @@ def save_audio(body: dict, args) -> dict:
     return result
 
 
+def wrong_endpoint(args) -> str | None:
+    """Refuse the classic mistakes: mobs through the portrait endpoint (opaque bust crops),
+    sprites or textures through the raw image endpoint (SDXL breaks down far below 1024 px)."""
+    out = Path(getattr(args, "out", "") or "").as_posix()
+    if args.command in ("portrait", "image") and ("/sprites/" in out or "/textures/" in out):
+        need = "sprite --kind figure|object" if "/sprites/" in out else "texture"
+        return (f"'{args.command}' cannot make {out}: use 'gpu-api.py {need}', or pick a job from "
+                "'python3 scripts/asset-recipes.py list'. The portrait endpoint gives an opaque bust crop and "
+                "the image endpoint gives an unpaletted raw render.")
+    return None
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="command", required=True)
@@ -338,6 +350,10 @@ def main() -> int:
     img.add_argument("--model", default=None)
 
     args = p.parse_args()
+    wrong = wrong_endpoint(args)
+    if wrong:
+        print(json.dumps({"ok": False, "error": wrong}, indent=2))
+        return 2
     try:
         if args.command == "health":
             result = get("/health")

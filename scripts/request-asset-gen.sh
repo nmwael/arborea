@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# request-asset-gen.sh - AI requests human to run AI asset generation on host
+# request-asset-gen.sh - hand a GPU asset job to the human when the GPU server
+# is not reachable from the devcontainer.
 #
-# The AI cannot run the GPU image generator. This script prints a clear,
-# copy-pasteable request for the human to run portrait generation on their
-# host machine inside OpenCode chat.
+# When $VGI_API_BASE/health is up, agents generate directly (gpu-inference
+# skill; game assets via scripts/asset-recipes.py run <job>). Only when it is
+# down does this script print a copy-pasteable command for the human's host.
 #
 # Usage:
-#   request-asset-gen.sh <character-slug>
-#   request-asset-gen.sh list          # show all characters with portrait status
+#   request-asset-gen.sh <character-slug>   # companion portrait (arborea-portrait.py)
+#   request-asset-gen.sh mob:wretch         # game asset job: mob:, texture:, prop:, group:
+#   request-asset-gen.sh list               # portraits and game asset jobs with status
 
 set -euo pipefail
 
@@ -154,6 +156,19 @@ main() {
 
   if [[ "$1" == "list" ]]; then
     show_list
+    echo ""
+    python3 "$REPO_ROOT/scripts/asset-recipes.py" list
+    return 0
+  fi
+
+  # Game assets (mobs, textures, props, outdoor): never the portrait tool.
+  if [[ "$1" == *:* ]]; then
+    echo ""
+    echo "=== GPU asset request: $* ==="
+    echo "The GPU API is not reachable from the devcontainer right now. Please run on your host (repo root):"
+    echo ""
+    python3 "$REPO_ROOT/scripts/asset-recipes.py" show "$@"
+    echo "Then tell me which variant to install; I'll install it, re-export and commit."
     return 0
   fi
 

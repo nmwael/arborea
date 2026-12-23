@@ -128,7 +128,7 @@ routing, review, and commits.
 | `qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Failing Gherkin scenario / Vitest test first; verification reports |
 | `developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Logic, movement, raycaster, performance |
 | `ui` | `src/ui/**`, `src/styles/**`, `index.html` | HUD, menus, overlays, accessibility |
-| `content` | `src/content/**`, `docs/lore/**` | Maps, encounters, items, dialogue needing judgment |
+| `content` | `src/content/**`, `docs/lore/**`, `art/generated/**` | Maps, encounters, items, dialogue needing judgment; GPU image assets (`gpu-inference`, `scripts/asset-recipes.py`) |
 | `sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music |
 | `tooling` | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Environment, scripts, agent config |
 | `integrator` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` (not lore) | Wiring exports, ADRs, changelog, roadmap |
@@ -191,7 +191,14 @@ send the out-of-scope part to its owner. Never widen permissions to fit.
   it (commit protocol §5). If CI goes red, fixing it is the next unit.
 - At a cluster boundary, if the session is getting heavy, write
   `HANDOFF.md` (`session-handoff` skill) and suggest `/new`.
-- GPU asset generation cannot run here: use `/asset-gen <slug>` to hand the
+- GPU assets (mob/prop sprites, wall/floor/sky textures, outdoor kit) are a
+  `content` unit; companion portraits too; music/SFX are a `sound` unit. The
+  BRIEF must say "load the `gpu-inference` skill" and name the job from
+  `python3 scripts/asset-recipes.py list` (e.g. `group:mobs`), so the child runs
+  the exact recipe instead of composing endpoint flags. Never accept mobs or
+  textures made with the portrait or raw image endpoint: the recipe's
+  `endpoint` must be `/v1/sprites/generate` or `/v1/textures/generate`.
+- If `$VGI_API_BASE/health` is down, use `/asset-gen <job-or-slug>` to hand the
   command to the human and continue with other work meanwhile.
 
 ## Final report

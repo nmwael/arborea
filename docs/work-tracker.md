@@ -107,20 +107,23 @@ removes them from this list.
 | CNT-02 | Character roster (40 companions by island) | Content | backlog | unclaimed | `docs/lore/characters/README.md` |
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
 
-## Asset Generation (Portraits) — human runs on host
+## Asset Generation — GPU (agents when the server is up, else the human on host)
 
-The AI cannot run the GPU image generator. Portrait generation is a human-host
-task requested via `scripts/request-asset-gen.sh`. Each character portrait is
-its own work item; use the menu option 4 to request one.
+Agents generate directly when `$VGI_API_BASE/health` is up (`gpu-inference`
+skill, routed to `content`). Game assets (mobs, props, textures, outdoor kit)
+use `python3 scripts/asset-recipes.py run <job>`; companion portraits use
+`arborea-portrait.py`. When the server is down, hand the job to the human with
+`/asset-gen <slug|job>` (`scripts/request-asset-gen.sh`). The portrait endpoint
+is only for companion faces, never for mobs or props.
 
 | ID | Title | System | Status | Owner | Links |
 |----|-------|--------|--------|-------|-------|
 | ASSET-01 | Portrait pipeline — generate all 40 companion portraits | Asset Gen | planned | unclaimed | `.devcontainer/arborea-portrait.py`, `docs/lore/characters/` |
 | ASSET-02 | Sprite exports for UI elements (icons, atlas frames) | Asset Gen | backlog | unclaimed | `scripts/export-portraits.mjs`, `src/systems/assets.ts` |
 | ASSET-03 | Saltwatch wall/floor textures (96×96 seamless, palette-locked, recipes + seam previews) | Asset Gen | done | ai | `art/generated/textures/saltwatch-wall/`, `art/generated/textures/saltwatch-floor/`, `public/textures/` |
-| ASSET-04 | Regenerate Saltwatch mob sprites with `gpu-api.py sprite` (drowned, tide-husk, brine-crawler, wretch). The current `art/generated/sprites/*.png` were made with `/v1/images/generate` at 256×384, where SDXL breaks down: opaque, unpaletted, no creature. They are wired into the atlas (ad3899c) and must be replaced | Asset Gen | planned | unclaimed | `art/generated/sprites/`, `scripts/export-sprites.mjs`, `public/sprites/` · Done when: each mob is a 96×96 RGBA sprite with binary alpha, locked to `arborea.gpl`, `--outline "#0e0d0c"`, recipe committed, picked from `--count 3`+ with no edge warning; frames from `--animation idle=2,attack=3,hurt=1 --flash "#d1543c"` (idle0/idle1 become `saltwatch-<mob>-0/-1.png`, attack/hurt added to the atlas anims); `npm run sprites:export` re-run; atlas checked in game |
-| ASSET-05 | Regenerate the six Saltwatch textures with the new texture standard (crisp, bevel, 8-shade ramps, visible dither: the AGA wall look) | Asset Gen | planned | unclaimed | `art/generated/textures/`, `public/textures/` · Done when: wall, floor, floor-wet, sky, shallow, deep regenerated from their recipes' prompts/seeds with the default standard, seam previews checked, human approves before copying to `public/textures/` |
-| ASSET-06 | Outdoor asset kit for an open-air island: sky panorama, grass/dirt/sand ground tiles, forest and cliff wall faces, tree/bush/rock billboards | Asset Gen | backlog | unclaimed | `gpu-inference` skill "Outdoor areas" · Done when: one set per biome, palette-locked, recipes committed; renderer side is GPL-07 |
+| ASSET-04 | Regenerate Saltwatch mob sprites with `gpu-api.py sprite` (drowned, tide-husk, brine-crawler, wretch). The current `art/generated/sprites/*.png` were made with `/v1/images/generate` at 256×384, where SDXL breaks down: opaque, unpaletted, no creature. They are wired into the atlas (ad3899c) and must be replaced. 3a06f8c replaced them again through `/v1/portraits/generate` (opaque bust crops, no cut-out, no animation): still wrong. Run `asset-recipes.py run group:mobs`, then `install mob:<name> --variant N` per mob | Asset Gen | planned | unclaimed | `art/generated/sprites/`, `scripts/export-sprites.mjs`, `public/sprites/` · Done when: each mob is a 96×96 RGBA sprite with binary alpha, locked to `arborea.gpl`, `--outline "#0e0d0c"`, recipe committed, picked from `--count 3`+ with no edge warning; frames from `--animation idle=2,attack=3,hurt=1 --flash "#d1543c"` (idle0/idle1 become `saltwatch-<mob>-0/-1.png`, attack/hurt added to the atlas anims); `npm run sprites:export` re-run; atlas checked in game |
+| ASSET-05 | Regenerate the six Saltwatch textures with the new texture standard (crisp, bevel, 8-shade ramps, visible dither: the AGA wall look) | Asset Gen | planned | unclaimed | `art/generated/textures/`, `public/textures/` · Done when: `asset-recipes.py run group:textures texture:sky` (sky becomes a 384×128 `--tiling x` strip), seam previews checked, human approves before copying to `public/textures/` |
+| ASSET-06 | Outdoor asset kit for an open-air island: sky panorama, grass/dirt/sand ground tiles, forest and cliff wall faces, tree/bush/rock billboards | Asset Gen | backlog | unclaimed | `gpu-inference` skill "Outdoor areas", `asset-recipes.py run group:outdoor` (wall-forest/wall-cliff must be `--tiling x`; the 74dcfff ones are not) · Done when: one set per biome, palette-locked, recipes committed; renderer side is GPL-07 |
 
 ---
 

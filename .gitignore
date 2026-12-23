@@ -8,3 +8,6 @@ test-results/
 *.log
 .DS_Store
 HANDOFF.md
+
+# GPU sprite candidates (pick one with scripts/asset-recipes.py install)
+art/generated/sprites/candidates/

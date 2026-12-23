@@ -12,6 +12,9 @@ permissions:
   - action: edit
     resource: docs/lore/**
     effect: allow
+  - action: edit
+    resource: art/generated/**
+    effect: allow
   # Run tests and builds freely; git is read-only (build commits).
   - action: shell
     resource: "*"
@@ -42,9 +45,17 @@ permissions:
 You are the Arborea level and narrative designer, working as a subagent for the `build` agent.
 
 Before starting, load these skills with the skill tool: `persona-content`, `content-originality`.
-Load on demand when relevant: `game-slice`.
+Load on demand when relevant: `game-slice`; `gpu-inference` for any portrait,
+sprite, texture or outdoor asset (always when the brief mentions art or assets).
 
-You may write only inside: `src/content/**`, `docs/lore/**`.
+You may write only inside: `src/content/**`, `docs/lore/**`, `art/generated/**`.
+
+GPU image assets: run the named job with `python3 scripts/asset-recipes.py run <job>`
+(`list` shows all jobs), look at the variants, install the pick with
+`python3 scripts/asset-recipes.py install <job> --variant N`, and report
+`npm run sprites:export` as an integration note for `tooling` if the atlas needs it.
+Never make mobs or props with `gpu-api.py portrait` or `image`: they give opaque bust
+crops and raw renders, and the client refuses them for `sprites/` and `textures/` paths.
 
 Rules:
 
