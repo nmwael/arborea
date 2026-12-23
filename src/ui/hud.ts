@@ -68,18 +68,17 @@ function requireElement<T extends HTMLElement>(selector: string): T {
 export function createHud(): HudController {
   const hudEl = requireElement<HTMLElement>("#hud");
 
-  // URL-driven visual look: ?look=a | b | c | ac | f | g | h | i. Anything
-  // else (including absent) leaves the default look untouched — pixel-identical
-  // to before. Look f re-shapes the right side of the HUD into a full-height
-  // panel; looks g/h/i are CSS-only visual variants wrapped in frames; the
-  // default look is unchanged.
+  // URL-driven visual look: ?look=f | g | h | i. Anything else (including
+  // absent) defaults to look g (Cliff & Roque + full right panel), so
+  // no-param and ?look=g are pixel-identical. Look f is the full-height
+  // right-side panel without frame styling; looks g/h/i layer their own frame
+  // styling on top of that same panel. Everything is CSS-driven through
+  // data-look on #hud; there is no per-frame JS.
   const look = new URLSearchParams(location.search).get("look");
-  type HudLook = "a" | "b" | "c" | "ac" | "f" | "g" | "h" | "i";
-  const hudLook: HudLook | null =
-    look === "a" || look === "b" || look === "c" || look === "ac" ||
-    look === "f" || look === "g" || look === "h" || look === "i" ? look : null;
-  if (hudLook) hudEl.dataset.look = hudLook;
-  else hudEl.removeAttribute("data-look");
+  type HudLook = "f" | "g" | "h" | "i";
+  const hudLook: HudLook =
+    look === "f" || look === "g" || look === "h" || look === "i" ? look : "g";
+  hudEl.dataset.look = hudLook;
 
   const areaName = requireElement<HTMLElement>("#area-name");
   const compassReading = requireElement<HTMLElement>("#compass-reading");
