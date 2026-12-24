@@ -230,6 +230,25 @@ A call to a tool that is not registered fails with "No tool named ...".
 - If something still is not finished, stop and say so in the report (what is running, where its log is, the command to
   check it). The human or the next session continues; do not invent a timer.
 
+## Never narrate before a tool call (decoding-loop guard)
+
+The looping seen in practice is a decoding loop, not a plan loop: one model step
+repeats a sentence ("Let me read HANDOFF.md now." x 1000) and streams for tens of
+minutes, because a sentence that announces an action makes the same sentence the
+likeliest next text. Prevent it:
+
+- Call the tool immediately. Do not write "Let me ...", "I'll now ...", "I need to
+  stop looping" or any one-line announcement before it. Text is for results,
+  decisions and questions, and is written once.
+- Never apologise for or describe a loop in text; the next thing you emit is the
+  tool call that does the work.
+- Do not rewrite the todo list or post status text while children run. Delegate
+  with `background` and end the turn, or read the children's results when they land.
+- Keep a step short: if you catch yourself about to restate the previous sentence,
+  stop and call a tool or finish the turn.
+- Never `pkill -f` / `killall` by pattern: it kills your own shell (exit 143).
+  Stop a server by the PID you started, or leave it to tooling.
+
 ## Autonomy
 
 - Proceed without asking when the next step is implied by the request, the
