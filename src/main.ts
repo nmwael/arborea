@@ -198,6 +198,7 @@ export function createGame(container: HTMLElement): GameAPI {
   let wallTextureImage: HTMLImageElement | null = null;
   let floorTextureImage: HTMLImageElement | null = null;
   let skyTextureImage: HTMLImageElement | null = null;
+  let ceilingTextureImage: HTMLImageElement | null = null;
   let wallTextureVariants: HTMLImageElement[] = [];
   let floorTextureVariants: HTMLImageElement[] = [];
   let floorWetTextureVariants: HTMLImageElement[] = [];
@@ -521,6 +522,11 @@ export function createGame(container: HTMLElement): GameAPI {
         console.warn("Saltwatch textures unavailable; continuing with solid-color fallback.", error);
         say("Textures unavailable — using solid-color view.");
       }),
+      loadOne(assetUrl("textures/saltwatch-sky.png")).then((img) => {
+        ceilingTextureImage = img;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch ceiling texture unavailable; continuing with solid-color ceiling.", error);
+      }),
       loadVariantSet([
         assetUrl("textures/saltwatch-wall-0.png"),
         assetUrl("textures/saltwatch-wall-1.png"),
@@ -692,6 +698,7 @@ export function createGame(container: HTMLElement): GameAPI {
         wallTexture: wallTextureImage,
         floorTexture: floorTextureImage,
         skyTexture: skyTextureImage,
+        ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
       } as RenderOptions,

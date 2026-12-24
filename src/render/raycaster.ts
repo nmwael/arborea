@@ -20,6 +20,7 @@ export interface RenderOptions {
   wallTextureVariants?: CanvasImageSource[] | null;
   floorTextureVariants?: CanvasImageSource[] | null;
   skyTexture?: CanvasImageSource | null;
+  ceilingTexture?: CanvasImageSource | null;
   wallTextures?: Record<string, CanvasImageSource | null> | null;
   billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
 }
@@ -47,6 +48,11 @@ function textureSize(tex: CanvasImageSource | null | undefined): { w: number; h:
 function texelX(frac: number, size: number): number {
   const x = Math.floor(frac * size);
   return Math.min(size - 1, Math.max(0, x));
+}
+
+function texelY(frac: number, size: number): number {
+  const y = Math.floor(frac * size);
+  return Math.min(size - 1, Math.max(0, y));
 }
 
 // Deterministic per-cell texture variant index from integer coordinates.
@@ -104,8 +110,10 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const wallTex = options?.wallTexture ?? null;
       const floorTex = options?.floorTexture ?? null;
       const skyTex = options?.skyTexture ?? null;
+      const ceilingTex = options?.ceilingTexture ?? null;
       const floorSize = textureSize(floorTex);
       const skySize = textureSize(skyTex);
+      const ceilingSize = textureSize(ceilingTex);
 
       // Resolves the wall texture for a single column. When `wallTextureVariants`
       // is provided and non-empty a variant is chosen deterministically by hashing
@@ -207,6 +215,41 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           drawImageCalls += 1;
         }
 
+        // Ceiling texture above the wall horizon. Per-row casting mirrors the
+        // floor: each ceiling row is cast to a world-space point interpolated
+        // between the wall hit point (distance `perp` at the wall top) and the
+        // player position (distance 1 at the screen's top edge), then the
+        // ceiling texture UV comes from that point's fractional coordinates.
+        // Drawn over the sky panorama, so a ceiling texture replaces the
+        // sky/gradient in the ceiling area when provided.
+        if (
+          ceilingTex &&
+          ceilingSize.w > 0 &&
+          ceilingSize.h > 0 &&
+          wallTop > 0
+        ) {
+          for (let screenY = 0; screenY < wallTop; screenY += 1) {
+            const currentDist = height / (height - 2 * screenY);
+            const weight = currentDist / perp;
+            const ceilX = weight * hitX + (1.0 - weight) * playerX;
+            const ceilY = weight * hitY + (1.0 - weight) * playerY;
+            const srcX = texelX(ceilX - Math.floor(ceilX), ceilingSize.w);
+            const srcY = texelY(ceilY - Math.floor(ceilY), ceilingSize.h);
+            ctx.drawImage(
+              ceilingTex,
+              srcX,
+              srcY,
+              1,
+              1,
+              stripeX,
+              screenY,
+              stripeWidth,
+              1,
+            );
+            drawImageCalls += 1;
+          }
+        }
+
         // Per-cell wall texture: keyed by the map cell character, falling back
         // to the legacy single wallTexture, then to solid color.
         const cellWallTex = columnWallTex(mapX, mapY);
@@ -278,16 +321,21 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           cellFloorSize.h > 0 &&
           floorTop < height
         ) {
-          const floorU = hitX - Math.floor(hitX);
-          const srcX = texelX(floorU, cellFloorSize.w);
-          const stripHeight = 8;
-          const numStrips = Math.ceil((height - floorTop) / stripHeight);
-          for (let s = 0; s < numStrips; s++) {
-            const screenY = floorTop + s * stripHeight;
-            const drawHeight = Math.min(stripHeight, height - screenY);
-            const distRatio = (screenY - floorTop) / Math.max(height - floorTop, 1);
-            const floorV = Math.floor((1.0 - distRatio) * (cellFloorSize.h - 1));
-            const srcY = Math.max(0, Math.min(cellFloorSize.h - 1, floorV));
+          // Per-row floor casting: the texture UV at each screen row comes from
+          // the world-space floor point at that row, interpolated between the
+          // player position and the wall hit point by distance. The horizon
+          // sits at screen centre, so a row's distance is
+          // `height / (2y - height)`, which equals `perp` exactly at the wall
+          // base (floorTop), keeping the interpolation anchored to the hit
+          // point instead of reusing a single hit-point UV for every row.
+          for (let screenY = floorTop; screenY < height; screenY += 1) {
+            const drawHeight = Math.min(1, height - screenY);
+            const currentDist = height / (2 * screenY - height);
+            const weight = currentDist / perp;
+            const floorX = weight * hitX + (1.0 - weight) * playerX;
+            const floorY = weight * hitY + (1.0 - weight) * playerY;
+            const srcX = texelX(floorX - Math.floor(floorX), cellFloorSize.w);
+            const srcY = texelY(floorY - Math.floor(floorY), cellFloorSize.h);
             ctx.drawImage(
               cellFloorTex,
               srcX,
