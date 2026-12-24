@@ -42,7 +42,8 @@
     "width": 1536,
     "height": 512,
     "guidance_scale": 6.0,
-    "seam_preview": true
+    "seam_preview": true,
+    "roll": []
   },
   "inputs": {
     "seeds": [
