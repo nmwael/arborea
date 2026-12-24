@@ -109,7 +109,7 @@ removes them from this list.
 | ID | Title | System | Status | Owner | Links |
 |----|-------|--------|--------|-------|-------|
 | CNT-01 | Island scenario content (slice.ts) | Content | done | ai | `src/content/lore/slice.ts` |
-| CNT-02 | Character roster (40 companions by island) | Content | backlog | unclaimed | `docs/lore/characters/README.md` |
+| CNT-02 | Character roster (40 companions by island) | Content | done | ai | `docs/lore/characters/README.md`, `docs/lore/characters/*/` (40 companion files across all 10 islands) |
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
 
 ## Asset Generation — GPU (agents when the server is up, else the human on host)
