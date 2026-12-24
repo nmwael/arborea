@@ -21,8 +21,29 @@
     { "action": "shell", "resource": "git clean *", "effect": "deny" },
     { "action": "shell", "resource": "git checkout -- *", "effect": "ask" },
     { "action": "shell", "resource": "git restore *", "effect": "ask" },
-    { "action": "shell", "resource": "rm -rf *", "effect": "ask" }
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    // typescript-mcp's refactoring tools write files directly and would bypass
+    // the path-scoped edit permissions of each persona. Read-only code
+    // intelligence (find_references, get_definitions, get_diagnostics, type
+    // lookups) stays allowed; refactors go through the owning persona's Edit.
+    { "action": "typescript_rename_symbol", "resource": "*", "effect": "deny" },
+    { "action": "typescript_delete_symbol", "resource": "*", "effect": "deny" },
+    { "action": "typescript_move_file", "resource": "*", "effect": "deny" },
+    { "action": "typescript_move_directory", "resource": "*", "effect": "deny" }
   ],
+  // Code intelligence. opencode v2.6.6 accepts "lsp" but does not run language
+  // servers (see opencode.ai/docs/migrate-v1), so semantic navigation and
+  // diagnostics come from the typescript MCP server below instead. The binaries
+  // are installed by .devcontainer/post-create.sh.
+  "lsp": true,
+  "mcp": {
+    "servers": {
+      "typescript": {
+        "type": "local",
+        "command": ["typescript-mcp"]
+      }
+    }
+  },
   // `plan` is built in; give back the read-only explore it lost to the global
   // subagent deny, without overriding its built-in prompt.
   "agents": {
