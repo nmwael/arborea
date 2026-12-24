@@ -66,6 +66,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - `session-handoff` skill and `/handoff` command: a rolling, gitignored `HANDOFF.md` capturing mission, committed/in-flight state, decisions, and next steps, with proactive suggestions to start a fresh session (`/new`) or compact at cluster boundaries and task switches; new sessions resume from `HANDOFF.md` reconciled against git.
 - Global `cli.json` TUI plugin `opencode-subagent-statusline` for live subagent visibility in the OpenCode sidebar, replacing the local `subagent-monitor` plugin.
 
+- Test coverage wired into the verification gate: `scripts/gate.sh` unit step now runs `vitest run --coverage` (`npm run test:coverage`) with coverage thresholds, so `npm test`/`npm run test:coverage` must stay green before commits.
+- Frame-loop performance metrics recording: `PerformanceObserver` long-animation-frame with long-task fallback, `performance.mark`/`measure` around update/render, a 60-entry ring buffer of frame times, a `drawImageCalls` counter from raycaster/sprites, exposed read-only via `window.__arborea.metrics()` (gated behind the `?perf` URL param) for the 16.67 ms @60 Hz frame budget baseline.
+
 ### Changed
 
 - `src/main.ts` refactored from auto-running module to a `createGame(container)` factory; nothing runs at module import; `window.__arborea.snapshot()` kept for BDD backward compatibility.

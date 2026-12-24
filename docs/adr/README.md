@@ -23,5 +23,7 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0015](0015-operational-scripts-written-once.md) | Operational scripts are written once and versioned | Accepted | 2026-12-21 |
 | [0016](0016-thin-delegator-build-agent.md) | Thin-delegator build agent with path-scoped persona subagents | Accepted | 2026-12-22 |
 | [0017](0017-gpu-generated-game-assets.md) | GPU-generated sprites and textures through fixed recipes | Accepted | 2026-12-23 |
+| [0018](0018-vitest-happy-dom-port.md) | Vitest + happy-dom unit layer for discrete game behavior, complementing Playwright-BDD | Accepted | 2026-12-23 |
+| [0019](0019-performance-metrics.md) | Frame-loop performance metrics recording | Accepted | 2026-12-24 |
 
 Template: [0000-template.md](0000-template.md)
