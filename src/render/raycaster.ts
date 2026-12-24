@@ -228,7 +228,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           ceilingSize.h > 0 &&
           wallTop > 0
         ) {
-          const stripHeight = 16;
+          const stripHeight = 8;
           for (let screenY = 0; screenY < wallTop; screenY += stripHeight) {
             const drawHeight = Math.min(stripHeight, wallTop - screenY);
             const currentDist = height / (height - 2 * screenY);
@@ -263,7 +263,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           // wallTop+wallHeight samples the top row.
           const wallU = side === 0 ? hitY : hitX;
           const srcX = texelX(wallU - Math.floor(wallU), cellWallSize.w);
-          const stripHeight = 16;
+          const stripHeight = 4;
           const numStrips = Math.ceil(wallHeight / stripHeight);
           for (let s = 0; s < numStrips; s++) {
             const screenY = wallTop + s * stripHeight;
@@ -330,7 +330,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           // `height / (2y - height)`, which equals `perp` exactly at the wall
           // base (floorTop), keeping the interpolation anchored to the hit
           // point instead of reusing a single hit-point UV for every row.
-          const stripHeight = 32;
+          const stripHeight = 8;
           for (let screenY = floorTop; screenY < height; screenY += stripHeight) {
             const drawHeight = Math.min(stripHeight, height - screenY);
             const currentDist = height / (2 * screenY - height);
