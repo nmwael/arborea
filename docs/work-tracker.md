@@ -111,7 +111,7 @@ removes them from this list.
 | CNT-01 | Island scenario content (slice.ts) | Content | done | ai | `src/content/lore/slice.ts` |
 | CNT-02 | Character roster (40 companions by island) | Content | done | ai | `docs/lore/characters/README.md`, `docs/lore/characters/*/` (40 companion files across all 10 islands) |
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
-| CNT-04 | Generalise island content into per-island JSON data files (maps, mobs/enemies, props/reagents); game begins on Saltwatch | Content | planned | ai | `src/content/islands/*.json`, `src/content/slice.ts` (refactor), `src/main.ts` · Done when: Saltwatch, Thornhollow, and Emberfall island content each live in a per-island JSON file under `src/content/islands/`; raycaster and main.ts load island data from JSON instead of per-island TS constants; game begins on Saltwatch by default; no gameplay stats or timing changed; gate green (unit + bdd + build) · sign-off: visual |
+| CNT-04 | Generalise island content into per-island JSON data files (maps, mobs/enemies, props/reagents); game begins on Saltwatch | Content | in-progress | ai | `src/content/islands/*.json`, `src/content/slice.ts` (refactor), `src/main.ts` · Done when: Saltwatch, Thornhollow, and Emberfall island content each live in a per-island JSON file under `src/content/islands/`; raycaster and main.ts load island data from JSON instead of per-island TS constants; game begins on Saltwatch by default; no gameplay stats or timing changed; gate green (unit + bdd + build) · sign-off: visual |
 
 ## Asset Generation — GPU (agents when the server is up, else the human on host)
 
