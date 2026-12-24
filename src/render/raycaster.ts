@@ -77,6 +77,11 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const rayCount = Math.max(1, Math.floor(width / 2));
       if (zBuffer.length !== rayCount) zBuffer = new Float32Array(rayCount);
 
+      // Per-render-pass draw call counter, reset here and accumulated by the
+      // sprite renderer via the shared `stats` object.
+      let drawImageCalls = 0;
+      if (options?.stats) options.stats.drawImageCalls = 0;
+
       const dirX = Math.cos(dir);
       const dirY = Math.sin(dir);
       const planeScale = Math.tan(FOV / 2);
@@ -186,6 +191,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             stripeWidth,
             wallTop,
           );
+          drawImageCalls += 1;
         }
 
         // Per-cell wall texture: keyed by the map cell character, falling back
@@ -227,6 +233,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               stripeWidth,
               drawHeight,
             );
+            drawImageCalls += 1;
           }
         } else {
           const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
@@ -257,8 +264,15 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               stripeWidth,
               drawHeight,
             );
+            drawImageCalls += 1;
           }
         }
+      }
+
+      // Hand the accumulated raycaster draw count to the sprite renderer so it
+      // continues incrementing the same shared counter for sprite billboards.
+      if (options?.stats) {
+        options.stats.drawImageCalls = drawImageCalls;
       }
 
       // Merge ground-anchored billboard props into the sprite stream so they

@@ -21,6 +21,7 @@ export interface SpriteRenderView {
 
 export interface SpriteRenderStats {
   visibleSprites: string[];
+  drawImageCalls: number;
 }
 
 export interface SpriteRenderer {
@@ -51,7 +52,9 @@ export function createSpriteRenderer(): SpriteRenderer {
 
   return {
     draw(ctx, view, atlas, zBuffer, rayCount, stats) {
-      if (stats) stats.visibleSprites.length = 0;
+      if (stats) {
+        stats.visibleSprites.length = 0;
+      }
       if (view.sprites.length === 0 || view.width <= 0 || view.height <= 0) return;
 
       const dirX = Math.cos(view.dir);
@@ -162,6 +165,7 @@ export function createSpriteRenderer(): SpriteRenderer {
             destHeight,
           );
           drewAny = true;
+          if (stats) stats.drawImageCalls += 1;
         }
 
         if (drewAny && stats) stats.visibleSprites.push(sprite.id);

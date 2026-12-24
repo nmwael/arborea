@@ -64,9 +64,21 @@ export interface ArboreaSnapshot {
   };
 }
 
+export interface PerfSnapshot {
+  frameMs: number;
+  avgFrameMs: number;
+  fps: number;
+  budgetMs: number;
+  budgetMiss: boolean;
+  longFrames: number;
+  updateMs: number;
+  renderMs: number;
+  drawImageCalls: number;
+}
+
 declare global {
   interface Window {
-    __arborea?: { snapshot(): ArboreaSnapshot; advance(seconds: number): void };
+    __arborea?: { snapshot(): ArboreaSnapshot; metrics(): PerfSnapshot; advance(seconds: number): void };
   }
 }
 
@@ -74,6 +86,7 @@ export interface GameAPI {
   start(): Promise<void>;
   dispose(): void;
   snapshot(): ArboreaSnapshot;
+  metrics(): PerfSnapshot;
   keydown(key: string): void;
   setElapsed(seconds: number): void;
   tick(deltaSeconds?: number): void;
@@ -90,7 +103,7 @@ export function createGame(container: HTMLElement): GameAPI {
   const renderer = createRaycasterRenderer();
   const hud = createHud();
   const audio = createAudioEngine();
-  const stats: SpriteRenderStats = { visibleSprites: [] };
+  const stats: SpriteRenderStats = { visibleSprites: [], drawImageCalls: 0 };
 
   let player: PlayerPose = { ...PLAYER_START };
   const sprites: SpriteInstance[] = [...SLICE_SPRITES];
@@ -151,6 +164,37 @@ export function createGame(container: HTMLElement): GameAPI {
   let rafId: number | null = null;
   let lastFrame = 0;
 
+  // Frame-loop performance metrics recording (gated behind ?perf URL param).
+  const perfEnabled = new URLSearchParams(view.location.search ?? "").has("perf");
+  const FRAME_BUDGET_MS = 16.67;
+  const RING_SIZE = 60;
+  const frameRing = new Float64Array(RING_SIZE);
+  let ringIndex = 0;
+  let ringCount = 0;
+  let longFrames = 0;
+  let lastUpdateMs = 0;
+  let lastRenderMs = 0;
+  let lastFrameMs = 0;
+  let perfObserver: PerformanceObserver | null = null;
+
+  if (perfEnabled && typeof PerformanceObserver !== "undefined") {
+    try {
+      perfObserver = new PerformanceObserver((list) => {
+        longFrames += list.getEntries().length;
+      });
+      perfObserver.observe({ entryTypes: ["long-animation-frame"], buffered: true });
+    } catch {
+      // long-animation-frame unsupported; fall back to long-task.
+      try {
+        perfObserver = new PerformanceObserver((list) => {
+          longFrames += list.getEntries().length;
+        });
+        perfObserver.observe({ entryTypes: ["long-task"], buffered: true });
+      } catch {
+        perfObserver = null;
+      }
+    }
+  }
   // Gran Canaria slice map variant selected via ?look= (g/h/i); defaults to SLICE_MAP.
   const look = new URLSearchParams(view.location.search ?? "").get("look");
   const sliceMap = getSliceMap(look);
@@ -436,8 +480,53 @@ export function createGame(container: HTMLElement): GameAPI {
     const deltaSeconds = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
     elapsedSeconds += deltaSeconds;
+
+    if (perfEnabled) {
+      performance.mark("arborea.frame.update.start");
+    }
     update();
+    if (perfEnabled) {
+      performance.mark("arborea.frame.update.end");
+    }
+    if (perfEnabled) {
+      performance.mark("arborea.frame.render.start");
+    }
     render();
+    if (perfEnabled) {
+      performance.mark("arborea.frame.render.end");
+      performance.measure(
+        "arborea.frame.update",
+        "arborea.frame.update.start",
+        "arborea.frame.update.end",
+      );
+      performance.measure(
+        "arborea.frame.render",
+        "arborea.frame.render.start",
+        "arborea.frame.render.end",
+      );
+      const uEntry = performance.getEntriesByName("arborea.frame.update")[0];
+      const rEntry = performance.getEntriesByName("arborea.frame.render")[0];
+      lastUpdateMs = uEntry?.duration ?? 0;
+      lastRenderMs = rEntry?.duration ?? 0;
+      lastFrameMs = lastUpdateMs + lastRenderMs;
+
+      // Fixed-size ring buffer of frame times (allocation-free after init).
+      frameRing[ringIndex] = lastFrameMs;
+      ringIndex = (ringIndex + 1) % RING_SIZE;
+      if (ringCount < RING_SIZE) ringCount += 1;
+
+      let ringSum = 0;
+      for (let i = 0; i < ringCount; i++) ringSum += frameRing[i];
+
+      // Clear per-frame marks/measures so they do not accumulate.
+      performance.clearMarks("arborea.frame.update.start");
+      performance.clearMarks("arborea.frame.update.end");
+      performance.clearMarks("arborea.frame.render.start");
+      performance.clearMarks("arborea.frame.render.end");
+      performance.clearMeasures("arborea.frame.update");
+      performance.clearMeasures("arborea.frame.render");
+    }
+
     rafId = requestAnimationFrame(loop);
   }
 
@@ -747,6 +836,30 @@ export function createGame(container: HTMLElement): GameAPI {
     render();
   }
 
+  function metrics(): PerfSnapshot {
+    const avgFrameMs =
+      ringCount > 0
+        ? (() => {
+            let sum = 0;
+            for (let i = 0; i < ringCount; i++) sum += frameRing[i];
+            return sum / ringCount;
+          })()
+        : 0;
+    const fps = avgFrameMs > 0 ? 1000 / avgFrameMs : 0;
+    return {
+      frameMs: lastFrameMs,
+      avgFrameMs,
+      fps,
+      budgetMs: FRAME_BUDGET_MS,
+      budgetMiss: lastFrameMs > FRAME_BUDGET_MS,
+      longFrames,
+      updateMs: lastUpdateMs,
+      renderMs: lastRenderMs,
+      drawImageCalls: stats.drawImageCalls,
+    };
+  }
+
+  // Backward-compatible debug API for existing Playwright BDD tests.
   // Fast-forward game logic in 50 ms steps (the loop's own delta cap) and
   // render once at the end; rendering every step is slow in headless Chrome.
   function advance(seconds: number) {
@@ -757,8 +870,7 @@ export function createGame(container: HTMLElement): GameAPI {
     render();
   }
 
-  // Backward-compatible debug API for existing Playwright BDD tests.
-  window.__arborea = { snapshot, advance };
+  window.__arborea = { snapshot, metrics, advance };
 
   // Drive the frame loop automatically so the game is in-running after
   // createGame() + start() (or on load) without requiring the player to press
@@ -767,12 +879,16 @@ export function createGame(container: HTMLElement): GameAPI {
   lastFrame = performance.now();
   rafId = requestAnimationFrame(loop);
 
-  return { start, dispose, snapshot, keydown, setElapsed, tick, render };
+  return { start, dispose, snapshot, metrics, keydown, setElapsed, tick, render };
 
   function dispose(): void {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
+    }
+    if (perfObserver !== null) {
+      perfObserver.disconnect();
+      perfObserver = null;
     }
     view.removeEventListener("keydown", domKeydown);
     view.removeEventListener("resize", resize);

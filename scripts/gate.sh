@@ -47,7 +47,7 @@ summary_line() {
 failed=0
 for step in "${steps[@]}"; do
   case "$step" in
-    unit)  cmd=(npm test) ;;
+    unit)  cmd=(npm run test:coverage) ;;
     bdd)   cmd=(npm run test:bdd) ;;
     build) cmd=(npm run build) ;;
   esac

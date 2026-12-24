@@ -63,7 +63,7 @@ describe("sprite billboard renderer", () => {
   it("projects a sprite directly ahead to the centre with floor anchoring", () => {
     const { context, calls } = createFakeContext();
     const renderer = createSpriteRenderer();
-    const stats: SpriteRenderStats = { visibleSprites: [] };
+    const stats: SpriteRenderStats = { visibleSprites: [], drawImageCalls: 0 };
     const zBuffer = new Float32Array(160).fill(10);
     renderer.draw(
       context,
@@ -82,12 +82,13 @@ describe("sprite billboard renderer", () => {
     expect(calls[0].destY).toBe(45);
     expect(calls[0].destHeight).toBe(90);
     expect(stats.visibleSprites).toEqual(["a"]);
+    expect(stats.drawImageCalls).toBe(calls.length);
   });
 
   it("draws nothing when the wall z-buffer is closer than the sprite", () => {
     const { context, calls } = createFakeContext();
     const renderer = createSpriteRenderer();
-    const stats: SpriteRenderStats = { visibleSprites: [] };
+    const stats: SpriteRenderStats = { visibleSprites: [], drawImageCalls: 0 };
     const zBuffer = new Float32Array(160).fill(1);
     renderer.draw(
       context,
@@ -104,7 +105,7 @@ describe("sprite billboard renderer", () => {
   it("clips occluded columns and reports partially visible sprites", () => {
     const { context, calls } = createFakeContext();
     const renderer = createSpriteRenderer();
-    const stats: SpriteRenderStats = { visibleSprites: [] };
+    const stats: SpriteRenderStats = { visibleSprites: [], drawImageCalls: 0 };
     const zBuffer = new Float32Array(160).fill(10);
     zBuffer.fill(1, 0, 80);
     renderer.draw(
