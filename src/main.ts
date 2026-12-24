@@ -24,6 +24,7 @@ import {
   portraitUrl,
 } from "./content/slice";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
+import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
 import { createRaycasterRenderer, type RenderOptions } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
@@ -877,6 +878,28 @@ export function createGame(container: HTMLElement): GameAPI {
       const slot = Number(key) - 1;
       say("No companion in that slot yet.");
       hud.setPartyMember({ slot, ...party[slot] });
+    } else if (key === "j") {
+      const characterId = nextAvailableCompanion(party);
+      if (!characterId) {
+        say("No companions available to recruit.");
+        audio.play("ui:deny");
+        return;
+      }
+      const result = recruitCompanion(characterId, party);
+      if (result) {
+        const { slot, member } = result;
+        hud.setPartyMember({ slot, ...member });
+        const url = companionPortraitUrl(member.characterId);
+        if (url) {
+          hud.setPortraitImage(member.portraitSpriteId, url, slot);
+        }
+        audio.play("ui:confirm");
+        say(`${member.name} joins the party.`);
+      } else {
+        say("No room in the party.");
+        audio.play("ui:deny");
+      }
+      return;
     }
   }
 
