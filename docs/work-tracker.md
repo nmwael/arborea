@@ -78,6 +78,7 @@ removes them from this list.
 | GPL-06 | Raycaster wall/floor texture support + main.ts loadTextures() wiring | Gameplay | done | ai | `src/render/raycaster.ts`, `src/main.ts`, `public/textures/` |
 | GPL-07 | Raycaster outdoor areas: sky panorama above the horizon (scrolls with view angle, wraps), per-cell wall textures (forest/cliff faces next to dungeon walls), ground-anchored billboard props (trees, bushes, rocks) | Gameplay | backlog | unclaimed | `src/render/raycaster.ts`, `src/render/sprites.ts` · Done when: an outdoor test map shows a wrapping sky band, forest wall faces at the edge, grass floor and depth-sorted tree billboards; dungeon maps unchanged · Assets: ASSET-06 |
 | GPL-08 | Saltwatch Canary Islands outdoor map variants (g/h/i) + raycaster outdoor rendering: Gran Canaria-inspired cliffs, roque formations, barranco ravines, pine forests (inspired by Gran Canaria epic landscape, outdoor); sky panorama wraps horizontally; per-cell wall textures (cliff/forest/grass); tree/bush/rock billboards ground-anchored on floor cells (opt-in via `?look=g/h/i`) | Gameplay | done | unclaimed | `src/content/slice.ts`, `src/render/raycaster.ts`, `src/main.ts`, `public/textures/` · sign-off: visual · Done when: three outdoor map variants (60×61 each) behind ?look=g/h/i; sky band wraps with view angle; cliff/forest wall faces render at edges; grass floor with depth-sorted billboard props; default dungeon map unchanged; human picks one variant as default |
+| GPL-09 | Performance metrics recording (PerformanceObserver long-animation-frame, mark/measure ring buffer, drawImage counter) hooked into src/main.ts loop; 16.67ms @60Hz budget; exposed via window.__arborea.metrics behind ?perf | Gameplay | done | ai | `src/main.ts`, `src/render/raycaster.ts`, `src/render/sprites.ts`, `tests/perf.test.ts` · Done when: window.__arborea.metrics() returns PerfSnapshot with frameMs/avgFrameMs/fps/budgetMs/budgetMiss/longFrames/updateMs/renderMs/drawImageCalls; build + coverage green |
 
 ## Islands (docs/lore/islands.md, docs/lore/scenarios/, docs/lore/characters/)
 
@@ -157,6 +158,7 @@ is only for companion faces, never for mobs or props.
 | TOL-04 | gh CLI in devcontainer | Tooling | done | ai | `.devcontainer/Dockerfile` |
 | TOL-05 | Numbered menu + asset generation request scripts | Tooling | done | ai | `scripts/menu.sh`, `scripts/request-asset-gen.sh` |
 | TOL-06 | Web search + devcontainer CLI (lynx, @devcontainers/cli) | Tooling | done | ai | `scripts/web-search.sh`, `.devcontainer/Dockerfile` |
+| TOL-07 | Test coverage wired into verification gate (`test:coverage` script, gate unit step runs `vitest run --coverage`, thresholds in vitest.config.ts) | Tooling | done | ai | `package.json`, `scripts/gate.sh`, `vitest.config.ts` |
 
 ---
 
