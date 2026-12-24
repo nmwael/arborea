@@ -17,6 +17,8 @@ export interface RenderOptions {
   stats?: SpriteRenderStats;
   wallTexture?: CanvasImageSource | null;
   floorTexture?: CanvasImageSource | null;
+  wallTextureVariants?: CanvasImageSource[] | null;
+  floorTextureVariants?: CanvasImageSource[] | null;
   skyTexture?: CanvasImageSource | null;
   wallTextures?: Record<string, CanvasImageSource | null> | null;
   billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
@@ -45,6 +47,13 @@ function textureSize(tex: CanvasImageSource | null | undefined): { w: number; h:
 function texelX(frac: number, size: number): number {
   const x = Math.floor(frac * size);
   return Math.min(size - 1, Math.max(0, x));
+}
+
+// Deterministic per-cell texture variant index from integer coordinates.
+// ((x * 31 + y * 17) % n + n) % n keeps the result in [0, n) even for
+// negative cell coordinates, so the same cell always picks the same variant.
+function variantIndex(x: number, y: number, n: number): number {
+  return ((x * 31 + y * 17) % n + n) % n;
 }
 
 export function createRaycasterRenderer(): RaycasterRenderer {
@@ -98,11 +107,15 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const floorSize = textureSize(floorTex);
       const skySize = textureSize(skyTex);
 
-      // Resolves the wall texture for a single column. When `wallTextures` is
-      // provided the texture is chosen per map cell character; otherwise the
-      // legacy single `wallTexture` is used. Returns null to signal solid
-      // color fallback.
+      // Resolves the wall texture for a single column. When `wallTextureVariants`
+      // is provided and non-empty a variant is chosen deterministically by hashing
+      // the cell coordinates; otherwise the per-cell `wallTextures` lookup
+      // applies, then the legacy single `wallTexture`, then null (solid color).
       function columnWallTex(mapX: number, mapY: number): CanvasImageSource | null {
+        const wallVariants = options?.wallTextureVariants ?? null;
+        if (wallVariants && wallVariants.length > 0) {
+          return wallVariants[variantIndex(mapX, mapY, wallVariants.length)] ?? null;
+        }
         const wallTextures = options?.wallTextures ?? null;
         if (wallTextures) {
           const cell = map[mapY]?.[mapX];
@@ -242,19 +255,41 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         }
 
         const floorTop = wallTop + wallHeight;
-        if (floorTex && floorSize.w > 0 && floorSize.h > 0 && floorTop < height) {
+
+        // Per-cell floor texture variant, hashed from the hit cell. Falls back
+        // to the single `floorTexture`, then to no floor texture (solid color).
+        let cellFloorTex = floorTex;
+        let cellFloorSize = floorSize;
+        const floorVariants = options?.floorTextureVariants;
+        if (floorVariants && floorVariants.length > 0) {
+          const variant =
+            floorVariants[
+              variantIndex(Math.floor(hitX), Math.floor(hitY), floorVariants.length)
+            ];
+          if (variant) {
+            cellFloorTex = variant;
+            cellFloorSize = textureSize(variant);
+          }
+        }
+
+        if (
+          cellFloorTex &&
+          cellFloorSize.w > 0 &&
+          cellFloorSize.h > 0 &&
+          floorTop < height
+        ) {
           const floorU = hitX - Math.floor(hitX);
-          const srcX = texelX(floorU, floorSize.w);
+          const srcX = texelX(floorU, cellFloorSize.w);
           const stripHeight = 8;
           const numStrips = Math.ceil((height - floorTop) / stripHeight);
           for (let s = 0; s < numStrips; s++) {
             const screenY = floorTop + s * stripHeight;
             const drawHeight = Math.min(stripHeight, height - screenY);
             const distRatio = (screenY - floorTop) / Math.max(height - floorTop, 1);
-            const floorV = Math.floor((1.0 - distRatio) * (floorSize.h - 1));
-            const srcY = Math.max(0, Math.min(floorSize.h - 1, floorV));
+            const floorV = Math.floor((1.0 - distRatio) * (cellFloorSize.h - 1));
+            const srcY = Math.max(0, Math.min(cellFloorSize.h - 1, floorV));
             ctx.drawImage(
-              floorTex,
+              cellFloorTex,
               srcX,
               srcY,
               1,

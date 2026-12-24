@@ -24,7 +24,7 @@ import {
   portraitUrl,
 } from "./content/slice";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
-import { createRaycasterRenderer } from "./render/raycaster";
+import { createRaycasterRenderer, type RenderOptions } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
 import { assetUrl } from "./systems/assets";
@@ -198,6 +198,9 @@ export function createGame(container: HTMLElement): GameAPI {
   let wallTextureImage: HTMLImageElement | null = null;
   let floorTextureImage: HTMLImageElement | null = null;
   let skyTextureImage: HTMLImageElement | null = null;
+  let wallTextureVariants: HTMLImageElement[] = [];
+  let floorTextureVariants: HTMLImageElement[] = [];
+  let floorWetTextureVariants: HTMLImageElement[] = [];
 
   let rafId: number | null = null;
   let lastFrame = 0;
@@ -501,13 +504,51 @@ export function createGame(container: HTMLElement): GameAPI {
       return img.decode().then(() => img);
     };
 
-    return Promise.all([loadOne(wallUrl), loadOne(floorUrl)]).then(([wall, floor]) => {
-      wallTextureImage = wall;
-      floorTextureImage = floor;
-    }).catch((error: unknown) => {
-      console.warn("Saltwatch textures unavailable; continuing with solid-color fallback.", error);
-      say("Textures unavailable — using solid-color view.");
-    });
+    // Loads a set of variant URLs, keeping whichever images decode. A single
+    // variant failure never aborts the set; rendering continues with what loaded.
+    const loadVariantSet = (urls: string[]): Promise<HTMLImageElement[]> =>
+      Promise.allSettled(urls.map(loadOne)).then((results) =>
+        results
+          .filter((result): result is PromiseFulfilledResult<HTMLImageElement> => result.status === "fulfilled")
+          .map((result) => result.value),
+      );
+
+    return Promise.all([
+      Promise.all([loadOne(wallUrl), loadOne(floorUrl)]).then(([wall, floor]) => {
+        wallTextureImage = wall;
+        floorTextureImage = floor;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch textures unavailable; continuing with solid-color fallback.", error);
+        say("Textures unavailable — using solid-color view.");
+      }),
+      loadVariantSet([
+        assetUrl("textures/saltwatch-wall-0.png"),
+        assetUrl("textures/saltwatch-wall-1.png"),
+        assetUrl("textures/saltwatch-wall-2.png"),
+        assetUrl("textures/saltwatch-wall-3.png"),
+      ]).then((variants) => {
+        wallTextureVariants = variants;
+      }),
+      loadVariantSet([
+        assetUrl("textures/saltwatch-floor-0.png"),
+        assetUrl("textures/saltwatch-floor-1.png"),
+        assetUrl("textures/saltwatch-floor-2.png"),
+        assetUrl("textures/saltwatch-floor-3.png"),
+      ]).then((variants) => {
+        floorTextureVariants = variants;
+      }),
+      loadVariantSet([
+        assetUrl("textures/saltwatch-floor-wet-0.png"),
+        assetUrl("textures/saltwatch-floor-wet-1.png"),
+        assetUrl("textures/saltwatch-floor-wet-2.png"),
+        assetUrl("textures/saltwatch-floor-wet-3.png"),
+      ]).then((variants) => {
+        floorWetTextureVariants = variants;
+        // Retained for wet-floor variant selection (weather-driven floor swaps);
+        // the raycaster does not consume floor-wet variants yet.
+        void floorWetTextureVariants;
+      }),
+    ]).then(() => undefined);
   }
 
   function loop(now: number) {
@@ -651,7 +692,9 @@ export function createGame(container: HTMLElement): GameAPI {
         wallTexture: wallTextureImage,
         floorTexture: floorTextureImage,
         skyTexture: skyTextureImage,
-      },
+        wallTextureVariants,
+        floorTextureVariants,
+      } as RenderOptions,
     );
   }
 
