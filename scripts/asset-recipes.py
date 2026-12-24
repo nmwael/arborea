@@ -55,10 +55,38 @@ MOBS = {
     "brine-crawler": ("creature", "a large crab-like brine crawler monster, teal chitin shell, two big pincers "
                                   "raised, two bright red eyes on stalks, many jointed legs, low wide body, dark "
                                   "fantasy RPG monster"),
+    # Thornhollow island mobs (laurel forest / briar maze theme)
+    "tibicena": ("creature", "a large shaggy black dog monster with glowing red eyes, a cave-dwelling demon, thick "
+                             "shaggy black fur, standing full body, dark fantasy RPG monster"),
+    "guacancha": ("creature", "a shadowy shape-shifting spirit monster that misleads travelers, a dark misty shifting "
+                              "form with tendrils of mist, full body, dark fantasy RPG monster"),
+    "anaga-witch": ("humanoid", "a regional hag of the laurel forest, an old woman with nature magic, a dark hooded "
+                                "cloak with the hood down so her face is visible, gnarled hands, standing full body, "
+                                "dark fantasy RPG monster"),
+    "briar-guardian": ("creature", "a small quick trickster sprite monster, raven-like and fox-like features, bright "
+                                   "eyes, a quick cunning posture, standing full body, dark fantasy RPG monster"),
+    # Emberfall island mobs (volcanic shoulder theme)
+    "timanfaya-devil": ("creature", "a fire-element elite mob monster, a volcanic demon with a magma body and glowing "
+                                    "cracks, embers drifting off it, standing full body, dark fantasy RPG monster"),
+    "guayota": ("humanoid", "an imposing dark god figure sealed in a volcano, the final boss, a dark god with a "
+                            "visible face, standing full body, dark fantasy RPG monster"),
+    "cinder-wisp": ("creature", "a small fire spirit monster from vent fields, a glowing ember body, quick and "
+                                "fragile, standing full body, dark fantasy RPG monster"),
+    "ash-hound": ("creature", "a shaggy magma hound monster that prowls ash fields, dark red fur, glowing eyes, "
+                              "standing full body, dark fantasy RPG monster"),
 }
 # Per-mob framing: "upper" = large readable face (head and shoulders), default = the whole body.
 MOB_FRAMING: dict[str, str] = {}
-MOB_SEEDS = {"wretch": 4101, "drowned": 4201, "tide-husk": 4301, "brine-crawler": 4401}
+# Output file-name prefix per mob island; defaults to "saltwatch" for the original mobs.
+MOB_PREFIX: dict[str, str] = {
+    "tibicena": "thornhollow", "guacancha": "thornhollow", "anaga-witch": "thornhollow", "briar-guardian": "thornhollow",
+    "timanfaya-devil": "emberfall", "guayota": "emberfall", "cinder-wisp": "emberfall", "ash-hound": "emberfall",
+}
+MOB_SEEDS = {
+    "wretch": 4101, "drowned": 4201, "tide-husk": 4301, "brine-crawler": 4401,
+    "tibicena": 5301, "guacancha": 5302, "anaga-witch": 5303, "briar-guardian": 5304,
+    "timanfaya-devil": 5305, "guayota": 5306, "cinder-wisp": 5307, "ash-hound": 5308,
+}
 
 # --- textures: /v1/textures/generate (crisp, bevel, 8-shade ramps, dither by default) ---------
 # tiling: both = floor/wall tile; x = wraps left/right only (sky panorama, forest/cliff face).
@@ -132,13 +160,16 @@ GROUPS = {
 def job(name: str) -> dict:
     kind, _, key = name.partition(":")
     if kind == "mob" and key in MOBS:
-        out = f"art/generated/sprites/candidates/saltwatch-{key}.png"
+        prefix = MOB_PREFIX.get(key, "saltwatch")
+        out = f"art/generated/sprites/candidates/{prefix}-{key}.png"
         mob_kind, mob_prompt = MOBS[key]
         args = ["sprite", "--kind", mob_kind, "--prompt", mob_prompt, "--seed", str(MOB_SEEDS[key]),
                 "--count", "4", "--size", "96", "--palette-gpl", PALETTE, "--outline", VOID,
                 *(["--framing", MOB_FRAMING[key]] if key in MOB_FRAMING else []),
                 "--animation", "idle=2,attack=3,hurt=1", "--flash", FLASH, "--out", out]
-        return {"args": args, "out": out,"check": lambda: _recipe_endpoint(f"art/generated/sprites/saltwatch-{key}-0.png") == "/v1/sprites/generate",
+        out_stem = Path(out).stem
+        return {"args": args, "out": out,
+                "check": lambda _stem=out_stem: _recipe_endpoint(f"art/generated/sprites/{_stem}-0.png") == "/v1/sprites/generate",
                 "next": f"look at the 3 variants (no edge warning), then: python3 scripts/asset-recipes.py install {name} --variant N"}
     if kind == "texture" and key in TEXTURES:
         prompt, seed, tiling, size = TEXTURES[key]
@@ -296,7 +327,10 @@ def cmd_install(a):
     job(a.job)  # validates the name
     base = "art/generated/" + {"mob": "sprites", "prop": "sprites", "item": "items", "effect": "effects"}[kind]
     cand, dest = ROOT / base / "candidates", ROOT / base
-    pre = "saltwatch-" if kind in ("mob", "prop") else ""
+    if kind == "mob":
+        pre = MOB_PREFIX.get(key, "saltwatch") + "-"
+    else:
+        pre = "saltwatch-" if kind in ("mob", "prop") else ""
     stem = f"{pre}{key}-{a.variant}"
     recipe = cand / f"{pre}{key}.png.recipe.json"
     optional = ("attack", "hurt")
