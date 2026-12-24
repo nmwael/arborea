@@ -2,24 +2,24 @@
 
 ## Product target
 
-A browser dungeon crawler heavily inspired by *Ishar 2: Messenger of Doom*: first-person grid exploration, party management, real-time combat, map discovery, and a dark day/night atmosphere. All art, text, and audio should be original — we borrow mechanics and mood, not names, story, maps, or assets.
+A browser dungeon crawler heavily inspired by _Ishar 2: Messenger of Doom_: first-person grid exploration, party management, real-time combat, map discovery, and a dark day/night atmosphere. All art, text, and audio should be original — we borrow mechanics and mood, not names, story, maps, or assets.
 
 ## OpenCode agents and personas
 
 The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`, ADR 0016). It plans, routes each unit to the subagent that owns the paths, runs the gate, reviews diffs, and commits. It may edit only `HANDOFF.md` and `docs/work-tracker.md`; permissions enforce this. Each persona is a **path-scoped subagent** that loads its `persona-*` skill; edit permissions are hard limits, and children cannot commit, push, or spawn agents.
 
-| Persona | Subagent | Skill | Owns (edit permission) | Responsibility |
-| --- | --- | --- | --- | --- |
-| Director | `build` (primary) | `persona-director` | `HANDOFF.md`, `docs/work-tracker.md` | Scope, route, gate, review, commit |
-| Integrator | `integrator` | `persona-director`, `persona-planner` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` except lore | Wiring, ADRs, changelog, roadmap |
-| Developer | `developer` | `persona-developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**`, `art/generated/effects/**` | Input, movement, collision, state, raycasting, performance |
-| UI | `ui` | `persona-ui` | `src/ui/**`, `src/styles/**`, `index.html`, `art/generated/items/**` | HUD, menus, party panel, accessibility |
-| Content | `content` | `persona-content` | `src/content/**`, `docs/lore/**`, `art/generated/{sprites,textures,portraits}/**` | Maps, encounters, lore, items, dialogue; GPU mobs, props, textures (`gpu-sprites`, `gpu-textures`) |
-| Sound | `sound` | `persona-sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music, mix |
-| QA | `qa` | `persona-qa` | `tests/**`, `e2e/**`, `playwright.config.ts` | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports |
-| Tooling | `tooling` | `persona-tooling` | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Reproducible environment, scripts, agent config |
-| Tier 2 lore | `lore-writer` | `persona-content` | `docs/lore/**`, `src/content/**` | Brief-driven lore batches (cheap pinned NIM model) |
-| Tier 2 docs | `docs-worker` | — | `docs/research/**`, `docs/assets/**`, `docs/plans/**` | Mechanical docs chores (cheap pinned NIM model) |
+| Persona     | Subagent          | Skill                                 | Owns (edit permission)                                                                                   | Responsibility                                                                                     |
+| ----------- | ----------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Director    | `build` (primary) | `persona-director`                    | `HANDOFF.md`, `docs/work-tracker.md`                                                                     | Scope, route, gate, review, commit                                                                 |
+| Integrator  | `integrator`      | `persona-director`, `persona-planner` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` except lore                           | Wiring, ADRs, changelog, roadmap                                                                   |
+| Developer   | `developer`       | `persona-developer`                   | `src/gameplay/**`, `src/systems/**`, `src/render/**`, `art/generated/effects/**`                         | Input, movement, collision, state, raycasting, performance                                         |
+| UI          | `ui`              | `persona-ui`                          | `src/ui/**`, `src/styles/**`, `index.html`, `art/generated/items/**`                                     | HUD, menus, party panel, accessibility                                                             |
+| Content     | `content`         | `persona-content`                     | `src/content/**`, `docs/lore/**`, `art/generated/{sprites,textures,portraits}/**`                        | Maps, encounters, lore, items, dialogue; GPU mobs, props, textures (`gpu-sprites`, `gpu-textures`) |
+| Sound       | `sound`           | `persona-sound`                       | `src/audio/**`, `public/audio/**`                                                                        | Web Audio SFX, ambience, music, mix                                                                |
+| QA          | `qa`              | `persona-qa`                          | `tests/**`, `e2e/**`, `playwright.config.ts`                                                             | Gherkin stories, BDD steps, unit tests, Playwright checks, bug reports                             |
+| Tooling     | `tooling`         | `persona-tooling`                     | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Reproducible environment, scripts, agent config                                                    |
+| Tier 2 lore | `lore-writer`     | `persona-content`                     | `docs/lore/**`, `src/content/**`                                                                         | Brief-driven lore batches (cheap pinned NIM model)                                                 |
+| Tier 2 docs | `docs-worker`     | —                                     | `docs/research/**`, `docs/assets/**`, `docs/plans/**`                                                    | Mechanical docs chores (cheap pinned NIM model)                                                    |
 
 ## Working rules
 
@@ -32,7 +32,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 7. Keep the game keyboard-first and performant: stable frame loop, no per-frame allocations where avoidable.
 8. Every substantive change passes `scripts/gate.sh` (`npm test`, `npm run test:bdd`, `npm run build`, compact output); never weaken a scenario to make it pass.
 9. Report back with: agents used, files touched, exported API, integration notes, and risks.
-10. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text.
+10. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text. This rule only applies to copyrighted things not folklore or lore in general.
 11. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md` (via `integrator`).
 12. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, gate before each commit, never a red tree. Only `build` commits and pushes.
 13. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill (the post-commit hook keeps only a bounded "Recent commits" block in it); suggest `/new` at cluster boundaries and task switches.
