@@ -112,6 +112,7 @@ removes them from this list.
 | CNT-02 | Character roster (40 companions by island) | Content | done | ai | `docs/lore/characters/README.md`, `docs/lore/characters/*/` (40 companion files across all 10 islands) |
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
 | CNT-04 | Generalise island content into per-island JSON data files (maps, mobs/enemies, props/reagents); game begins on Saltwatch | Content | done | ai | `src/content/islands/saltwatch.json`, `src/content/islands/thornhollow.json`, `src/content/islands/emberfall.json`, `src/content/slice.ts` (refactor) · Done when: Saltwatch, Thornhollow, Emberfall island content in per-island JSON; raycaster/main.ts load island data from JSON; gate green · sign-off: visual |
+| CNT-05 | Wire companion recruitment ("j" key) into main.ts — recruit next available companion into first empty party slot, show portrait, confirm/deny audio | Content | done | ai | `src/main.ts`, `src/gameplay/recruitment.ts`, `src/ui/hud.ts` |
 
 ## Asset Generation — GPU (agents when the server is up, else the human on host)
 
