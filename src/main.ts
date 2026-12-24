@@ -3,15 +3,17 @@ import type { IslandScoreName, ScoreName } from "./audio/scores";
 import { createTitle } from "./ui/title";
 import {
   AREA_NAME,
+  AREA_NAME_THORNHOLLOW,
   ENEMIES,
   PARTY,
   PARTY_SLOTS,
-  PICKUP,
   PLAYER_START,
-  SLICE_MAP,
-  getSliceMap,
   SLICE_SPRITES,
+  SLICE_SPRITES_THORNHOLLOW,
   TIME_LABEL,
+  TIME_LABEL_THORNHOLLOW,
+  getSliceMap,
+  getThornhollowMap,
   type PackItem,
   type PartyMember,
   type EffectKind,
@@ -106,12 +108,25 @@ export function createGame(container: HTMLElement): GameAPI {
   const stats: SpriteRenderStats = { visibleSprites: [], drawImageCalls: 0 };
 
   let player: PlayerPose = { ...PLAYER_START };
-  const sprites: SpriteInstance[] = [...SLICE_SPRITES];
+
+  // Island selection via ?island=thornhollow; default (null) is Saltwatch.
+  const island = new URLSearchParams(view.location.search ?? "").get("island");
+  const look = new URLSearchParams(view.location.search ?? "").get("look");
+  const sliceMap = island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
+  const areaName = island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
+  const timeLabel = island === "thornhollow" ? TIME_LABEL_THORNHOLLOW : TIME_LABEL;
+
+  const sprites: SpriteInstance[] =
+    island === "thornhollow" ? [...SLICE_SPRITES_THORNHOLLOW] : [...SLICE_SPRITES];
 
   // Mutable party state (slot 0 filled; the rest empty until companions join).
   const party: PartyMember[] = [...PARTY];
 
   // Enemy combatants tracked for realtime damage, movement, and player attacks.
+  // Saltwatch uses saltwatch.* sprites; Thornhollow uses thornhollow.* sprites.
+  const islandEnemies = island === "thornhollow"
+    ? ENEMIES.filter((e) => e.spriteId.startsWith("thornhollow."))
+    : ENEMIES.filter((e) => e.spriteId.startsWith("saltwatch."));
   const enemies: {
     id: string;
     name: string;
@@ -128,7 +143,7 @@ export function createGame(container: HTMLElement): GameAPI {
     y: number;
     nextDamageAt: number;
     nextMoveAt: number;
-  }[] = ENEMIES.map((def) => {
+  }[] = islandEnemies.map((def) => {
     const sprite = sprites.find((s) => s.id === def.spriteId);
     return {
       id: def.id,
@@ -148,6 +163,12 @@ export function createGame(container: HTMLElement): GameAPI {
       nextMoveAt: 0,
     };
   });
+
+  // Per-island pickup reagent (Saltwatch saltglass vs Thornhollow briar resin).
+  const PICKUP: PackItem =
+    island === "thornhollow"
+      ? { id: "reagent.briar-resin", name: "Briar Resin", quantity: 1 }
+      : { id: "reagent.saltglass", name: "Saltglass", quantity: 1 };
 
   const pack: PackItem[] = [];
   const discovered = new Set<string>();
@@ -195,10 +216,6 @@ export function createGame(container: HTMLElement): GameAPI {
       }
     }
   }
-  // Gran Canaria slice map variant selected via ?look= (g/h/i); defaults to SLICE_MAP.
-  const look = new URLSearchParams(view.location.search ?? "").get("look");
-  const sliceMap = getSliceMap(look);
-
   let overlay: OverlayKind | null = null;
   let message = "";
 
@@ -233,7 +250,7 @@ export function createGame(container: HTMLElement): GameAPI {
       for (let dx = -1; dx <= 1; dx++) {
         const cx = tileX + dx;
         const cy = tileY + dy;
-        if (SLICE_MAP[cy]?.[cx] === undefined) continue;
+        if (sliceMap[cy]?.[cx] === undefined) continue;
         discovered.add(`${cx},${cy}`);
       }
     }
@@ -273,7 +290,7 @@ export function createGame(container: HTMLElement): GameAPI {
 
   function setOverlay(kind: OverlayKind | null) {
     overlay = kind;
-    if (kind === "map") hud.setMap(SLICE_MAP, player.x, player.y, discovered);
+    if (kind === "map") hud.setMap(sliceMap, player.x, player.y, discovered);
     if (kind === "pack") hud.setPackItems(pack);
     hud.showOverlay(kind);
   }
@@ -558,9 +575,9 @@ export function createGame(container: HTMLElement): GameAPI {
         const nextY = enemy.y + stepY;
         // Don't move through walls.
         if (
-          !isWallAt(SLICE_MAP, Math.floor(nextX), Math.floor(nextY)) &&
-          !isWallAt(SLICE_MAP, Math.floor(nextX), Math.floor(enemy.y)) &&
-          !isWallAt(SLICE_MAP, Math.floor(enemy.x), Math.floor(nextY))
+          !isWallAt(sliceMap, Math.floor(nextX), Math.floor(nextY)) &&
+          !isWallAt(sliceMap, Math.floor(nextX), Math.floor(enemy.y)) &&
+          !isWallAt(sliceMap, Math.floor(enemy.x), Math.floor(nextY))
         ) {
           enemy.x = nextX;
           enemy.y = nextY;
@@ -654,8 +671,8 @@ export function createGame(container: HTMLElement): GameAPI {
   title.onPlay(beginRun);
   title.onLoad(beginRun);
 
-  hud.setArea(AREA_NAME);
-  hud.setTime(TIME_LABEL);
+  hud.setArea(areaName);
+  hud.setTime(timeLabel);
   hud.setFacing(player.dir);
   hud.onSoundToggle(toggleSound);
   for (let slot = 0; slot < PARTY_SLOTS; slot++) {
@@ -740,22 +757,22 @@ export function createGame(container: HTMLElement): GameAPI {
       let didMove = false;
       let didTurn = false;
       if (key === "w" || key === "arrowup") {
-        const next = stepForward(SLICE_MAP, player, entities);
+        const next = stepForward(sliceMap, player, entities);
         player.x = next.x;
         player.y = next.y;
         didMove = true;
       } else if (key === "s" || key === "arrowdown") {
-        const next = stepBackward(SLICE_MAP, player, entities);
+        const next = stepBackward(sliceMap, player, entities);
         player.x = next.x;
         player.y = next.y;
         didMove = true;
       } else if (key === "a") {
-        const next = stepStrafeLeft(SLICE_MAP, player, entities);
+        const next = stepStrafeLeft(sliceMap, player, entities);
         player.x = next.x;
         player.y = next.y;
         didMove = true;
       } else if (key === "d") {
-        const next = stepStrafeRight(SLICE_MAP, player, entities);
+        const next = stepStrafeRight(sliceMap, player, entities);
         player.x = next.x;
         player.y = next.y;
         didMove = true;
@@ -802,7 +819,7 @@ export function createGame(container: HTMLElement): GameAPI {
       x: player.x,
       y: player.y,
       dir: player.dir,
-      standingOnFloor: !isWallAt(SLICE_MAP, Math.floor(player.x), Math.floor(player.y)),
+      standingOnFloor: !isWallAt(sliceMap, Math.floor(player.x), Math.floor(player.y)),
       sprites: sprites.map((sprite) => sprite.id),
       visibleSprites: [...stats.visibleSprites],
       pack,

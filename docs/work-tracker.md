@@ -85,7 +85,7 @@ removes them from this list.
 | ID | Title | System | Status | Owner | Links |
 |----|-------|--------|--------|-------|-------|
 | ISL-01 | Saltwatch slice — scenario, landmarks, hazard, reagent | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwatch.md` |
-| ISL-02 | Thornhollow slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/thornhollow.md` |
+| ISL-02 | Thornhollow slice — scenario and content | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/thornhollow.md`, `src/content/slice.ts` (mobs/map/sprites), `src/main.ts` (?island=thornhollow wiring) |
 | ISL-03 | Emberfall slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/emberfall.md` |
 | ISL-04 | Stillmere slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/stillmere.md` |
 | ISL-05 | Bonegate slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/bonegate.md` |

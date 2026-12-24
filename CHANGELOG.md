@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- Island selection via `?island=thornhollow`: the game loads the Thornhollow slice map, sprites, and `thornhollow.*` enemies instead of Saltwatch, with a Briar Resin pickup and a Thornhollow HUD area label; default (`?island=` Saltwatch behavior) unchanged.
 
 - GPU asset recipes: `scripts/asset-recipes.py` holds the exact arborea-gpu command per mob, prop and texture (`list`, `run`, `install`); `/asset-gen` and `request-asset-gen.sh` accept these jobs; `gpu-api.py` refuses portrait/raw-image output for sprites and textures. Contract in `docs/assets/gpu-assets.md` (ADR 0017).
 - Vitest + happy-dom unit layer: discrete BDD scenarios (movement, collision, combat, pack, audio, HUD, title) ported to `tests/game.test.ts` via a `createGame(container)` factory in `src/main.ts`; Playwright-BDD retained for real-time/canvas scenarios (ADR 0018).

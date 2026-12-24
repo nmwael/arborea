@@ -104,6 +104,11 @@ export const PLAYER_SPEED = 20;
 export const AREA_NAME = "Saltwatch";
 export const TIME_LABEL = "00:00";
 
+// Thornhollow is a separate island area; its HUD label is kept distinct so a
+// future island selector can switch area/time text without touching Saltwatch.
+export const AREA_NAME_THORNHOLLOW = "Thornhollow";
+export const TIME_LABEL_THORNHOLLOW = "00:00";
+
 export const PARTY: readonly PartyMember[] = [
   {
     characterId: "wayfarer",
@@ -180,6 +185,69 @@ export const ENEMIES: readonly EnemyDef[] = [
     hp: 20,
     maxHp: 20,
     spriteId: "saltwatch.brine-crawler",
+    meleeReach: 1.3,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 10,
+    damageIntervalSeconds: 4,
+    moveIntervalSeconds: 2,
+  },
+  // Thornhollow — laurel forest / briar maze lair guardians, inspired by
+  // Canarian/Guacan lore (see docs/research/canarian-lore.md).
+  // Tibicena → Tibicena entry: cave-dwelling black dog with red eyes, a
+  // territorial predator that guards hidden lairs and inflicts chill damage.
+  {
+    id: "thornhollow.tibicena",
+    name: "Tibicena",
+    hp: 40,
+    maxHp: 40,
+    spriteId: "thornhollow.tibicena",
+    meleeReach: 1.5,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 16,
+    damageIntervalSeconds: 3,
+    moveIntervalSeconds: 3,
+  },
+  // Guacancha → Guacancha entry: shadowy shape-changing spirit that misleads
+  // travelers; elusive and quick, it applies a navigation confusion debuff.
+  {
+    id: "thornhollow.guacancha",
+    name: "Guacancha",
+    hp: 28,
+    maxHp: 28,
+    spriteId: "thornhollow.guacancha",
+    meleeReach: 1.4,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 12,
+    damageIntervalSeconds: 4,
+    moveIntervalSeconds: 2,
+  },
+  // Anaga Witch → Anaga witches entry: regional hag of the laurel forest, a
+  // lair guardian wielding curses, potions and map secrets through
+  // nature-based magic.
+  {
+    id: "thornhollow.anaga-witch",
+    name: "Anaga Witch",
+    hp: 55,
+    maxHp: 55,
+    spriteId: "thornhollow.anaga-witch",
+    meleeReach: 1.6,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 18,
+    damageIntervalSeconds: 4,
+    moveIntervalSeconds: 4,
+  },
+  // Briar Guardian → Ferinto-inspired mischief sprite: a low-level trickster
+  // of the briar maze that startles travelers and triggers small ambushes.
+  {
+    id: "thornhollow.briar-guardian",
+    name: "Briar Guardian",
+    hp: 22,
+    maxHp: 22,
+    spriteId: "thornhollow.briar-guardian",
     meleeReach: 1.3,
     playerMeleeReach: 1.5,
     playerRangedReach: 6,
@@ -479,6 +547,71 @@ export const SLICE_MAP_I: readonly string[] = [
   "111111111111111111111111111111111111111111111111111111111111",
 ];
 
+// Thornhollow island map: a 60×61 laurel forest / briar maze ("0"=floor,
+// "1"=wall). Winding briar paths, dead-end alcoves, a central still chamber
+// and overgrown sections. Every floor tile is reachable from the entrance.
+export const SLICE_MAP_THORNHOLLOW: readonly string[] = [
+  "1111111111111111111111111111111111111111111111111111111111111",
+  "1000000000011111111111111111111111111111111111111111111111111",
+  "1111111111011111111111111111111111111111111111111111111111111",
+  "1111111111011111111111111111111111111111111111111111111111111",
+  "1111111111000000000000011111111111111111111111111111111111111",
+  "1111111111111111111100011111111111111111111111111111111111111",
+  "1111111111111111111111011111111111111111111111111111111111111",
+  "1111111111111111111111000000000000011111111111111111111111111",
+  "1111111111111111111111111111111111011111111111111111111111111",
+  "1111111111111111111111111111111111011111111111111111111111111",
+  "1111111111111111111111111111111111000000000000011111111111111",
+  "1111111111111111111111111111111111111111111111011111111111111",
+  "1111111111111111111111111111111111111111111111011111111111111",
+  "1111111111111111111111111111110000000000000000011111111111111",
+  "1111111111111111111111111111000111111111111111111111111111111",
+  "1111111111111111111111111111110111111111111111111111111111111",
+  "1111111111111111110000000000000111111111111111111111111111111",
+  "1111111111111111110111111111111111111111111111111111111111111",
+  "1111110000000000000111111111111111111111111111111111111111111",
+  "1111110111111111111111111111111111111111111111111111111111111",
+  "1111110000000000000001111111111111111111111111111111111111111",
+  "1111111111111111111101111111111111111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111100000000000001111111111111111111111111111",
+  "1111111111111111111111111111110111111111111111111111111111111",
+  "1111111111111111111111111111110111111111111111111111111111111",
+  "1111111111111111111111111111110000000000000111111111111111111",
+  "1111111111111111111111111111111111111111000111111111111111111",
+  "1111111111111111111111111111111111111111110000000000000111111",
+  "1111111111111111111111111111111111111111111111111111110111111",
+  "1111111111111111111111111111111111111111111111000000000111111",
+  "1111111111111111111111111111111111111111111111011111111111111",
+  "1111111111111111111111111111111111000000000000011111111111111",
+  "1111111111111111111111111111111111110111111111111111111111111",
+  "1111111111111111111100000000000000011111111111111111111111111",
+  "1111111111111111111101111111111111111111111111111111111111111",
+  "1111111100000000000001111111111111111111111111111111111111111",
+  "1111111101111111111111111111111111111111111111111111111111111",
+  "1100000001111111111111111111111111111111111111111111111111111",
+  "1101111111111111111111111111111111111111111111111111111111111",
+  "1100000000000001111111111111111111111111111111111111111111111",
+  "1111111111111101111111111111111111111111111111111111111111111",
+  "1111111111111100000000000001111111111111111111111111111111111",
+  "1111111111111111111111111101111111111111111111111111111111111",
+  "111111111111111111111111110000000000000111111111111111111111",
+  "1111111111111111111111111111111111111101111111111111111111111",
+  "1111111111111111111111111111111111111100000000000001111111111",
+  "1111111111111111111111111111111111111111111111111101111111111",
+  "1111111111111111111111111111111111111111111111111100000000011",
+  "1111111111111111111111111111111111111111111111111111111111011",
+  "1111111111111111111111111111111111111111111111111111111111011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111111111111111111",
+];
+
 export const SLICE_SPRITES_G: readonly SpriteInstance[] = [
   { id: "saltwatch.wretch", x: 45.5, y: 22.5 },
   { id: "saltwatch.drowned", x: 53.5, y: 30.5 },
@@ -539,6 +672,29 @@ export const SLICE_SPRITES_I: readonly SpriteInstance[] = [
   { id: "prop.salt-cairn", x: 17.5, y: 52.5 },
 ];
 
+// Thornhollow island sprites: the new lair guardians, the briar-resin
+// reagent, and briar maze props placed on reachable floor tiles.
+export const SLICE_SPRITES_THORNHOLLOW: readonly SpriteInstance[] = [
+  // Mobs — territorial predator, shadowy misleader, hag guardian, trickster.
+  { id: "thornhollow.tibicena", x: 21.5, y: 5.5 },
+  { id: "thornhollow.tibicena", x: 30.5, y: 23.5 },
+  { id: "thornhollow.guacancha", x: 15.5, y: 4.5 },
+  { id: "thornhollow.guacancha", x: 38.5, y: 10.5 },
+  { id: "thornhollow.anaga-witch", x: 28.5, y: 27.5 },
+  { id: "thornhollow.briar-guardian", x: 10.5, y: 45.5 },
+  // Reagent.
+  { id: "reagent.briar-resin", x: 3.5, y: 1.5 },
+  { id: "reagent.briar-resin", x: 29.5, y: 25.5 },
+  // Props — overgrown thickets, a copper needle, the sunken still.
+  { id: "prop.briar-thicket", x: 20.5, y: 5.5 },
+  { id: "prop.briar-thicket", x: 29.5, y: 14.5 },
+  { id: "prop.briar-thicket", x: 41.5, y: 32.5 },
+  { id: "prop.briar-thicket", x: 6.5, y: 20.5 },
+  { id: "prop.copper-needle", x: 44.5, y: 10.5 },
+  { id: "prop.copper-needle", x: 14.5, y: 47.5 },
+  { id: "prop.sunken-still", x: 26.5, y: 25.5 },
+];
+
 export function getSliceMap(look: string | null): readonly string[] {
   switch (look) {
     case "g": return SLICE_MAP_G;
@@ -546,4 +702,9 @@ export function getSliceMap(look: string | null): readonly string[] {
     case "i": return SLICE_MAP_I;
     default: return SLICE_MAP;
   }
+}
+
+// Returns the Thornhollow island slice map (60 rows × 61 cols).
+export function getThornhollowMap(): readonly string[] {
+  return SLICE_MAP_THORNHOLLOW;
 }
