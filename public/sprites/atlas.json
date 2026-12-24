@@ -160,10 +160,330 @@
         "h": 96
       }
     },
+    "thornhollow.tibicena#0": {
+      "frame": {
+        "x": 2,
+        "y": 394,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.tibicena#1": {
+      "frame": {
+        "x": 100,
+        "y": 394,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.guacancha#0": {
+      "frame": {
+        "x": 2,
+        "y": 492,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.guacancha#1": {
+      "frame": {
+        "x": 100,
+        "y": 492,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.anaga-witch#0": {
+      "frame": {
+        "x": 2,
+        "y": 590,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.anaga-witch#1": {
+      "frame": {
+        "x": 100,
+        "y": 590,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.briar-guardian#0": {
+      "frame": {
+        "x": 2,
+        "y": 688,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "thornhollow.briar-guardian#1": {
+      "frame": {
+        "x": 100,
+        "y": 688,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.timanfaya-devil#0": {
+      "frame": {
+        "x": 2,
+        "y": 786,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.timanfaya-devil#1": {
+      "frame": {
+        "x": 100,
+        "y": 786,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.guayota#0": {
+      "frame": {
+        "x": 2,
+        "y": 884,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.guayota#1": {
+      "frame": {
+        "x": 100,
+        "y": 884,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.cinder-wisp#0": {
+      "frame": {
+        "x": 2,
+        "y": 982,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.cinder-wisp#1": {
+      "frame": {
+        "x": 100,
+        "y": 982,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.ash-hound#0": {
+      "frame": {
+        "x": 2,
+        "y": 1080,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "emberfall.ash-hound#1": {
+      "frame": {
+        "x": 100,
+        "y": 1080,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
     "reagent.saltglass#0": {
       "frame": {
         "x": 134,
-        "y": 394,
+        "y": 1178,
         "w": 32,
         "h": 32
       },
@@ -183,7 +503,7 @@
     "reagent.saltglass#1": {
       "frame": {
         "x": 168,
-        "y": 394,
+        "y": 1178,
         "w": 32,
         "h": 32
       },
@@ -203,7 +523,7 @@
     "prop.bell-stump#0": {
       "frame": {
         "x": 2,
-        "y": 394,
+        "y": 1178,
         "w": 64,
         "h": 64
       },
@@ -223,7 +543,7 @@
     "ui.portrait.wayfarer#0": {
       "frame": {
         "x": 68,
-        "y": 394,
+        "y": 1178,
         "w": 64,
         "h": 64
       },
@@ -243,7 +563,7 @@
     "ui.glyph.interact#0": {
       "frame": {
         "x": 202,
-        "y": 394,
+        "y": 1178,
         "w": 24,
         "h": 24
       },
@@ -263,7 +583,7 @@
     "ui.glyph.first-aid#0": {
       "frame": {
         "x": 228,
-        "y": 394,
+        "y": 1178,
         "w": 24,
         "h": 24
       },
@@ -283,7 +603,7 @@
     "ui.glyph.map#0": {
       "frame": {
         "x": 2,
-        "y": 460,
+        "y": 1244,
         "w": 24,
         "h": 24
       },
@@ -303,7 +623,7 @@
     "ui.glyph.pack#0": {
       "frame": {
         "x": 28,
-        "y": 460,
+        "y": 1244,
         "w": 24,
         "h": 24
       },
@@ -328,7 +648,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 256,
-      "h": 512
+      "h": 2048
     },
     "scale": "1"
   },
@@ -379,6 +699,110 @@
           "frames": [
             "saltwatch.brine-crawler#0",
             "saltwatch.brine-crawler#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "thornhollow.tibicena": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "thornhollow.tibicena#0",
+            "thornhollow.tibicena#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "thornhollow.guacancha": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "thornhollow.guacancha#0",
+            "thornhollow.guacancha#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "thornhollow.anaga-witch": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "thornhollow.anaga-witch#0",
+            "thornhollow.anaga-witch#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "thornhollow.briar-guardian": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "thornhollow.briar-guardian#0",
+            "thornhollow.briar-guardian#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "emberfall.timanfaya-devil": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "emberfall.timanfaya-devil#0",
+            "emberfall.timanfaya-devil#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "emberfall.guayota": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "emberfall.guayota#0",
+            "emberfall.guayota#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "emberfall.cinder-wisp": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "emberfall.cinder-wisp#0",
+            "emberfall.cinder-wisp#1"
+          ],
+          "fps": 2,
+          "loop": true
+        }
+      }
+    },
+    "emberfall.ash-hound": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "emberfall.ash-hound#0",
+            "emberfall.ash-hound#1"
           ],
           "fps": 2,
           "loop": true
