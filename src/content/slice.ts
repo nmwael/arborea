@@ -109,6 +109,9 @@ export const TIME_LABEL = "00:00";
 export const AREA_NAME_THORNHOLLOW = "Thornhollow";
 export const TIME_LABEL_THORNHOLLOW = "00:00";
 
+export const AREA_NAME_EMBERFALL = "Emberfall";
+export const TIME_LABEL_EMBERFALL = "00:00";
+
 export const PARTY: readonly PartyMember[] = [
   {
     characterId: "wayfarer",
@@ -254,6 +257,68 @@ export const ENEMIES: readonly EnemyDef[] = [
     damage: 10,
     damageIntervalSeconds: 4,
     moveIntervalSeconds: 2,
+  },
+  // Emberfall — volcanic shoulder mobs inspired by Canarian/Guacan lore
+  // (see docs/research/canarian-lore.md).
+  // Devil of Timanfaya → Timanfaya entry: volcanic fire elite that sweeps
+  // the glass stair with high-damage AoE heat and burn.
+  {
+    id: "emberfall.timanfaya-devil",
+    name: "Devil of Timanfaya",
+    hp: 90,
+    maxHp: 90,
+    spriteId: "emberfall.timanfaya-devil",
+    meleeReach: 1.8,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 22,
+    damageIntervalSeconds: 3,
+    moveIntervalSeconds: 4,
+  },
+  // Guayota → Guayota entry: dark god sealed in the volcano, final dungeon
+  // boss; higher hp than other mobs, curse/level-drain/sanity tier.
+  {
+    id: "emberfall.guayota",
+    name: "Guayota",
+    hp: 180,
+    maxHp: 180,
+    spriteId: "emberfall.guayota",
+    meleeReach: 2.0,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 30,
+    damageIntervalSeconds: 4,
+    moveIntervalSeconds: 5,
+  },
+  // Cinder Wisp → vent fields / drowned bells heat concept: a small fire
+  // spirit from the vent fields, quick and fragile.
+  {
+    id: "emberfall.cinder-wisp",
+    name: "Cinder Wisp",
+    hp: 18,
+    maxHp: 18,
+    spriteId: "emberfall.cinder-wisp",
+    meleeReach: 1.4,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 8,
+    damageIntervalSeconds: 4,
+    moveIntervalSeconds: 2,
+  },
+  // Ash Hound → Tibicena/Guayota's black-dog minion concept: a shaggy magma
+  // hound that prowls the ash fields.
+  {
+    id: "emberfall.ash-hound",
+    name: "Ash Hound",
+    hp: 34,
+    maxHp: 34,
+    spriteId: "emberfall.ash-hound",
+    meleeReach: 1.5,
+    playerMeleeReach: 1.5,
+    playerRangedReach: 6,
+    damage: 13,
+    damageIntervalSeconds: 3,
+    moveIntervalSeconds: 3,
   },
 ];
 
@@ -612,6 +677,73 @@ export const SLICE_MAP_THORNHOLLOW: readonly string[] = [
   "1111111111111111111111111111111111111111111111111111111111111",
 ];
 
+// Emberfall island map: a 60×61 volcanic shoulder ("0"=floor, "1"=wall).
+// Black-glass stair climbs the cone past cooling chains and forges
+// half-swallowed by ash, with vent fields and cracked crust. Every floor
+// tile is reachable from the entrance at (1, 1).
+export const SLICE_MAP_EMBERFALL: readonly string[] = [
+  "1111111111111111111111111111111111111111111111111111111111111",
+  "1000000011111111111111111111111111111111111111111111111111111",
+  "1000000011111111111111111111111111111111111111111111111111111",
+  "1000000011111111111111111111111111111111111111111111111111111",
+  "1000000000000000000001111111111111111111111111111111111111111",
+  "1000000000000000000001111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111011111111111111111111111111111111111111111",
+  "1111111111111111111000000000000000011111111111111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111000000000000000000000000001111111111111111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111110000000000000000000000000000000000001111",
+  "1111111111111111111111111111111111111111111111111111111101111",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000010000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111110000000000011",
+  "1111111111111111111111111111111111111111111111111111111111111",
+];
+
 export const SLICE_SPRITES_G: readonly SpriteInstance[] = [
   { id: "saltwatch.wretch", x: 45.5, y: 22.5 },
   { id: "saltwatch.drowned", x: 53.5, y: 30.5 },
@@ -695,6 +827,28 @@ export const SLICE_SPRITES_THORNHOLLOW: readonly SpriteInstance[] = [
   { id: "prop.sunken-still", x: 26.5, y: 25.5 },
 ];
 
+// Emberfall island sprites: the new mobs, cinder salt reagent, and volcanic
+// props placed on reachable floor tiles of SLICE_MAP_EMBERFALL.
+export const SLICE_SPRITES_EMBERFALL: readonly SpriteInstance[] = [
+  // Mobs — vent spirits, ash hound, fire elite, final boss.
+  { id: "emberfall.cinder-wisp", x: 28.5, y: 24.5 },
+  { id: "emberfall.cinder-wisp", x: 34.5, y: 22.5 },
+  { id: "emberfall.ash-hound", x: 42.5, y: 31.5 },
+  { id: "emberfall.timanfaya-devil", x: 56.5, y: 46.5 },
+  { id: "emberfall.guayota", x: 52.5, y: 52.5 },
+  // Reagent — cinder salt scraped from vent crusts.
+  { id: "reagent.cinder-salt", x: 26.5, y: 20.5 },
+  // Props — vent cracks, cooling chains, slag tiles, the open forge.
+  { id: "prop.vent-crack", x: 22.5, y: 21.5 },
+  { id: "prop.vent-crack", x: 38.5, y: 27.5 },
+  { id: "prop.vent-crack", x: 30.5, y: 24.5 },
+  { id: "prop.cooling-chain", x: 28.5, y: 32.5 },
+  { id: "prop.cooling-chain", x: 45.5, y: 32.5 },
+  { id: "prop.slag-tile", x: 50.5, y: 45.5 },
+  { id: "prop.slag-tile", x: 56.5, y: 50.5 },
+  { id: "prop.open-forge", x: 53.5, y: 40.5 },
+];
+
 export function getSliceMap(look: string | null): readonly string[] {
   switch (look) {
     case "g": return SLICE_MAP_G;
@@ -707,4 +861,9 @@ export function getSliceMap(look: string | null): readonly string[] {
 // Returns the Thornhollow island slice map (60 rows × 61 cols).
 export function getThornhollowMap(): readonly string[] {
   return SLICE_MAP_THORNHOLLOW;
+}
+
+// Returns the Emberfall island slice map (60 rows × 61 cols).
+export function getEmberfallMap(): readonly string[] {
+  return SLICE_MAP_EMBERFALL;
 }

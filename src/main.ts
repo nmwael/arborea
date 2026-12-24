@@ -3,15 +3,19 @@ import type { IslandScoreName, ScoreName } from "./audio/scores";
 import { createTitle } from "./ui/title";
 import {
   AREA_NAME,
+  AREA_NAME_EMBERFALL,
   AREA_NAME_THORNHOLLOW,
   ENEMIES,
   PARTY,
   PARTY_SLOTS,
   PLAYER_START,
   SLICE_SPRITES,
+  SLICE_SPRITES_EMBERFALL,
   SLICE_SPRITES_THORNHOLLOW,
   TIME_LABEL,
+  TIME_LABEL_EMBERFALL,
   TIME_LABEL_THORNHOLLOW,
+  getEmberfallMap,
   getSliceMap,
   getThornhollowMap,
   type PackItem,
@@ -109,24 +113,35 @@ export function createGame(container: HTMLElement): GameAPI {
 
   let player: PlayerPose = { ...PLAYER_START };
 
-  // Island selection via ?island=thornhollow; default (null) is Saltwatch.
+  // Island selection via ?island=thornhollow or ?island=emberfall; default (null) is Saltwatch.
   const island = new URLSearchParams(view.location.search ?? "").get("island");
   const look = new URLSearchParams(view.location.search ?? "").get("look");
-  const sliceMap = island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
-  const areaName = island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
-  const timeLabel = island === "thornhollow" ? TIME_LABEL_THORNHOLLOW : TIME_LABEL;
+  const sliceMap =
+    island === "emberfall" ? getEmberfallMap() : island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
+  const areaName =
+    island === "emberfall" ? AREA_NAME_EMBERFALL : island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
+  const timeLabel =
+    island === "emberfall" ? TIME_LABEL_EMBERFALL : island === "thornhollow" ? TIME_LABEL_THORNHOLLOW : TIME_LABEL;
 
   const sprites: SpriteInstance[] =
-    island === "thornhollow" ? [...SLICE_SPRITES_THORNHOLLOW] : [...SLICE_SPRITES];
+    island === "emberfall"
+      ? [...SLICE_SPRITES_EMBERFALL]
+      : island === "thornhollow"
+        ? [...SLICE_SPRITES_THORNHOLLOW]
+        : [...SLICE_SPRITES];
 
   // Mutable party state (slot 0 filled; the rest empty until companions join).
   const party: PartyMember[] = [...PARTY];
 
   // Enemy combatants tracked for realtime damage, movement, and player attacks.
-  // Saltwatch uses saltwatch.* sprites; Thornhollow uses thornhollow.* sprites.
-  const islandEnemies = island === "thornhollow"
-    ? ENEMIES.filter((e) => e.spriteId.startsWith("thornhollow."))
-    : ENEMIES.filter((e) => e.spriteId.startsWith("saltwatch."));
+  // Saltwatch uses saltwatch.* sprites; Thornhollow uses thornhollow.* sprites;
+  // Emberfall uses emberfall.* sprites.
+  const islandEnemies =
+    island === "emberfall"
+      ? ENEMIES.filter((e) => e.spriteId.startsWith("emberfall."))
+      : island === "thornhollow"
+        ? ENEMIES.filter((e) => e.spriteId.startsWith("thornhollow."))
+        : ENEMIES.filter((e) => e.spriteId.startsWith("saltwatch."));
   const enemies: {
     id: string;
     name: string;
@@ -164,11 +179,13 @@ export function createGame(container: HTMLElement): GameAPI {
     };
   });
 
-  // Per-island pickup reagent (Saltwatch saltglass vs Thornhollow briar resin).
+  // Per-island pickup reagent (Saltwatch saltglass vs Thornhollow briar resin vs Emberfall cinder salt).
   const PICKUP: PackItem =
-    island === "thornhollow"
-      ? { id: "reagent.briar-resin", name: "Briar Resin", quantity: 1 }
-      : { id: "reagent.saltglass", name: "Saltglass", quantity: 1 };
+    island === "emberfall"
+      ? { id: "reagent.cinder-salt", name: "Cinder Salt", quantity: 1 }
+      : island === "thornhollow"
+        ? { id: "reagent.briar-resin", name: "Briar Resin", quantity: 1 }
+        : { id: "reagent.saltglass", name: "Saltglass", quantity: 1 };
 
   const pack: PackItem[] = [];
   const discovered = new Set<string>();
