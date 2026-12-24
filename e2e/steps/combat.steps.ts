@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, expect } from "../support/fixtures";
-import { snapshot } from "../support/game";
+import { advance, snapshot } from "../support/game";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -165,7 +165,7 @@ async function waitForEnemyDamage(page: Page, message: string): Promise<void> {
   for (let attempts = 0; attempts < 15; attempts++) {
     const state = await snapshot(page);
     if (state.party[0].hp < state.party[0].maxHp) return;
-    await page.waitForTimeout(1000);
+    await advance(page, 1); // game-time seconds, not wall-clock
   }
   throw new Error(message);
 }
@@ -175,11 +175,11 @@ async function waitForEnemyFallen(page: Page, name: string, message: string): Pr
   // damageIntervalSeconds = 3s, so ~21s of elapsedSeconds). See the note on
   // waitForEnemyDamage for why we poll few times with long sleeps and rely on
   // test.setTimeout() for the wall-clock budget. No assertion is changed.
-  for (let attempts = 0; attempts < 10; attempts++) {
+  for (let attempts = 0; attempts < 40; attempts++) {
     const state = await snapshot(page);
     const member = state.party.find((m) => m.name === name);
     if (member != null && member.hp <= 0) return;
-    await page.waitForTimeout(25000);
+    await advance(page, 1); // game-time seconds, not wall-clock
   }
   throw new Error(message);
 }

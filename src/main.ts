@@ -66,7 +66,7 @@ export interface ArboreaSnapshot {
 
 declare global {
   interface Window {
-    __arborea?: { snapshot(): ArboreaSnapshot };
+    __arborea?: { snapshot(): ArboreaSnapshot; advance(seconds: number): void };
   }
 }
 
@@ -163,10 +163,20 @@ export function createGame(container: HTMLElement): GameAPI {
   const titleScreen = doc.getElementById("title-screen")!;
   const title = createTitle();
 
+  // Optional internal render scale (?renderScale=0.5). The raycaster cost is
+  // per ray and per pixel, so tests use a smaller backing canvas; the canvas
+  // keeps its full CSS size. Default 1 leaves normal play unchanged.
+  const renderScale = (() => {
+    const raw = Number(new URLSearchParams(window.location.search).get("renderScale"));
+    return Number.isFinite(raw) && raw >= 0.1 && raw < 1 ? raw : 1;
+  })();
+  const logicalWidth = () => Math.max(1, Math.floor(window.innerWidth * renderScale));
+  const logicalHeight = () => Math.max(1, Math.floor(window.innerHeight * renderScale));
+
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
+    const dpr = renderScale < 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(logicalWidth() * dpr);
+    canvas.height = Math.floor(logicalHeight() * dpr);
     canvas.style.width = `${window.innerWidth}px`;
     canvas.style.height = `${window.innerHeight}px`;
     ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -503,8 +513,8 @@ export function createGame(container: HTMLElement): GameAPI {
     renderer.render(
       ctx,
       {
-        width: window.innerWidth,
-        height: window.innerHeight,
+        width: logicalWidth(),
+        height: logicalHeight(),
         playerX: player.x,
         playerY: player.y,
         dir: player.dir,
@@ -737,8 +747,18 @@ export function createGame(container: HTMLElement): GameAPI {
     render();
   }
 
+  // Fast-forward game logic in 50 ms steps (the loop's own delta cap) and
+  // render once at the end; rendering every step is slow in headless Chrome.
+  function advance(seconds: number) {
+    for (let t = 0; t < seconds - 1e-9; t += 0.05) {
+      elapsedSeconds += 0.05;
+      update();
+    }
+    render();
+  }
+
   // Backward-compatible debug API for existing Playwright BDD tests.
-  window.__arborea = { snapshot };
+  window.__arborea = { snapshot, advance };
 
   // Drive the frame loop automatically so the game is in-running after
   // createGame() + start() (or on load) without requiring the player to press

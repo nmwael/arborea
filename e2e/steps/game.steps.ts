@@ -8,7 +8,8 @@ Given(
   "I open the Arborea game at {int} by {int}",
   async ({ page }, width: number, height: number) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/");
+    // Half-resolution internal canvas: same layout, ~3x cheaper raycasting.
+    await page.goto("/?renderScale=0.5");
     await expect(page.locator("#game")).toBeVisible();
     await page.waitForFunction(() => Boolean((window as { __arborea?: unknown }).__arborea));
   },
@@ -53,15 +54,21 @@ When("I press {string}", async ({ page }, key: string) => {
 
 When("I walk to the Saltglass shard and interact", async ({ page }) => {
   // Step movement: press W repeatedly until within reach of Saltglass (x=3.5).
-  await expect
-    .poll(async () => {
-      await page.keyboard.press("w");
-      await page.waitForTimeout(100);
-      return (await snapshot(page)).x;
-    },
-    { timeout: 15000, message: "could not reach the Saltglass shard" },
-  )
-    .toBeGreaterThan(2.55);
+  // Each press is followed by an in-page wait for the step to land, so a key
+  // pressed mid-animation is not silently dropped when the machine is busy.
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const before = await snapshot(page);
+    if (before.x > 2.55) break;
+    await page.keyboard.press("w");
+    await page
+      .waitForFunction(
+        (bx) => ((window as { __arborea?: { snapshot(): { x: number } } }).__arborea?.snapshot().x ?? bx) !== bx,
+        before.x,
+        { timeout: 4000 },
+      )
+      .catch(() => undefined);
+  }
+  expect((await snapshot(page)).x, "could not reach the Saltglass shard").toBeGreaterThan(2.55);
   await page.keyboard.press("Space");
 });
 

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { test, expect } from "../support/fixtures";
-import { snapshot, type GameSnapshot } from "../support/game";
+import { advance, snapshot, type GameSnapshot } from "../support/game";
 
 const { Given, When, Then } = createBdd(test);
 
@@ -104,7 +104,7 @@ async function waitForEnemyDamage(page: Page, message: string): Promise<void> {
   for (let attempts = 0; attempts < 15; attempts++) {
     const state = await snapshot(page);
     if (state.party[0].hp < state.party[0].maxHp) return;
-    await page.waitForTimeout(1000);
+    await advance(page, 1); // game-time seconds, not wall-clock
   }
   throw new Error(message);
 }
