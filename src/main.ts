@@ -207,6 +207,7 @@ export function createGame(container: HTMLElement): GameAPI {
   let atlasReady = false;
   let wallTextureImage: Texture | null = null;
   let floorTextureImage: Texture | null = null;
+  let floorGrassImage: Texture | null = null;
   let skyTextureImage: Texture | null = null;
   let ceilingTextureImage: Texture | null = null;
   let wallTextureVariants: Texture[] = [];
@@ -567,6 +568,11 @@ export function createGame(container: HTMLElement): GameAPI {
         console.warn("Saltwatch sky texture unavailable; continuing with solid-color sky.", error);
         say("Sky texture unavailable — using solid-color sky.");
       }),
+      loadOne(assetUrl("textures/saltwatch-ground-grass.png")).then((tex) => {
+        floorGrassImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch grass texture unavailable; continuing with solid-color fallback.", error);
+      }),
       loadVariantSet([
         assetUrl("textures/saltwatch-wall-0.png"),
         assetUrl("textures/saltwatch-wall-1.png"),
@@ -756,6 +762,7 @@ export function createGame(container: HTMLElement): GameAPI {
         ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
+        floorTextures: { g: floorGrassImage },
       },
     );
     // Each frame replaces the stage contents with the raycaster's fresh
