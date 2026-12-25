@@ -51,12 +51,32 @@ interface ProjectedSprite {
 
 export function createSpriteRenderer(): SpriteRenderer {
   const pool: ProjectedSprite[] = [];
+  // Billboard PIXI.Sprite nodes are pooled and reused across draw calls so a
+  // render pass does not allocate a fresh Sprite (and Texture) for every
+  // visible billboard every frame. Texture.frame is read-only in PixiJS v8,
+  // so each distinct frame rect gets one cached Texture shared by all
+  // billboards using that frame — static sprites hit the cache every frame.
+  const billboardPool: Sprite[] = [];
+  const textureCache = new Map<string, Texture>();
+  let container: Container | null = null;
+  let lastAtlas: SpriteAtlas | null = null;
 
   return {
     draw(view, atlas, zBuffer, rayCount, stats) {
-      // PixiJS replaces Canvas2D drawImage: the renderer now builds and returns
-      // a Container of PIXI.Sprite billboards for the caller to composite.
-      const container = new Container();
+      if (atlas !== lastAtlas) {
+        textureCache.clear();
+        lastAtlas = atlas;
+      }
+      if (!container) container = new Container();
+      else {
+        // Reclaim billboard sprites from the previous frame so they can be
+        // reused instead of allocating a fresh Container/Sprite every render.
+        const previous = container.children.slice();
+        container.removeChildren();
+        for (const child of previous) {
+          if (child instanceof Sprite) billboardPool.push(child);
+        }
+      }
       if (stats) {
         stats.visibleSprites = stats.visibleSprites || [];
         stats.visibleSprites.length = 0;
@@ -156,15 +176,28 @@ export function createSpriteRenderer(): SpriteRenderer {
         }
         if (!visible) continue;
 
-        // Texture.frame is read-only in PixiJS v8, so each billboard gets its own
-        // Texture sharing the atlas source but cropped to its resolved frame.
-        const frameTex = new Texture({
-          source: atlas.image.source,
-          frame: new Rectangle(sprite.frame.x, sprite.frame.y, sprite.frame.w, sprite.frame.h),
-        });
-        frameTex.update();
+        // Texture.frame is read-only in PixiJS v8, so a billboard needs a
+        // Texture sharing the atlas source and cropped to its resolved frame.
+        // Cache textures by frame rectangle so static sprites reuse the same
+        // Texture across frames instead of allocating a new one every render.
+        const key = `${sprite.frame.x},${sprite.frame.y},${sprite.frame.w},${sprite.frame.h}`;
+        let frameTex = textureCache.get(key);
+        if (!frameTex) {
+          frameTex = new Texture({
+            source: atlas.image.source,
+            frame: new Rectangle(sprite.frame.x, sprite.frame.y, sprite.frame.w, sprite.frame.h),
+          });
+          frameTex.update();
+          textureCache.set(key, frameTex);
+        }
 
-        const billboard = new Sprite(frameTex);
+        // Reuse a pooled billboard sprite when available, otherwise allocate.
+        let billboard = billboardPool.pop();
+        if (!billboard) {
+          billboard = new Sprite(frameTex);
+        } else {
+          billboard.texture = frameTex;
+        }
         billboard.anchor.x = 0.5;
         billboard.anchor.y = 1;
         billboard.position.x = sprite.screenX;
