@@ -41,6 +41,30 @@ From [PixiJS render loop](https://pixijs.com/8.x/guides/concepts/render-loop): t
 
 Render runs every frame even when idle — a dirty-flag render skip is a known gap in `src/main.ts`. The raycaster allocates `Sprite`/`Texture`/`Rectangle` per column each pass; it is the largest per-frame allocator. Fix candidate: dirty-flag render skip plus strip node reuse.
 
+## Pitfalls that fail silently
+
+- **`new Application()` ignores constructor options.** `app.init()` creates the renderer and is async (`await app.init()`; Arborea: `void app.init()` fire-and-forget). Until resolved, `app.renderer` is `undefined` and `app.canvas`/`app.screen` throw pre-init.
+- **Extension-less or `blob:` URLs need a parser.** `Assets.load({ src, parser: 'texture' })`; without `parser` the result is `null`. Arborea uses `Assets.load<Texture>(url)` for real URLs; object form for blob/API routes.
+- **`Texture.from(url)` / `Sprite.from(url)` read cache only in v8.** `await Assets.load(url)` first; Arborea does this via `Assets.load<Texture>`.
+- **`new Sprite(textureSource)` draws nothing.** Wrap the source: `new Sprite(Texture.from(source))` or `Sprite.from(source)`; pass a `Texture`, never a raw `TextureSource`.
+- **`Texture.frame` is read-only in v8.** A screen strip is a new `Texture` sharing the base source with a `Rectangle` frame; Arborea caches these per frame rectangle.
+- **Top-level `await` fails `vite build`.** Wrap async init in an IIFE; Arborea is compliant (`createGame()` synchronous, `app.init()` fire-and-forget).
+
+## Reference router
+
+| What you touch | Read first | Read when |
+|---|---|---|
+| `Application`, `app.init()`, `renderer`, `canvas`, `screen`, `resizeTo` | `application` | App lifecycle, init options, renderer/canvas/screen access, resize |
+| `Container`, `addChild`, `removeChildren`, `zIndex`, `sortChildren` | `scene-container` | Scene graph, add/remove children, draw order, bounds |
+| `Sprite`, `Texture`, `AnimatedSprite`, billboard frames | `scene-sprite` | Textures vs sources, frames, spritesheets |
+| `Assets.load()`, bundles, spritesheets | `assets` | Loading, `parser` for extension-less/blob URLs, keys |
+| `Ticker`, `onRender`, frame loop | `ticker` | Per-frame logic, delta time, pause |
+| Pointer events, `hitArea`, drag | `events` | `eventMode`, `pointertap`, hit testing, drag |
+| Filters, blend modes | `filters`, `blend-modes` | `BlurFilter`, `DisplacementFilter`, `add`/`multiply`/`screen`/`erase` |
+| `Text`, `BitmapText` | `scene-text` | Dynamic text cost, bitmap fonts, per-frame text |
+| WebGL / WebGPU / Canvas renderer choice | `core-concepts`, `renderers` | Backend selection, `preference` |
+| Performance, teardown, `cacheAsTexture` | `performance` | Draw calls, GC, `destroy` |
+
 ## Sources
 
 - PixiJS v8 docs: https://pixijs.com/8.x/
