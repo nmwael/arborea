@@ -12,6 +12,9 @@ import {
   PLAYER_START,
   SLICE_SPRITES,
   SLICE_SPRITES_EMBERFALL,
+  SLICE_SPRITES_G,
+  SLICE_SPRITES_H,
+  SLICE_SPRITES_I,
   SLICE_SPRITES_THORNHOLLOW,
   TIME_LABEL,
   TIME_LABEL_EMBERFALL,
@@ -129,7 +132,13 @@ export function createGame(container: HTMLElement): GameAPI {
       ? [...SLICE_SPRITES_EMBERFALL]
       : island === "thornhollow"
         ? [...SLICE_SPRITES_THORNHOLLOW]
-        : [...SLICE_SPRITES];
+        : look === "g"
+          ? [...SLICE_SPRITES_G]
+          : look === "h"
+            ? [...SLICE_SPRITES_H]
+            : look === "i"
+              ? [...SLICE_SPRITES_I]
+              : [...SLICE_SPRITES];
 
   // Mutable party state (slot 0 filled; the rest empty until companions join).
   const party: PartyMember[] = [...PARTY];
@@ -278,6 +287,9 @@ export function createGame(container: HTMLElement): GameAPI {
     resolution: Math.min(window.devicePixelRatio || 1, 2),
     antialias: false,
     autoDensity: true,
+    webgl: {
+      preserveDrawingBuffer: true,
+    },
   };
   void app.init(initOptions).catch(() => {
     if (!app) return;
