@@ -11,6 +11,11 @@ export interface PartyMember extends PlayerStats {
   portraitSpriteId: string;
   alive: boolean;
   effect: EffectKind;
+  // Whether the party member can cast resonance magic. Optional here because
+  // companions are recruited from COMPANIONS (src/gameplay/recruitment.ts),
+  // which is wired up separately; the content definitions live under
+  // src/content/lore/characters/ and carry the required flag.
+  canCastResonance?: boolean;
 }
 
 export const PARTY_SLOTS = 5;
@@ -290,9 +295,10 @@ export const PARTY: readonly PartyMember[] = [
     portraitSpriteId: "ui.portrait.wayfarer",
     alive: true,
     effect: "none",
+    canCastResonance: true,
   },
-  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
-  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none", canCastResonance: true },
+  { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none", canCastResonance: true },
   { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
   { characterId: "", name: "", hp: 0, maxHp: 0, portraitSpriteId: "", alive: false, effect: "none" },
 ];

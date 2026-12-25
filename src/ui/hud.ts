@@ -51,6 +51,7 @@ export interface HudController {
     discovered: ReadonlySet<string>,
   ): void;
   setResonanceProgress(progress: number): void;
+  setCastable(slot: number, canCast: boolean): void;
   showOverlay(kind: OverlayKind | null): void;
   activeOverlay(): OverlayKind | null;
   onCommand(handler: (command: HudCommand) => void): void;
@@ -141,6 +142,7 @@ export function createHud(): HudController {
   } | null = null;
   const effectTimers = new Map<number, ReturnType<typeof setTimeout>>();
   let packItemUseHandler: ((id: string) => void) | null = null;
+  const castableBySlot = new Map<number, boolean>();
 
   function renderPack() {
     packList.replaceChildren();
@@ -374,6 +376,9 @@ export function createHud(): HudController {
       resonanceFill.style.width = `${percent}%`;
       resonanceFill.setAttribute("aria-valuenow", String(percent));
       if (currentOverlay === "resonance") renderResonance();
+    },
+    setCastable(slot, canCast) {
+      castableBySlot.set(slot, canCast);
     },
     showOverlay(kind) {
       currentOverlay = kind;

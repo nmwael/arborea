@@ -7,6 +7,7 @@ export interface CompanionDef {
   hp: number;
   maxHp: number;
   portraitSpriteId: string;
+  canCastResonance?: boolean;
 }
 
 // Companion data keyed by characterId. Name/hp/portraitSpriteId live here;
@@ -27,6 +28,7 @@ export const COMPANIONS: Readonly<Record<string, CompanionDef>> = {
     hp: 80,
     maxHp: 80,
     portraitSpriteId: "ui.portrait.edda-vane",
+    canCastResonance: true,
   },
   "saltwatch.ospra-kell": {
     characterId: "saltwatch.ospra-kell",
@@ -34,6 +36,7 @@ export const COMPANIONS: Readonly<Record<string, CompanionDef>> = {
     hp: 70,
     maxHp: 70,
     portraitSpriteId: "ui.portrait.ospra-kell",
+    canCastResonance: true,
   },
   "saltwatch.dain-harrow": {
     characterId: "saltwatch.dain-harrow",
@@ -77,6 +80,7 @@ export function recruitCompanion(
     hp: def.hp,
     maxHp: def.maxHp,
     portraitSpriteId: def.portraitSpriteId,
+    canCastResonance: def.canCastResonance ?? false,
     alive: true,
     effect: "none",
   };

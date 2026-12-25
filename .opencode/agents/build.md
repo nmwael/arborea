@@ -169,10 +169,7 @@ routing, review, and commits.
 
 1. `qa` writes the failing scenario (BDD) or unit test and confirms it fails.
 2. Owner subagent(s) implement until it passes. Independent units with
-   disjoint paths run in parallel (at most 2 at once: the model provider
-   rate-limits per key, and 3+ concurrent subagents produced runs of HTTP 429).
-   If a subagent returns a 429 / "Too Many Requests" error, run `sleep 60` and
-   re-delegate the same brief once; do not fan out more agents to compensate.
+   disjoint paths run in parallel (at most 3 at once).
 3. `integrator` wires exports into `src/main.ts`, updates `CHANGELOG.md`,
    and writes an ADR when a significant decision was made.
 4. You run `scripts/gate.sh`. Red → send the failing summary and log path back

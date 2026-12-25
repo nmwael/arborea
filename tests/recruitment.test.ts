@@ -47,6 +47,7 @@ function expectedMember(def: (typeof COMPANIONS)[string]): PartyMember {
     hp: def.hp,
     maxHp: def.maxHp,
     portraitSpriteId: def.portraitSpriteId,
+    canCastResonance: def.canCastResonance ?? false,
     alive: true,
     effect: "none",
   };
@@ -74,6 +75,7 @@ describe("COMPANIONS registry (Saltwatch companions)", () => {
       hp: 80,
       maxHp: 80,
       portraitSpriteId: "ui.portrait.edda-vane",
+      canCastResonance: true,
     });
   });
 
@@ -84,6 +86,7 @@ describe("COMPANIONS registry (Saltwatch companions)", () => {
       hp: 70,
       maxHp: 70,
       portraitSpriteId: "ui.portrait.ospra-kell",
+      canCastResonance: true,
     });
   });
 

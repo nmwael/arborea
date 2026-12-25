@@ -668,7 +668,10 @@ export function createGame(container: HTMLElement): GameAPI {
     // Resonance casts progress even while an overlay is open, so the cast
     // update runs before the overlay early-return.
     const result = resonance.update(deltaSeconds);
-    if (result?.state === "complete") {
+    // Resonance damage only applies when the party leader can cast resonance
+    // magic; otherwise the complete cast fails silently (no cast bar, no
+    // damage). The rest of update() (overlay check, enemy AI) still runs.
+    if (result?.state === "complete" && party[0].canCastResonance === true) {
       let nearest: (typeof enemies)[number] | undefined;
       let nearestDist = Infinity;
       for (const enemy of enemies) {
@@ -943,7 +946,10 @@ export function createGame(container: HTMLElement): GameAPI {
     }
     if (key === "q") {
       if (resonance.state === "idle") {
+        const canCast = party[0].canCastResonance === true;
+        if (!canCast) return; // silent fail: no overlay, no cast bar, no message
         resonance.startCast("bolt");
+        hud.setCastable(0, canCast);
         hud.showOverlay("resonance");
       } else if (resonance.state === "casting") {
         resonance.cancel();
