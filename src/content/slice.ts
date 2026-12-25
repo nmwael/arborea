@@ -128,6 +128,30 @@ interface IslandJsonSprite {
   y: number;
 }
 
+// Positioned monster spawn. `id` references an entry in `enemies[]`; the
+// island's `sprites[]` array keeps rendering props/decor as before — this is
+// the explicit monster layer so spawns are indicated in map data.
+interface IslandJsonMonster {
+  id: string;
+  x: number;
+  y: number;
+}
+
+// Container / loot entity, positioned like a sprite. `id` is a container
+// template id such as "container.chest" or "container.urn". `loot` is the
+// item id + quantity found inside.
+interface IslandJsonContainerLoot {
+  id: string;
+  quantity: number;
+}
+
+interface IslandJsonContainer {
+  id: string;
+  x: number;
+  y: number;
+  loot: IslandJsonContainerLoot;
+}
+
 interface IslandJsonPickup {
   id: string;
   name: string;
@@ -142,12 +166,21 @@ interface IslandJsonVariant {
 interface IslandJson {
   width: number;
   height: number;
+  // Map grid of cell characters. "0" = default walkable floor, "1" = default
+  // wall (both unchanged). Texture-variant floor cells may use "g" (grass),
+  // "d" (dirt), "s" (stone); every non-"1" cell is walkable. Wall texture
+  // variants can be keyed per cell through the raycaster's wallTextures
+  // lookup once the engine treats the chosen wall char as a wall.
   map: readonly string[];
   areaName: string;
   timeLabel: string;
   pickup: IslandJsonPickup;
   enemies: readonly IslandJsonEnemy[];
   sprites: readonly IslandJsonSprite[];
+  // Explicitly positioned monster spawns (id references enemies[]).
+  monsters?: readonly IslandJsonMonster[];
+  // Positioned chest/loot containers.
+  containers?: readonly IslandJsonContainer[];
   variants?: Record<string, IslandJsonVariant>;
 }
 
