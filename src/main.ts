@@ -264,7 +264,7 @@ export function createGame(container: HTMLElement): GameAPI {
   // renderer lands on the next microtask.
   app = new Application();
   const initOptions = {
-    view: canvas,
+    canvas: canvas,
     width: logicalWidth(),
     height: logicalHeight(),
     resizeTo: window,
