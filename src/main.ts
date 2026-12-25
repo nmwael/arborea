@@ -279,8 +279,11 @@ export function createGame(container: HTMLElement): GameAPI {
     antialias: false,
     autoDensity: true,
   };
-  void app.init({ ...initOptions, preference: "canvas" }).catch((error: unknown) => {
-    console.warn("PixiJS canvas renderer unavailable; rendering disabled.", error);
+  void app.init(initOptions).catch(() => {
+    if (!app) return;
+    void app.init({ ...initOptions, preference: "canvas" }).catch((error: unknown) => {
+      console.warn("PixiJS canvas renderer unavailable; rendering disabled.", error);
+    });
   });
 
   function resize() {
