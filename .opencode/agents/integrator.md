@@ -6,6 +6,10 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  # Scratch space for throwaway files: opencode's own tmp dir, outside the repo.
+  - action: edit
+    resource: /tmp/opencode/**
+    effect: allow
   - action: edit
     resource: src/main.ts
     effect: allow
@@ -43,6 +47,56 @@ permissions:
     effect: allow
   - action: shell
     resource: "git show*"
+    effect: allow
+  # More read-only git forms the blanket `git *` deny would otherwise catch (audit: ~25 denials). Mutating
+  # forms stay denied; in particular `git stash` (push/pop/drop) would destroy other agents' work in the shared tree.
+  - action: shell
+    resource: "git ls-files*"
+    effect: allow
+  - action: shell
+    resource: "git rev-parse*"
+    effect: allow
+  - action: shell
+    resource: "git branch --show-current*"
+    effect: allow
+  - action: shell
+    resource: "git stash list*"
+    effect: allow
+  - action: shell
+    resource: "git reflog"
+    effect: allow
+  - action: shell
+    resource: "git worktree list*"
+    effect: allow
+  - action: shell
+    resource: "git --no-pager diff*"
+    effect: allow
+  - action: shell
+    resource: "git --no-pager log*"
+    effect: allow
+  - action: shell
+    resource: "git --no-pager show*"
+    effect: allow
+  - action: shell
+    resource: "git --no-pager status*"
+    effect: allow
+  - action: shell
+    resource: "git -C * status*"
+    effect: allow
+  - action: shell
+    resource: "git -C * diff*"
+    effect: allow
+  - action: shell
+    resource: "git -C * log*"
+    effect: allow
+  - action: shell
+    resource: "git -C * show*"
+    effect: allow
+  - action: shell
+    resource: "git -C * ls-files*"
+    effect: allow
+  - action: shell
+    resource: "git -C * stash list*"
     effect: allow
   - action: shell
     resource: "rm -rf *"

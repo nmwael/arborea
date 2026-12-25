@@ -22,6 +22,9 @@
     { "action": "shell", "resource": "git checkout -- *", "effect": "ask" },
     { "action": "shell", "resource": "git restore *", "effect": "ask" },
     { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    // The built-in websearch tool needs paid workspace credits and failed on every call (agent-audit). Use
+    // scripts/web-search.sh (the web-search skill) instead.
+    { "action": "websearch", "resource": "*", "effect": "deny" },
     // typescript-mcp's refactoring tools write files directly and would bypass
     // the path-scoped edit permissions of each persona. Read-only code
     // intelligence (find_references, get_definitions, get_diagnostics, type
@@ -40,7 +43,10 @@
     "servers": {
       "typescript": {
         "type": "local",
-        "command": ["typescript-mcp"]
+        "command": ["typescript-mcp"],
+        // Expose the tools directly (typescript_find_references, ...). By default MCP tools sit behind a code-execution
+        // tool the persona agents do not have, so they never saw them (checked with opencode run --agent developer).
+        "codemode": false
       }
     }
   },

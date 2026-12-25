@@ -7,6 +7,10 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  # Scratch space for throwaway files: opencode's own tmp dir, outside the repo.
+  - action: edit
+    resource: /tmp/opencode/**
+    effect: allow
   - action: edit
     resource: HANDOFF.md
     effect: allow
@@ -248,6 +252,14 @@ likeliest next text. Prevent it:
   stop and call a tool or finish the turn.
 - Never `pkill -f` / `killall` by pattern: it kills your own shell (exit 143).
   Stop a server by the PID you started, or leave it to tooling.
+
+## Loop guard (audit-driven)
+
+`/audit` found build sessions with 600 to 1,300 tool calls and no file changed (one read 880M tokens), including the same
+`git diff --stat` run 96 times. So: when the same shell command has run three times in a row with no file changed in between,
+or 40 tool calls pass with no file changed, stop, say what you were waiting for, and ask the human. Do not poll with
+repeated `sleep` + `ps`; run long commands in the foreground with a timeout. Run `scripts/gate.sh` only when no other gate
+is running (it queues behind a running one). Never call `websearch` (it is denied); use the `web-search` skill.
 
 ## Autonomy
 

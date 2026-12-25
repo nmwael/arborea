@@ -23,6 +23,18 @@ LOG_DIR="${GATE_LOG_DIR:-${TMPDIR:-/tmp}/arborea-gate}"
 TAIL="${GATE_TAIL:-40}"
 mkdir -p "$LOG_DIR"
 
+# One gate at a time. BDD runs are CPU-bound: overlapping runs (several agents, the pre-commit hook, VS Code)
+# starve each other into spurious 30 s timeouts. Later callers wait for the lock instead of running in parallel.
+LOCK_FILE="${GATE_LOCK:-${TMPDIR:-/tmp}/arborea-gate.lock}"
+LOCK_WAIT="${GATE_LOCK_WAIT:-900}"
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$LOCK_FILE"
+  if ! flock -n 9; then
+    echo "gate: another gate run holds $LOCK_FILE; waiting up to ${LOCK_WAIT}s..."
+    flock -w "$LOCK_WAIT" 9 || { echo "gate: still locked after ${LOCK_WAIT}s; not running in parallel"; exit 3; }
+  fi
+fi
+
 keep_going=0
 steps=()
 for arg in "$@"; do

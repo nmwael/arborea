@@ -40,6 +40,9 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 15. NIM endpoints are unstable. Do not delegate to an agent whose pinned model is not Healthy (`scripts/nim-models.mjs`); route to its session-model fallback (`lore-writer` → `content`, `docs-worker` → `integrator`). Do not retry against a Jammed endpoint.
 16. VS Code CLI: opening individual files with `code <file>` or `code -r <file>` is fine. Never pass folder/directory paths to the `code` CLI (e.g. `code art/generated`) — that can replace the user's current workspace window. Report directory paths in chat instead.
 17. Scheduling (OpenCode 2.4+ automations) exists only if the tool is registered in the session; use it only when it is in your tool list, and never retry after "No tool named ...". Subagent calls are synchronous (read the report); long commands run in the foreground or write a log that is checked in the same turn. If work is unfinished, say what is running and how to check it.
+18. Loop guard (measured: sessions of 600 to 1,300 tool calls with no file changed, one running the same `git diff --stat` 96 times). Stop and report to the human when the same shell command has run three times in a row without any file changing in between, or when 40 tool calls pass without a file change. Never poll with repeated `sleep` + `ps`/`pgrep`: run the command in the foreground with a timeout, or in the background and read its log once when it is done.
+19. Failed edits: after "Could not find oldString", re-read the region of the file before retrying, and use an anchor of at least three unique lines. Never retry the same `oldString`. A path-permission denial means the work belongs to another persona: hand it over, do not try another tool on the same path.
+20. One gate at a time: run `scripts/gate.sh` (it takes a lock and queues behind a running gate); never start `npm run test:bdd`, `playwright test` or a second gate yourself while one is running. Check with `/audit --section overlap`.
 
 ## Commands
 
@@ -53,6 +56,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 - `/team-review <scope>` — `qa` reviews and reports findings.
 - `/playtest <focus>` — `qa` smoke-tests the browser build with Playwright.
 - `/gate [unit|bdd|build]` — run the verification gate with compact output.
+- `/audit [--days N] [--section ...] [--session id]` — find loops, tool errors, overlapping gate runs and token burn in recent agent sessions (`scripts/agent-audit.py`, reads opencode's own database).
 - `/nim` — live NIM endpoint health and model suggestions per task profile (nimstats.aathil.com).
 - `/adr <decision>` — `integrator` drafts an Architecture Decision Record.
 - `/changelog <change>` — `integrator` updates `CHANGELOG.md`.

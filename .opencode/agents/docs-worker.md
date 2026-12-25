@@ -7,6 +7,10 @@ permissions:
   - action: edit
     resource: "*"
     effect: deny
+  # Scratch space for throwaway files: opencode's own tmp dir, outside the repo.
+  - action: edit
+    resource: /tmp/opencode/**
+    effect: allow
   - action: edit
     resource: docs/research/**
     effect: allow
