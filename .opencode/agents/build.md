@@ -158,7 +158,7 @@ routing, review, and commits.
 | `developer` | `src/gameplay/**`, `src/systems/**`, `src/render/**` | Logic, movement, raycaster, performance |
 | `ui` | `src/ui/**`, `src/styles/**`, `index.html` | HUD, menus, overlays, accessibility |
 | `content` | `src/content/**`, `docs/lore/**`, `art/generated/{sprites,textures,portraits}/**` | Maps, encounters, items, dialogue needing judgment; GPU mobs, props, textures, portraits (`gpu-sprites`, `gpu-textures`) |
-| `sound` | `src/audio/**`, `public/audio/**`, `dev/audio.*` | Web Audio SFX, ambience, music |
+| `sound` | `src/audio/**`, `public/audio/**` | Web Audio SFX, ambience, music |
 | `tooling` | `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, package/ts/vite/vitest config, `.gitignore` | Environment, scripts, agent config |
 | `integrator` | `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` (not lore) | Wiring exports, ADRs, changelog, roadmap |
 | `lore-writer` | `docs/lore/**`, `src/content/**` (cheap model) | Tier 2: brief-driven lore batches |

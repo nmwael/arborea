@@ -138,6 +138,18 @@
       </div>
     </section>
 
+    <section class="overlay" id="resonance-overlay" hidden aria-label="Resonance" role="dialog" aria-modal="true">
+      <div class="overlay-panel">
+        <header class="overlay-header">
+          <span class="overlay-title">Resonance</span>
+          <span class="overlay-hint">Q to cancel</span>
+        </header>
+        <div class="cast-bar" id="resonance-bar">
+          <div class="cast-bar-fill" id="resonance-fill" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+        </div>
+      </div>
+    </section>
+
     <script type="module">
       import { createGame } from "/src/main.ts";
       document.addEventListener("DOMContentLoaded", () => {

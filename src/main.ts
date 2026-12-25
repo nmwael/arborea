@@ -29,6 +29,7 @@ import {
 } from "./content/slice";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
+import { createResonance } from "./gameplay/resonance";
 import { createRaycasterRenderer } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
@@ -259,6 +260,9 @@ export function createGame(container: HTMLElement): GameAPI {
   }
   let overlay: OverlayKind | null = null;
   let message = "";
+
+  const resonance = createResonance();
+  let resonanceProgress = 0;
 
   const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
@@ -614,14 +618,14 @@ export function createGame(container: HTMLElement): GameAPI {
     if (perfEnabled) {
       performance.mark("arborea.frame.update.start");
     }
-    update();
+    update(deltaSeconds);
     if (perfEnabled) {
       performance.mark("arborea.frame.update.end");
     }
     if (perfEnabled) {
       performance.mark("arborea.frame.render.start");
     }
-    render();
+    render(deltaSeconds);
     if (perfEnabled) {
       performance.mark("arborea.frame.render.end");
       performance.measure(
@@ -660,7 +664,48 @@ export function createGame(container: HTMLElement): GameAPI {
     rafId = requestAnimationFrame(loop);
   }
 
-  function update() {
+  function update(deltaSeconds: number) {
+    // Resonance casts progress even while an overlay is open, so the cast
+    // update runs before the overlay early-return.
+    const result = resonance.update(deltaSeconds);
+    if (result?.state === "complete") {
+      let nearest: (typeof enemies)[number] | undefined;
+      let nearestDist = Infinity;
+      for (const enemy of enemies) {
+        if (!enemy.alive) continue;
+        const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
+        if (dist <= result.spell.range && dist < nearestDist) {
+          nearest = enemy;
+          nearestDist = dist;
+        }
+      }
+      if (nearest) {
+        const damage = result.spell.damage;
+        nearest.hp = Math.max(0, nearest.hp - damage);
+        audio.play("resonance:hit");
+        say(`You strike the ${nearest.name} for ${damage}.`);
+        hud.setEnemy({
+          id: nearest.id,
+          name: nearest.name,
+          hp: nearest.hp,
+          maxHp: nearest.maxHp,
+          alive: nearest.alive,
+          x: nearest.x,
+          y: nearest.y,
+        });
+        dirty = true;
+        if (nearest.hp <= 0) {
+          nearest.alive = false;
+          const enemyIndex = enemies.indexOf(nearest);
+          if (enemyIndex >= 0) enemies.splice(enemyIndex, 1);
+          const spriteIndex = sprites.findIndex((s) => s.id === nearest.id);
+          if (spriteIndex >= 0) sprites.splice(spriteIndex, 1);
+          dirty = true;
+          say(`The ${nearest.name} falls.`);
+        }
+      }
+    }
+
     if (overlay !== null) return;
     // Movement is now discrete and driven by keydown presses (one tile or one
     // turn per press). The frame loop only drives the realtime enemy damage
@@ -729,11 +774,21 @@ export function createGame(container: HTMLElement): GameAPI {
     }
   }
 
-  function render() {
+  function render(deltaSeconds: number = 0) {
     // Abort until the PixiJS Application/renderer is initialised
     // (Application.init() resolves on a later microtask; test environments
     // may never initialise it).
     if (!app?.renderer) return;
+
+    // Resonance cast bar: ticks every frame while casting so the progress
+    // overlay animates even on frames where nothing else changed. Resets to
+    // 0 when not casting.
+    if (resonance.state === "casting") {
+      resonanceProgress = Math.min(1, resonanceProgress + deltaSeconds / 1.0);
+      hud.setResonanceProgress(resonanceProgress);
+    } else {
+      resonanceProgress = 0;
+    }
 
     // Skip redundant repaints while nothing changed since the last paint.
     // The dirty flag is set by every state-change site (movement, turns,
@@ -886,6 +941,16 @@ export function createGame(container: HTMLElement): GameAPI {
       toggleSound();
       return;
     }
+    if (key === "q") {
+      if (resonance.state === "idle") {
+        resonance.startCast("bolt");
+        hud.showOverlay("resonance");
+      } else if (resonance.state === "casting") {
+        resonance.cancel();
+        hud.showOverlay(null);
+      }
+      return;
+    }
     if (overlay !== null) {
       if (key === " " || key === "enter") setOverlay(null);
       return;
@@ -1024,8 +1089,8 @@ export function createGame(container: HTMLElement): GameAPI {
 
   function tick(deltaSeconds: number = 1 / 60) {
     elapsedSeconds += deltaSeconds;
-    update();
-    render();
+    update(deltaSeconds);
+    render(deltaSeconds);
   }
 
   function metrics(): PerfSnapshot {
@@ -1057,9 +1122,9 @@ export function createGame(container: HTMLElement): GameAPI {
   function advance(seconds: number) {
     for (let t = 0; t < seconds - 1e-9; t += 0.05) {
       elapsedSeconds += 0.05;
-      update();
+      update(0.05);
     }
-    render();
+    render(0.05);
   }
 
   window.__arborea = { snapshot, metrics, advance };

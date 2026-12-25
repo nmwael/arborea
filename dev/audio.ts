@@ -20,6 +20,8 @@ const EVENT_DESCRIPTIONS: Record<AudioEventName, string> = {
   "combat:hit": "Generic impact thud for a landed blow.",
   "combat:block": "Generic parry or shield clank.",
   "combat:fall": "Generic collapse for a defeated combatant.",
+  "resonance:cast": "Mystical energy gathering for a spell cast.",
+  "resonance:hit": "Arcane impact on a struck target.",
 };
 
 function requireElement<T extends HTMLElement>(selector: string): T {

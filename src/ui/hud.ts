@@ -4,7 +4,7 @@ import type { PackItem } from "../content/slice";
 export type EffectKind = "none" | "damage" | "heal" | "fallen";
 
 export type HudCommand = "interact" | "attack" | "ranged" | "first-aid" | "map" | "pack";
-export type OverlayKind = "map" | "pack";
+export type OverlayKind = "map" | "pack" | "resonance";
 
 export interface SoundState {
   muted: boolean;
@@ -50,6 +50,7 @@ export interface HudController {
     playerY: number,
     discovered: ReadonlySet<string>,
   ): void;
+  setResonanceProgress(progress: number): void;
   showOverlay(kind: OverlayKind | null): void;
   activeOverlay(): OverlayKind | null;
   onCommand(handler: (command: HudCommand) => void): void;
@@ -100,6 +101,8 @@ export function createHud(): HudController {
   const packOverlay = requireElement<HTMLElement>("#pack-overlay");
   const mapGrid = requireElement<HTMLElement>("#map-grid");
   const packList = requireElement<HTMLElement>("#pack-list");
+  const resonanceOverlay = requireElement<HTMLElement>("#resonance-overlay");
+  const resonanceFill = requireElement<HTMLElement>("#resonance-fill");
   const portrait = requireElement<HTMLElement>(".portrait[data-portrait]");
 
   const partySlots = new Map<number, HTMLElement>();
@@ -188,6 +191,11 @@ export function createHud(): HudController {
       }
     }
     mapGrid.replaceChildren(fragment);
+  }
+
+  function renderResonance() {
+    // Resonance magic system: no visible progress rendering in this slice.
+    // Called when resonance progress updates while the resonance overlay is open.
   }
 
   function showDamageNumber(slot: number, amount: number) {
@@ -361,12 +369,20 @@ export function createHud(): HudController {
       mapState = { map, playerX, playerY, discovered };
       if (currentOverlay === "map") renderMap();
     },
+    setResonanceProgress(progress: number) {
+      const percent = Math.round(progress * 100);
+      resonanceFill.style.width = `${percent}%`;
+      resonanceFill.setAttribute("aria-valuenow", String(percent));
+      if (currentOverlay === "resonance") renderResonance();
+    },
     showOverlay(kind) {
       currentOverlay = kind;
       mapOverlay.hidden = kind !== "map";
       packOverlay.hidden = kind !== "pack";
+      resonanceOverlay.hidden = kind !== "resonance";
       if (kind === "map") renderMap();
       if (kind === "pack") renderPack();
+      if (kind === "resonance") renderResonance();
     },
     activeOverlay() {
       return currentOverlay;

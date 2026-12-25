@@ -35,6 +35,8 @@ export const AUDIO_EVENTS = [
   "combat:hit",
   "combat:block",
   "combat:fall",
+  "resonance:cast",
+  "resonance:hit",
 ] as const;
 
 export type AudioEventName = (typeof AUDIO_EVENTS)[number];
@@ -114,6 +116,19 @@ export const EVENT_SPECS: Record<AudioEventName, AudioEventSpec> = {
       gain: 0.1,
       filter: { type: "lowpass", frequency: 240, q: 0.6 },
     },
+  },
+  "resonance:cast": {
+    tones: [
+      { wave: "sine", frequency: 440, duration: 0.15, gain: 0.15 },
+      { wave: "sine", frequency: 554, duration: 0.15, gain: 0.15 },
+      { wave: "sine", frequency: 659, duration: 0.2, gain: 0.18 },
+    ],
+  },
+  "resonance:hit": {
+    tones: [
+      { wave: "sine", frequency: 220, duration: 0.2, gain: 0.3 },
+      { wave: "sine", frequency: 110, endFrequency: 80, duration: 0.3, gain: 0.25 },
+    ],
   },
 };
 

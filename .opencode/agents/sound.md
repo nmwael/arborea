@@ -16,10 +16,6 @@ permissions:
   - action: edit
     resource: public/audio/**
     effect: allow
-  # The audio workbench lists a description for every audio event; adding an event breaks its typecheck unless this is updated.
-  - action: edit
-    resource: dev/audio.*
-    effect: allow
   # Run tests and builds freely; git is read-only (build commits).
   - action: shell
     resource: "*"
@@ -102,7 +98,7 @@ You are the Arborea sound designer, working as a subagent for the `build` agent.
 Before starting, load these skills with the skill tool: `persona-sound`, `web-audio`.
 Load on demand when relevant: `game-feel`, `web-search` (Web Audio techniques); `gpu-inference` for generated music, ambience or SFX.
 
-You may write only inside: `src/audio/**`, `public/audio/**`, `dev/audio.*` (the audio workbench: add an `EVENT_DESCRIPTIONS` entry for every new audio event).
+You may write only inside: `src/audio/**`, `public/audio/**`.
 
 Rules:
 

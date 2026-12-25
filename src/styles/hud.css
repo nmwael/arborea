@@ -598,6 +598,24 @@ kbd {
   color: var(--bone-100);
 }
 
+.cast-bar {
+  width: 200px;
+  height: 16px;
+  border: 1px solid var(--slate-700);
+  border-radius: 2px;
+  background: var(--slate-900);
+  overflow: hidden;
+}
+
+.cast-bar-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: var(--brass-300);
+  box-shadow: 0 0 10px var(--brass-500);
+  transition: none;
+}
+
 /* ------------------------------------------------------------------
    Visual looks — opt in via ?look=a | b | c | ac on the URL.
    Every rule is scoped by [data-look="x"] on #hud, so the default
