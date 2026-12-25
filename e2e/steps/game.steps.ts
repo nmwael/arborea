@@ -136,30 +136,49 @@ Then("the canvas shows sprite colours in the viewport", async ({ page }) => {
   const hits = await page.evaluate(() => {
     const canvas = document.querySelector<HTMLCanvasElement>("#game");
     if (!canvas) return 0;
-    const context = canvas.getContext("2d");
-    if (!context) return 0;
-    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+
     const targets = [
       [168, 130, 58],
       [214, 178, 94],
       [79, 133, 133],
       [199, 224, 216],
     ];
-    let count = 0;
-    for (let index = 0; index < data.length; index += 4) {
-      if (data[index + 3] < 255) continue;
-      for (const [red, green, blue] of targets) {
-        if (
-          Math.abs(data[index] - red) <= 2 &&
-          Math.abs(data[index + 1] - green) <= 2 &&
-          Math.abs(data[index + 2] - blue) <= 2
-        ) {
-          count += 1;
-          break;
+
+    const countHits = (data: Uint8ClampedArray | Uint8Array): number => {
+      let count = 0;
+      for (let index = 0; index < data.length; index += 4) {
+        if (data[index + 3] < 255) continue;
+        for (const [red, green, blue] of targets) {
+          if (
+            Math.abs(data[index] - red) <= 2 &&
+            Math.abs(data[index + 1] - green) <= 2 &&
+            Math.abs(data[index + 2] - blue) <= 2
+          ) {
+            count += 1;
+            break;
+          }
         }
       }
+      return count;
+    };
+
+    // Canvas 2D renderer: read the bitmap directly. Kept first so this step
+    // still passes if the canvas is rendered with the Canvas 2D fallback.
+    const context2d = canvas.getContext("2d");
+    if (context2d) {
+      const data = context2d.getImageData(0, 0, canvas.width, canvas.height).data;
+      return countHits(data);
     }
-    return count;
+
+    // PixiJS binds WebGL to #game, so getContext("2d") returns null. Read the
+    // WebGL framebuffer instead when 2D is unavailable.
+    const gl = canvas.getContext("webgl") || canvas.getContext("webgl2");
+    if (!gl) return 0;
+    const width = gl.drawingBufferWidth;
+    const height = gl.drawingBufferHeight;
+    const pixels = new Uint8Array(width * height * 4);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    return countHits(pixels);
   });
   expect(hits).toBeGreaterThan(20);
 });

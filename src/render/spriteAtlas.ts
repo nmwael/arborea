@@ -1,4 +1,5 @@
 import { assetUrl } from "../systems/assets";
+import { Assets, Texture } from "pixi.js";
 
 export interface SpriteFrameRect {
   x: number;
@@ -19,7 +20,7 @@ export interface SpriteDef {
 }
 
 export interface SpriteAtlas {
-  image: CanvasImageSource;
+  image: Texture;
   frames: Record<string, SpriteFrameRect>;
   sprites: Record<string, SpriteDef>;
 }
@@ -115,9 +116,6 @@ export async function loadSpriteAtlas(baseUrl: string = assetUrl("sprites/")): P
   const response = await fetch(`${baseUrl}atlas.json`);
   if (!response.ok) throw new Error(`Sprite atlas manifest request failed: ${response.status}`);
   const parsed = parseAtlasManifest(await response.json());
-  const image = new Image();
-  image.decoding = "async";
-  image.src = `${baseUrl}${parsed.imageName}`;
-  await image.decode();
+  const image = await Assets.load(`${baseUrl}${parsed.imageName}`);
   return { image, frames: parsed.frames, sprites: parsed.sprites };
 }

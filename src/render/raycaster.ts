@@ -1,3 +1,5 @@
+import { Container, Rectangle, Sprite, Texture } from "pixi.js";
+
 import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
 import type { SpriteAtlas } from "./spriteAtlas";
 
@@ -15,18 +17,18 @@ export interface RaycasterView {
 export interface RenderOptions {
   atlas?: SpriteAtlas | null;
   stats?: SpriteRenderStats;
-  wallTexture?: CanvasImageSource | null;
-  floorTexture?: CanvasImageSource | null;
-  wallTextureVariants?: CanvasImageSource[] | null;
-  floorTextureVariants?: CanvasImageSource[] | null;
-  skyTexture?: CanvasImageSource | null;
-  ceilingTexture?: CanvasImageSource | null;
-  wallTextures?: Record<string, CanvasImageSource | null> | null;
+  wallTexture?: Texture | null;
+  floorTexture?: Texture | null;
+  wallTextureVariants?: Texture[] | null;
+  floorTextureVariants?: Texture[] | null;
+  skyTexture?: Texture | null;
+  ceilingTexture?: Texture | null;
+  wallTextures?: Record<string, Texture | null> | null;
   billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
 }
 
 export interface RaycasterRenderer {
-  render(ctx: CanvasRenderingContext2D, view: RaycasterView, options?: RenderOptions): void;
+  render(view: RaycasterView, options?: RenderOptions): Container;
 }
 
 const FOV = Math.PI / 3;
@@ -39,10 +41,9 @@ function isWall(map: readonly string[], x: number, y: number): boolean {
   return cell === undefined || cell === "1";
 }
 
-function textureSize(tex: CanvasImageSource | null | undefined): { w: number; h: number } {
+function textureSize(tex: Texture | null | undefined): { w: number; h: number } {
   if (!tex) return { w: 0, h: 0 };
-  const el = tex as unknown as { width?: number; height?: number };
-  return { w: el.width ?? 0, h: el.height ?? 0 };
+  return { w: tex.source.width, h: tex.source.height };
 }
 
 function texelX(frac: number, size: number): number {
@@ -62,38 +63,32 @@ function variantIndex(x: number, y: number, n: number): number {
   return ((x * 31 + y * 17) % n + n) % n;
 }
 
+// PixiJS v8 makes Texture.frame readonly, so a 1px strip slice is produced by
+// creating a new Texture that shares the base texture source but is cropped to
+// the strip's frame rectangle.
+function stripTexture(source: Texture["source"], frameX: number, frameY: number): Texture {
+  const texture = new Texture({
+    source,
+    frame: new Rectangle(frameX, frameY, 1, 1),
+  });
+  return texture;
+}
+
 export function createRaycasterRenderer(): RaycasterRenderer {
   let zBuffer = new Float32Array(0);
-  let cachedHeight = -1;
-  let ceilingGradient: CanvasGradient | null = null;
-  let floorGradient: CanvasGradient | null = null;
   const spriteRenderer = createSpriteRenderer();
 
   return {
-    render(ctx, view, options) {
+    render(view, options) {
       const { width, height, playerX, playerY, dir, map } = view;
-      if (width <= 0 || height <= 0) return;
-
-      if (cachedHeight !== height) {
-        cachedHeight = height;
-        ceilingGradient = ctx.createLinearGradient(0, 0, 0, height / 2);
-        ceilingGradient.addColorStop(0, "#111827");
-        ceilingGradient.addColorStop(1, "#2b2f3a");
-        floorGradient = ctx.createLinearGradient(0, height / 2, 0, height);
-        floorGradient.addColorStop(0, "#28231e");
-        floorGradient.addColorStop(1, "#0e0d0c");
-      }
-
-      ctx.fillStyle = ceilingGradient!;
-      ctx.fillRect(0, 0, width, height / 2);
-      ctx.fillStyle = floorGradient!;
-      ctx.fillRect(0, height / 2, width, height / 2);
+      const container = new Container();
+      if (width <= 0 || height <= 0) return container;
 
       const rayCount = Math.max(1, Math.floor(width / 2));
       if (zBuffer.length !== rayCount) zBuffer = new Float32Array(rayCount);
 
-      // Per-render-pass draw call counter, reset here and accumulated by the
-      // sprite renderer via the shared `stats` object.
+      // Per-render-pass sprite/draw call counter, reset here and accumulated by
+      // the sprite renderer via the shared `stats` object.
       let drawImageCalls = 0;
       if (options?.stats) options.stats.drawImageCalls = 0;
 
@@ -103,9 +98,6 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const planeX = -dirY * planeScale;
       const planeY = dirX * planeScale;
       const stripeWidth = width / rayCount + 1;
-
-      // Nearest-neighbor (pixelated) sampling for wall and floor textures.
-      ctx.imageSmoothingEnabled = false;
 
       const wallTex = options?.wallTexture ?? null;
       const floorTex = options?.floorTexture ?? null;
@@ -118,8 +110,8 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       // Resolves the wall texture for a single column. When `wallTextureVariants`
       // is provided and non-empty a variant is chosen deterministically by hashing
       // the cell coordinates; otherwise the per-cell `wallTextures` lookup
-      // applies, then the legacy single `wallTexture`, then null (solid color).
-      function columnWallTex(mapX: number, mapY: number): CanvasImageSource | null {
+      // applies, then the legacy single `wallTexture`, then null.
+      function columnWallTex(mapX: number, mapY: number): Texture | null {
         const wallVariants = options?.wallTextureVariants ?? null;
         if (wallVariants && wallVariants.length > 0) {
           return wallVariants[variantIndex(mapX, mapY, wallVariants.length)] ?? null;
@@ -194,24 +186,18 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const hitY = playerY + perp * rayDirY;
 
         // Sky panorama above the wall horizon. Scrolls horizontally with the
-        // view angle and wraps when dir passes 0 / 2π. Drawn as one vertical
-        // 1px slice per column stretched to fill the sky area, instead of
-        // per-row strips (which was ~64k drawImage calls per frame).
+        // view angle and wraps when dir passes 0 / 2π. One 1px-wide sprite per
+        // column, stretched to fill the sky band.
         if (skyTex && skySize.w > 0 && skySize.h > 0 && wallTop > 0) {
           const skyAngle = dir + cameraX * (FOV / 2);
           const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
           const srcX = texelX(skyU, skySize.w);
-          ctx.drawImage(
-            skyTex,
-            srcX,
-            0,
-            1,
-            skySize.h,
-            stripeX,
-            0,
-            stripeWidth,
-            wallTop,
-          );
+          const skySprite = new Sprite(stripTexture(skyTex.source, srcX, 0));
+          skySprite.anchor.set(0, 0);
+          skySprite.position.set(stripeX, 0);
+          skySprite.width = stripeWidth;
+          skySprite.height = wallTop;
+          container.addChild(skySprite);
           drawImageCalls += 1;
         }
 
@@ -220,15 +206,10 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         // between the wall hit point (distance `perp` at the wall top) and the
         // player position (distance 1 at the screen's top edge), then the
         // ceiling texture UV comes from that point's fractional coordinates.
-        // Drawn over the sky panorama, so a ceiling texture replaces the
-        // sky/gradient in the ceiling area when provided.
-        if (
-          ceilingTex &&
-          ceilingSize.w > 0 &&
-          ceilingSize.h > 0 &&
-          wallTop > 0
-        ) {
-          const stripHeight = 8;
+        // Drawn over the sky panorama, so a ceiling texture replaces the sky in
+        // the ceiling area when provided.
+        if (ceilingTex && ceilingSize.w > 0 && ceilingSize.h > 0 && wallTop > 0) {
+          const stripHeight = 16;
           for (let screenY = 0; screenY < wallTop; screenY += stripHeight) {
             const drawHeight = Math.min(stripHeight, wallTop - screenY);
             const currentDist = height / (height - 2 * screenY);
@@ -237,23 +218,18 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             const ceilY = weight * hitY + (1.0 - weight) * playerY;
             const srcX = texelX(ceilX - Math.floor(ceilX), ceilingSize.w);
             const srcY = texelY(ceilY - Math.floor(ceilY), ceilingSize.h);
-            ctx.drawImage(
-              ceilingTex,
-              srcX,
-              srcY,
-              1,
-              1,
-              stripeX,
-              screenY,
-              stripeWidth,
-              drawHeight,
-            );
+            const ceilSprite = new Sprite(stripTexture(ceilingTex.source, srcX, srcY));
+            ceilSprite.anchor.set(0, 0);
+            ceilSprite.position.set(stripeX, screenY);
+            ceilSprite.width = stripeWidth;
+            ceilSprite.height = drawHeight;
+            container.addChild(ceilSprite);
             drawImageCalls += 1;
           }
         }
 
         // Per-cell wall texture: keyed by the map cell character, falling back
-        // to the legacy single wallTexture, then to solid color.
+        // to the legacy single wallTexture, then to no wall sprite.
         const cellWallTex = columnWallTex(mapX, mapY);
         const cellWallSize = textureSize(cellWallTex);
         if (cellWallTex && cellWallSize.w > 0 && cellWallSize.h > 0) {
@@ -280,29 +256,20 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               0,
               Math.min(cellWallSize.h - 1, wallV),
             );
-            ctx.drawImage(
-              cellWallTex,
-              srcX,
-              srcY,
-              1,
-              1,
-              stripeX,
-              screenY,
-              stripeWidth,
-              drawHeight,
-            );
+            const wallSprite = new Sprite(stripTexture(cellWallTex.source, srcX, srcY));
+            wallSprite.anchor.set(0, 0);
+            wallSprite.position.set(stripeX, screenY);
+            wallSprite.width = stripeWidth;
+            wallSprite.height = drawHeight;
+            container.addChild(wallSprite);
             drawImageCalls += 1;
           }
-        } else {
-          const shade = Math.max(0.15, 1 - perp / 12) * (side === 1 ? 0.82 : 1);
-          ctx.fillStyle = `rgb(${Math.floor(126 * shade)}, ${Math.floor(108 * shade)}, ${Math.floor(84 * shade)})`;
-          ctx.fillRect(stripeX, wallTop, stripeWidth, wallHeight);
         }
 
         const floorTop = wallTop + wallHeight;
 
         // Per-cell floor texture variant, hashed from the hit cell. Falls back
-        // to the single `floorTexture`, then to no floor texture (solid color).
+        // to the single `floorTexture`, then to no floor sprite.
         let cellFloorTex = floorTex;
         let cellFloorSize = floorSize;
         const floorVariants = options?.floorTextureVariants;
@@ -339,23 +306,18 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             const floorY = weight * hitY + (1.0 - weight) * playerY;
             const srcX = texelX(floorX - Math.floor(floorX), cellFloorSize.w);
             const srcY = texelY(floorY - Math.floor(floorY), cellFloorSize.h);
-            ctx.drawImage(
-              cellFloorTex,
-              srcX,
-              srcY,
-              1,
-              1,
-              stripeX,
-              screenY,
-              stripeWidth,
-              drawHeight,
-            );
+            const floorSprite = new Sprite(stripTexture(cellFloorTex.source, srcX, srcY));
+            floorSprite.anchor.set(0, 0);
+            floorSprite.position.set(stripeX, screenY);
+            floorSprite.width = stripeWidth;
+            floorSprite.height = drawHeight;
+            container.addChild(floorSprite);
             drawImageCalls += 1;
           }
         }
       }
 
-      // Hand the accumulated raycaster draw count to the sprite renderer so it
+      // Hand the accumulated raycaster sprite count to the sprite renderer so it
       // continues incrementing the same shared counter for sprite billboards.
       if (options?.stats) {
         options.stats.drawImageCalls = drawImageCalls;
@@ -376,8 +338,11 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       }
 
       if (options?.atlas) {
-        spriteRenderer.draw(
-          ctx,
+        // The sprite renderer builds and returns a PIXI.Container of billboards.
+        // It is appended as a child so billboards render after the strip sprites,
+        // mirroring the Canvas2D draw order (walls first, billboards on top,
+        // zBuffer-culled so hidden billboards are skipped).
+        const spriteContainer = spriteRenderer.draw(
           {
             width,
             height,
@@ -393,9 +358,12 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           rayCount,
           options.stats,
         );
+        container.addChild(spriteContainer);
       } else if (options?.stats) {
         options.stats.visibleSprites.length = 0;
       }
+
+      return container;
     },
   };
 }

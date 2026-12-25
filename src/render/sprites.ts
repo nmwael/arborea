@@ -1,3 +1,5 @@
+import { Container, Rectangle, Sprite, Texture } from "pixi.js";
+
 import { resolveFrame, type SpriteAtlas, type SpriteDef, type SpriteFrameRect } from "./spriteAtlas";
 
 export interface SpriteInstance {
@@ -26,13 +28,12 @@ export interface SpriteRenderStats {
 
 export interface SpriteRenderer {
   draw(
-    ctx: CanvasRenderingContext2D,
     view: SpriteRenderView,
     atlas: SpriteAtlas,
     zBuffer: Float32Array,
     rayCount: number,
     stats?: SpriteRenderStats,
-  ): void;
+  ): Container;
 }
 
 interface ProjectedSprite {
@@ -43,6 +44,7 @@ interface ProjectedSprite {
   screenX: number;
   left: number;
   width: number;
+  height: number;
   top: number;
   floorY: number;
 }
@@ -51,11 +53,17 @@ export function createSpriteRenderer(): SpriteRenderer {
   const pool: ProjectedSprite[] = [];
 
   return {
-    draw(ctx, view, atlas, zBuffer, rayCount, stats) {
+    draw(view, atlas, zBuffer, rayCount, stats) {
+      // PixiJS replaces Canvas2D drawImage: the renderer now builds and returns
+      // a Container of PIXI.Sprite billboards for the caller to composite.
+      const container = new Container();
       if (stats) {
+        stats.visibleSprites = stats.visibleSprites || [];
         stats.visibleSprites.length = 0;
       }
-      if (view.sprites.length === 0 || view.width <= 0 || view.height <= 0) return;
+      if (view.sprites.length === 0 || view.width <= 0 || view.height <= 0) {
+        return container;
+      }
 
       const dirX = Math.cos(view.dir);
       const dirY = Math.sin(view.dir);
@@ -84,6 +92,9 @@ export function createSpriteRenderer(): SpriteRenderer {
         const left = screenX - spriteWidth / 2;
         if (left + spriteWidth <= 0 || left >= view.width) continue;
 
+        const floorY = view.height / 2 + wallHeight / 2;
+        const top = floorY - spriteHeight;
+
         let slot = pool[count];
         if (!slot) {
           slot = {
@@ -94,25 +105,27 @@ export function createSpriteRenderer(): SpriteRenderer {
             screenX,
             left,
             width: spriteWidth,
-            top: 0,
-            floorY: 0,
+            height: spriteHeight,
+            top,
+            floorY,
           };
           pool[count] = slot;
+        } else {
+          slot.id = sprite.id;
+          slot.def = def;
+          slot.frame = frame;
+          slot.depth = depth;
+          slot.screenX = screenX;
+          slot.left = left;
+          slot.width = spriteWidth;
+          slot.height = spriteHeight;
+          slot.top = top;
+          slot.floorY = floorY;
         }
-        const floorY = view.height / 2 + wallHeight / 2;
-        slot.id = sprite.id;
-        slot.def = def;
-        slot.frame = frame;
-        slot.depth = depth;
-        slot.screenX = screenX;
-        slot.left = left;
-        slot.width = spriteWidth;
-        slot.floorY = floorY;
-        slot.top = floorY - spriteHeight;
         count += 1;
       }
 
-      if (count === 0) return;
+      if (count === 0) return container;
 
       // Insertion sort far-to-near; stable and allocation-free for small sprite counts.
       for (let index = 1; index < count; index++) {
@@ -125,51 +138,45 @@ export function createSpriteRenderer(): SpriteRenderer {
         pool[cursor + 1] = current;
       }
 
-      ctx.imageSmoothingEnabled = false;
       for (let index = 0; index < count; index++) {
         const sprite = pool[index];
         const startCol = Math.max(0, Math.ceil(sprite.left));
         const endCol = Math.min(view.width, Math.floor(sprite.left + sprite.width));
         if (endCol <= startCol) continue;
 
-        const destY = Math.round(sprite.top);
-        const destBottom = Math.round(sprite.floorY);
-        const destHeight = Math.max(1, destBottom - destY);
-        let drewAny = false;
-        let col = startCol;
-
-        while (col < endCol) {
+        // Occlusion testing against the z-buffer: the sprite is only emitted when
+        // at least one screen column in its span is not blocked by a closer wall.
+        let visible = false;
+        for (let col = startCol; col < endCol; col++) {
           const rayIndex = Math.min(rayCount - 1, Math.floor((col * rayCount) / view.width));
-          if (zBuffer[rayIndex] <= sprite.depth) {
-            col += 1;
-            continue;
+          if (zBuffer[rayIndex] > sprite.depth) {
+            visible = true;
+            break;
           }
-          const runStart = col;
-          while (col < endCol) {
-            const runRay = Math.min(rayCount - 1, Math.floor((col * rayCount) / view.width));
-            if (zBuffer[runRay] <= sprite.depth) break;
-            col += 1;
-          }
-          const runEnd = col;
-          const sourceX = sprite.frame.x + ((runStart - sprite.left) / sprite.width) * sprite.frame.w;
-          const sourceWidth = ((runEnd - runStart) / sprite.width) * sprite.frame.w;
-          ctx.drawImage(
-            atlas.image,
-            sourceX,
-            sprite.frame.y,
-            sourceWidth,
-            sprite.frame.h,
-            runStart,
-            destY,
-            runEnd - runStart,
-            destHeight,
-          );
-          drewAny = true;
-          if (stats) stats.drawImageCalls += 1;
         }
+        if (!visible) continue;
 
-        if (drewAny && stats) stats.visibleSprites.push(sprite.id);
+        // Texture.frame is read-only in PixiJS v8, so each billboard gets its own
+        // Texture sharing the atlas source but cropped to its resolved frame.
+        const frameTex = new Texture({
+          source: atlas.image.source,
+          frame: new Rectangle(sprite.frame.x, sprite.frame.y, sprite.frame.w, sprite.frame.h),
+        });
+        frameTex.update();
+
+        const billboard = new Sprite(frameTex);
+        billboard.anchor.x = 0.5;
+        billboard.anchor.y = 1;
+        billboard.position.x = sprite.screenX;
+        billboard.position.y = sprite.floorY;
+        billboard.width = sprite.width;
+        billboard.height = sprite.height;
+        container.addChild(billboard);
+
+        if (stats) stats.visibleSprites.push(sprite.id);
       }
+
+      return container;
     },
   };
 }

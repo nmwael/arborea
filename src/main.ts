@@ -1,3 +1,4 @@
+import { Application, Assets, Texture } from "pixi.js";
 import { createAudioEngine } from "./audio/engine";
 import type { IslandScoreName, ScoreName } from "./audio/scores";
 import { createTitle } from "./ui/title";
@@ -25,7 +26,7 @@ import {
 } from "./content/slice";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
-import { createRaycasterRenderer, type RenderOptions } from "./render/raycaster";
+import { createRaycasterRenderer } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
 import { assetUrl } from "./systems/assets";
@@ -105,7 +106,6 @@ export function createGame(container: HTMLElement): GameAPI {
   const view = doc.defaultView!;
 
   const canvas = doc.querySelector<HTMLCanvasElement>("#game")!;
-  const ctx = canvas.getContext("2d");
 
   const renderer = createRaycasterRenderer();
   const hud = createHud();
@@ -196,13 +196,15 @@ export function createGame(container: HTMLElement): GameAPI {
 
   let atlas: SpriteAtlas | null = null;
   let atlasReady = false;
-  let wallTextureImage: HTMLImageElement | null = null;
-  let floorTextureImage: HTMLImageElement | null = null;
-  let skyTextureImage: HTMLImageElement | null = null;
-  let ceilingTextureImage: HTMLImageElement | null = null;
-  let wallTextureVariants: HTMLImageElement[] = [];
-  let floorTextureVariants: HTMLImageElement[] = [];
-  let floorWetTextureVariants: HTMLImageElement[] = [];
+  let wallTextureImage: Texture | null = null;
+  let floorTextureImage: Texture | null = null;
+  let skyTextureImage: Texture | null = null;
+  let ceilingTextureImage: Texture | null = null;
+  let wallTextureVariants: Texture[] = [];
+  let floorTextureVariants: Texture[] = [];
+  let floorWetTextureVariants: Texture[] = [];
+  let app: Application | null = null;
+  let renderFailed = false;
 
   let rafId: number | null = null;
   let lastFrame = 0;
@@ -256,13 +258,29 @@ export function createGame(container: HTMLElement): GameAPI {
   const logicalWidth = () => Math.max(1, Math.floor(window.innerWidth * renderScale));
   const logicalHeight = () => Math.max(1, Math.floor(window.innerHeight * renderScale));
 
+  // PixiJS v8: the Application constructor no longer creates a renderer;
+  // `app.init(options)` (async) does. Assign `app` synchronously so
+  // createGame() stays synchronous, then initialise fire-and-forget so the
+  // renderer lands on the next microtask.
+  app = new Application();
+  const initOptions = {
+    view: canvas,
+    width: logicalWidth(),
+    height: logicalHeight(),
+    resizeTo: window,
+    resolution: Math.min(window.devicePixelRatio || 1, 2),
+    antialias: false,
+    autoDensity: true,
+  };
+  void app.init({ ...initOptions, preference: "canvas" }).catch((error: unknown) => {
+    console.warn("PixiJS canvas renderer unavailable; rendering disabled.", error);
+  });
+
   function resize() {
-    const dpr = renderScale < 1 ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(logicalWidth() * dpr);
-    canvas.height = Math.floor(logicalHeight() * dpr);
+    if (!app?.renderer) return;
+    app!.renderer.resize(logicalWidth(), logicalHeight());
     canvas.style.width = `${window.innerWidth}px`;
     canvas.style.height = `${window.innerHeight}px`;
-    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   function discoverAround(x: number, y: number) {
@@ -483,50 +501,42 @@ export function createGame(container: HTMLElement): GameAPI {
     }
   }
 
-  /** Load the Saltwatch sky texture and decode it before rendering. */
-  function loadSkyTexture(): Promise<void> {
-    const img = new Image();
-    img.src = assetUrl("textures/saltwatch-sky.png");
-    return img.decode().then(() => {
-      skyTextureImage = img;
-    }).catch((error: unknown) => {
-      console.warn("Saltwatch sky texture unavailable; continuing with solid-color sky.", error);
-      say("Sky texture unavailable — using solid-color sky.");
-    });
-  }
-
-  /** Load the Saltwatch wall/floor textures and decode them before rendering. */
-  function loadTextures(): Promise<void> {
+  /** Load the Saltwatch wall/floor/sky textures via PixiJS Assets. */
+  async function loadTextures(): Promise<void> {
     const wallUrl = assetUrl("textures/saltwatch-wall.png");
     const floorUrl = assetUrl("textures/saltwatch-floor.png");
+    const skyUrl = assetUrl("textures/saltwatch-sky.png");
 
-    const loadOne = (url: string): Promise<HTMLImageElement> => {
-      const img = new Image();
-      img.src = url;
-      return img.decode().then(() => img);
+    const loadOne = async (url: string): Promise<Texture> =>
+      Assets.load<Texture>(url);
+
+    // Loads a set of variant URLs, keeping whichever textures load. A single
+    // variant failure never aborts the set; rendering continues with what loaded.
+    const loadVariantSet = async (urls: string[]): Promise<Texture[]> => {
+      const results = await Promise.allSettled(urls.map(loadOne));
+      return results
+        .filter((result): result is PromiseFulfilledResult<Texture> => result.status === "fulfilled")
+        .map((result) => result.value);
     };
 
-    // Loads a set of variant URLs, keeping whichever images decode. A single
-    // variant failure never aborts the set; rendering continues with what loaded.
-    const loadVariantSet = (urls: string[]): Promise<HTMLImageElement[]> =>
-      Promise.allSettled(urls.map(loadOne)).then((results) =>
-        results
-          .filter((result): result is PromiseFulfilledResult<HTMLImageElement> => result.status === "fulfilled")
-          .map((result) => result.value),
-      );
-
-    return Promise.all([
-      Promise.all([loadOne(wallUrl), loadOne(floorUrl)]).then(([wall, floor]) => {
-        wallTextureImage = wall;
-        floorTextureImage = floor;
+    // Every texture load is independent: one failure never aborts the others.
+    await Promise.allSettled([
+      loadOne(wallUrl).then((tex) => {
+        wallTextureImage = tex;
       }).catch((error: unknown) => {
-        console.warn("Saltwatch textures unavailable; continuing with solid-color fallback.", error);
-        say("Textures unavailable — using solid-color view.");
+        console.warn("Saltwatch wall texture unavailable; continuing with solid-color fallback.", error);
       }),
-      loadOne(assetUrl("textures/saltwatch-sky.png")).then((img) => {
-        ceilingTextureImage = img;
+      loadOne(floorUrl).then((tex) => {
+        floorTextureImage = tex;
       }).catch((error: unknown) => {
-        console.warn("Saltwatch ceiling texture unavailable; continuing with solid-color ceiling.", error);
+        console.warn("Saltwatch floor texture unavailable; continuing with solid-color fallback.", error);
+      }),
+      loadOne(skyUrl).then((tex) => {
+        skyTextureImage = tex;
+        ceilingTextureImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch sky texture unavailable; continuing with solid-color sky.", error);
+        say("Sky texture unavailable — using solid-color sky.");
       }),
       loadVariantSet([
         assetUrl("textures/saltwatch-wall-0.png"),
@@ -555,7 +565,7 @@ export function createGame(container: HTMLElement): GameAPI {
         // the raycaster does not consume floor-wet variants yet.
         void floorWetTextureVariants;
       }),
-    ]).then(() => undefined);
+    ]);
   }
 
   function loop(now: number) {
@@ -680,9 +690,12 @@ export function createGame(container: HTMLElement): GameAPI {
   }
 
   function render() {
-    if (!ctx) return;
-    renderer.render(
-      ctx,
+    // Abort until the PixiJS Application/renderer is initialised
+    // (Application.init() resolves on a later microtask; test environments
+    // may never initialise it).
+    if (!app?.renderer) return;
+
+    const container = renderer.render(
       {
         width: logicalWidth(),
         height: logicalHeight(),
@@ -702,8 +715,25 @@ export function createGame(container: HTMLElement): GameAPI {
         ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
-      } as RenderOptions,
+      },
     );
+    // Each frame replaces the stage contents with the raycaster's fresh
+    // PixiJS Container. The previous frame's container is dropped and
+    // garbage-collected.
+    app!.stage.removeChildren();
+    app!.stage.addChild(container);
+    // Draw the stage to #game; without this the canvas stays blank.
+    try {
+      app.render();
+    } catch (error) {
+      // happy-dom / limited canvas 2d contexts cannot execute the render
+      // pass (e.g. no clearRect). Keep game logic running; real browsers
+      // are unaffected.
+      if (!renderFailed) {
+        renderFailed = true;
+        console.warn("PixiJS render pass failed; continuing without painting.", error);
+      }
+    }
   }
 
   // ---- public game surface -------------------------------------------------
@@ -711,7 +741,6 @@ export function createGame(container: HTMLElement): GameAPI {
   function start(): Promise<void> {
     title.show();
     return loadTextures()
-      .then(() => loadSkyTexture())
       .then(() => loadSpriteAtlas(assetUrl("sprites/")))
       .then((loaded) => {
         atlas = loaded;
@@ -992,6 +1021,17 @@ export function createGame(container: HTMLElement): GameAPI {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
+    }
+    if (app) {
+      try {
+        app.destroy();
+      } catch {
+        // happy-dom / test environment: PixiJS Application.destroy() can throw
+        // when the renderer/plugins were not fully initialised (deprecated
+        // `new Application()` constructor). Swallow so teardown still releases
+        // `app`; real browsers are unaffected.
+      }
+      app = null;
     }
     if (perfObserver !== null) {
       perfObserver.disconnect();
