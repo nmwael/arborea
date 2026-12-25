@@ -24,6 +24,7 @@ export interface RenderOptions {
   skyTexture?: Texture | null;
   ceilingTexture?: Texture | null;
   wallTextures?: Record<string, Texture | null> | null;
+  floorTextures?: Record<string, Texture | null> | null;
   billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
 }
 
@@ -316,19 +317,33 @@ export function createRaycasterRenderer(): RaycasterRenderer {
 
         const floorTop = wallTop + wallHeight;
 
-        // Per-cell floor texture variant, hashed from the hit cell. Falls back
-        // to the single `floorTexture`, then to no floor sprite.
+        // Per-cell floor texture keyed by the map cell character, mirroring
+        // wallTextures. Takes precedence over floorTextureVariants and the
+        // single `floorTexture`; falls back to them when no entry exists for
+        // the cell char, so cells without a floorTextures entry keep the
+        // existing floorTex + variants behavior.
         let cellFloorTex = floorTex;
         let cellFloorSize = floorSize;
-        const floorVariants = options?.floorTextureVariants;
-        if (floorVariants && floorVariants.length > 0) {
-          const variant =
-            floorVariants[
-              variantIndex(Math.floor(hitX), Math.floor(hitY), floorVariants.length)
-            ];
-          if (variant) {
-            cellFloorTex = variant;
-            cellFloorSize = textureSize(variant);
+        const floorTextures = options?.floorTextures ?? null;
+        if (floorTextures) {
+          const cellChar = map[Math.floor(hitY)]?.[Math.floor(hitX)];
+          const cellFloor = floorTextures[cellChar ?? ""] ?? null;
+          if (cellFloor) {
+            cellFloorTex = cellFloor;
+            cellFloorSize = textureSize(cellFloor);
+          }
+        }
+        if (cellFloorTex === floorTex) {
+          const floorVariants = options?.floorTextureVariants;
+          if (floorVariants && floorVariants.length > 0) {
+            const variant =
+              floorVariants[
+                variantIndex(Math.floor(hitX), Math.floor(hitY), floorVariants.length)
+              ];
+            if (variant) {
+              cellFloorTex = variant;
+              cellFloorSize = textureSize(variant);
+            }
           }
         }
 
