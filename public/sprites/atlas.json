@@ -482,8 +482,8 @@
     },
     "reagent.saltglass#0": {
       "frame": {
-        "x": 134,
-        "y": 1178,
+        "x": 2,
+        "y": 1374,
         "w": 32,
         "h": 32
       },
@@ -502,8 +502,8 @@
     },
     "reagent.saltglass#1": {
       "frame": {
-        "x": 168,
-        "y": 1178,
+        "x": 36,
+        "y": 1374,
         "w": 32,
         "h": 32
       },
@@ -522,8 +522,8 @@
     },
     "prop.bell-stump#0": {
       "frame": {
-        "x": 2,
-        "y": 1178,
+        "x": 100,
+        "y": 1276,
         "w": 64,
         "h": 64
       },
@@ -540,10 +540,70 @@
         "h": 64
       }
     },
+    "saltwatch.pine#0": {
+      "frame": {
+        "x": 2,
+        "y": 1178,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "saltwatch.bush#0": {
+      "frame": {
+        "x": 100,
+        "y": 1178,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
+    "saltwatch.rock#0": {
+      "frame": {
+        "x": 2,
+        "y": 1276,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      }
+    },
     "ui.portrait.wayfarer#0": {
       "frame": {
-        "x": 68,
-        "y": 1178,
+        "x": 166,
+        "y": 1276,
         "w": 64,
         "h": 64
       },
@@ -562,8 +622,8 @@
     },
     "ui.glyph.interact#0": {
       "frame": {
-        "x": 202,
-        "y": 1178,
+        "x": 70,
+        "y": 1374,
         "w": 24,
         "h": 24
       },
@@ -582,8 +642,8 @@
     },
     "ui.glyph.first-aid#0": {
       "frame": {
-        "x": 228,
-        "y": 1178,
+        "x": 96,
+        "y": 1374,
         "w": 24,
         "h": 24
       },
@@ -602,8 +662,8 @@
     },
     "ui.glyph.map#0": {
       "frame": {
-        "x": 2,
-        "y": 1244,
+        "x": 122,
+        "y": 1374,
         "w": 24,
         "h": 24
       },
@@ -622,8 +682,8 @@
     },
     "ui.glyph.pack#0": {
       "frame": {
-        "x": 28,
-        "y": 1244,
+        "x": 148,
+        "y": 1374,
         "w": 24,
         "h": 24
       },
@@ -828,6 +888,42 @@
         "idle": {
           "frames": [
             "prop.bell-stump#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "saltwatch.pine": {
+      "heightTiles": 1,
+      "anims": {
+        "idle": {
+          "frames": [
+            "saltwatch.pine#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "saltwatch.bush": {
+      "heightTiles": 0.7,
+      "anims": {
+        "idle": {
+          "frames": [
+            "saltwatch.bush#0"
+          ],
+          "fps": 1,
+          "loop": true
+        }
+      }
+    },
+    "saltwatch.rock": {
+      "heightTiles": 0.5,
+      "anims": {
+        "idle": {
+          "frames": [
+            "saltwatch.rock#0"
           ],
           "fps": 1,
           "loop": true

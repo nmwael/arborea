@@ -876,6 +876,24 @@ function buildSprites() {
       frames: [drawBellStump()],
     },
     {
+      id: "saltwatch.pine",
+      heightTiles: 1,
+      anims: { idle: { frames: ["saltwatch.pine#0"], fps: 1, loop: true } },
+      frames: [loadSpritePng("saltwatch-pine")],
+    },
+    {
+      id: "saltwatch.bush",
+      heightTiles: 0.7,
+      anims: { idle: { frames: ["saltwatch.bush#0"], fps: 1, loop: true } },
+      frames: [loadSpritePng("saltwatch-bush")],
+    },
+    {
+      id: "saltwatch.rock",
+      heightTiles: 0.5,
+      anims: { idle: { frames: ["saltwatch.rock#0"], fps: 1, loop: true } },
+      frames: [loadSpritePng("saltwatch-rock")],
+    },
+    {
       id: "ui.portrait.wayfarer",
       heightTiles: 1,
       anims: { idle: { frames: ["ui.portrait.wayfarer#0"], fps: 1, loop: true } },
