@@ -63,25 +63,73 @@ function variantIndex(x: number, y: number, n: number): number {
   return ((x * 31 + y * 17) % n + n) % n;
 }
 
-// PixiJS v8 makes Texture.frame readonly, so a 1px strip slice is produced by
-// creating a new Texture that shares the base texture source but is cropped to
-// the strip's frame rectangle.
-function stripTexture(source: Texture["source"], frameX: number, frameY: number): Texture {
-  const texture = new Texture({
-    source,
-    frame: new Rectangle(frameX, frameY, 1, 1),
-  });
-  return texture;
-}
-
 export function createRaycasterRenderer(): RaycasterRenderer {
   let zBuffer = new Float32Array(0);
   const spriteRenderer = createSpriteRenderer();
 
+  // Strip texture cache keyed by (source, frameX, frameY). PixiJS v8 makes
+  // Texture.frame read-only, so each 1px strip is a Texture sharing the base
+  // source cropped to a Rectangle frame. Caching by frame rect means a strip
+  // texture is allocated once and reused across columns and frames instead of
+  // being reallocated for every strip every render pass. A nested
+  // Map<source, Map<x, Map<y, Texture>>> avoids per-lookup string keys on the
+  // hot path.
+  const stripTextureCache = new Map<Texture["source"], Map<number, Map<number, Texture>>>();
+
+  function getStripTexture(source: Texture["source"], frameX: number, frameY: number): Texture {
+    let byX = stripTextureCache.get(source);
+    if (!byX) {
+      byX = new Map();
+      stripTextureCache.set(source, byX);
+    }
+    let byY = byX.get(frameX);
+    if (!byY) {
+      byY = new Map();
+      byX.set(frameX, byY);
+    }
+    let texture = byY.get(frameY);
+    if (!texture) {
+      texture = new Texture({
+        source,
+        frame: new Rectangle(frameX, frameY, 1, 1),
+      });
+      byY.set(frameY, texture);
+    }
+    return texture;
+  }
+
+  // Pooled PIXI.Sprite strip nodes reclaimed from the previous frame's
+  // container so a render pass does not allocate a fresh Sprite per strip.
+  const stripPool: Sprite[] = [];
+  let stripContainer: Container | null = null;
+
+  function takeStripSprite(texture: Texture): Sprite {
+    let sprite = stripPool.pop();
+    if (!sprite) {
+      sprite = new Sprite(texture);
+    } else {
+      sprite.texture = texture;
+    }
+    return sprite;
+  }
+
   return {
     render(view, options) {
       const { width, height, playerX, playerY, dir, map } = view;
-      const container = new Container();
+      let container = stripContainer;
+      if (!container) {
+        container = new Container();
+        stripContainer = container;
+      } else {
+        // Reclaim strip sprites from the previous frame so they can be reused
+        // instead of allocating a fresh Sprite (and Texture) for every strip
+        // every render pass.
+        const previous = container.children.slice();
+        container.removeChildren();
+        for (const child of previous) {
+          if (child instanceof Sprite) stripPool.push(child);
+        }
+      }
       if (width <= 0 || height <= 0) return container;
 
       const rayCount = Math.max(1, Math.floor(width / 2));
@@ -192,7 +240,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           const skyAngle = dir + cameraX * (FOV / 2);
           const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
           const srcX = texelX(skyU, skySize.w);
-          const skySprite = new Sprite(stripTexture(skyTex.source, srcX, 0));
+          const skySprite = takeStripSprite(getStripTexture(skyTex.source, srcX, 0));
           skySprite.anchor.set(0, 0);
           skySprite.position.set(stripeX, 0);
           skySprite.width = stripeWidth;
@@ -218,7 +266,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             const ceilY = weight * hitY + (1.0 - weight) * playerY;
             const srcX = texelX(ceilX - Math.floor(ceilX), ceilingSize.w);
             const srcY = texelY(ceilY - Math.floor(ceilY), ceilingSize.h);
-            const ceilSprite = new Sprite(stripTexture(ceilingTex.source, srcX, srcY));
+            const ceilSprite = takeStripSprite(getStripTexture(ceilingTex.source, srcX, srcY));
             ceilSprite.anchor.set(0, 0);
             ceilSprite.position.set(stripeX, screenY);
             ceilSprite.width = stripeWidth;
@@ -256,7 +304,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               0,
               Math.min(cellWallSize.h - 1, wallV),
             );
-            const wallSprite = new Sprite(stripTexture(cellWallTex.source, srcX, srcY));
+            const wallSprite = takeStripSprite(getStripTexture(cellWallTex.source, srcX, srcY));
             wallSprite.anchor.set(0, 0);
             wallSprite.position.set(stripeX, screenY);
             wallSprite.width = stripeWidth;
@@ -306,7 +354,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             const floorY = weight * hitY + (1.0 - weight) * playerY;
             const srcX = texelX(floorX - Math.floor(floorX), cellFloorSize.w);
             const srcY = texelY(floorY - Math.floor(floorY), cellFloorSize.h);
-            const floorSprite = new Sprite(stripTexture(cellFloorTex.source, srcX, srcY));
+            const floorSprite = takeStripSprite(getStripTexture(cellFloorTex.source, srcX, srcY));
             floorSprite.anchor.set(0, 0);
             floorSprite.position.set(stripeX, screenY);
             floorSprite.width = stripeWidth;
