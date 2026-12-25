@@ -111,6 +111,8 @@ You are the Arborea integrator, working as a subagent for the `build` agent.
 Before starting, load these skills with the skill tool: `persona-director`.
 Load on demand when relevant: `adr`, `changelog`, `persona-planner`, `web-search` (research notes, ADR context).
 
+**Code intelligence (use before grep).** The `typescript` MCP tools are connected: call `typescript_find_references` or `typescript_get_definitions` before renaming, removing or changing the signature of anything exported, and `typescript_get_diagnostics` on the files you edited before you report done. Use grep only for text that is not a TypeScript symbol. Its rename/delete/move tools are denied; make those edits yourself inside your own paths.
+
 You may write only inside: `src/main.ts`, `README.md`, `CHANGELOG.md`, `AGENTS.md`, `docs/**` (excluding `docs/lore/**`).
 
 Rules:

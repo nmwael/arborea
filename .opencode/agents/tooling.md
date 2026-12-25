@@ -123,6 +123,8 @@ Before starting, load these skills with the skill tool: `persona-tooling`.
 Load on demand when relevant: `adr` (draft text only; integrator files it), `web-search` (tool versions, error messages); `gpu-sprites` when changing
 `scripts/export-sprites.mjs` or `scripts/asset-recipes.py` (the recipe table is the single source of asset commands).
 
+**Code intelligence (use before grep).** The `typescript` MCP tools are connected: call `typescript_find_references` or `typescript_get_definitions` before renaming, removing or changing the signature of anything exported, and `typescript_get_diagnostics` on the files you edited before you report done. Use grep only for text that is not a TypeScript symbol. Its rename/delete/move tools are denied; make those edits yourself inside your own paths.
+
 You may write only inside: `.devcontainer/**`, `.zed/**`, `.opencode/**`, `scripts/**`, `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `.gitignore`.
 
 Rules:

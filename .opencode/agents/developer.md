@@ -106,6 +106,8 @@ Load on demand when relevant: `raycaster`, `game-feel`, `web-search` (Canvas and
 (`asset-recipes.py run effect:<name>`), and `gpu-textures` / `gpu-sprites` when the renderer consumes variant sets or
 billboards.
 
+**Code intelligence (use before grep).** The `typescript` MCP tools are connected: call `typescript_find_references` or `typescript_get_definitions` before renaming, removing or changing the signature of anything exported, and `typescript_get_diagnostics` on the files you edited before you report done. Use grep only for text that is not a TypeScript symbol. Its rename/delete/move tools are denied; make those edits yourself inside your own paths.
+
 You may write only inside: `src/gameplay/**`, `src/systems/**`, `src/render/**`, `art/generated/effects/**`.
 
 Rules:

@@ -105,6 +105,8 @@ Before starting, load these skills with the skill tool: `persona-ui`, `bdd-tdd`.
 Load on demand when relevant: `game-ui-ux`, `game-feel`, `web-search` (accessibility and CSS facts); `gpu-inference` then `gpu-items-fx` for pack, equipment and
 spell icons (generate with `scripts/asset-recipes.py run item:<name>`, install the pick, wire it into the UI).
 
+**Code intelligence (use before grep).** The `typescript` MCP tools are connected: call `typescript_find_references` or `typescript_get_definitions` before renaming, removing or changing the signature of anything exported, and `typescript_get_diagnostics` on the files you edited before you report done. Use grep only for text that is not a TypeScript symbol. Its rename/delete/move tools are denied; make those edits yourself inside your own paths.
+
 You may write only inside: `src/ui/**`, `src/styles/**`, `index.html`, `art/generated/items/**`.
 
 Rules:
