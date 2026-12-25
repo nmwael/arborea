@@ -209,6 +209,13 @@ export function createGame(container: HTMLElement): GameAPI {
   let rafId: number | null = null;
   let lastFrame = 0;
 
+  // When true the next render() paints; reset to false once the paint lands.
+  // Movement is discrete (one tile per keypress) so most frames redraw an
+  // identical scene; this flag stops the loop from repainting every frame
+  // while idle. update() still runs every frame for time-based enemy damage.
+  // Initialised true so the first frame paints.
+  let dirty = true;
+
   // Frame-loop performance metrics recording (gated behind ?perf URL param).
   const perfEnabled = new URLSearchParams(view.location.search ?? "").has("perf");
   const FRAME_BUDGET_MS = 16.67;
@@ -281,6 +288,7 @@ export function createGame(container: HTMLElement): GameAPI {
     app!.renderer.resize(logicalWidth(), logicalHeight());
     canvas.style.width = `${window.innerWidth}px`;
     canvas.style.height = `${window.innerHeight}px`;
+    dirty = true;
   }
 
   function discoverAround(x: number, y: number) {
@@ -299,6 +307,7 @@ export function createGame(container: HTMLElement): GameAPI {
   function say(text: string) {
     message = text;
     hud.setMessage(text);
+    dirty = true;
   }
 
   function syncSoundHud() {
@@ -333,6 +342,7 @@ export function createGame(container: HTMLElement): GameAPI {
     if (kind === "map") hud.setMap(sliceMap, player.x, player.y, discovered);
     if (kind === "pack") hud.setPackItems(pack);
     hud.showOverlay(kind);
+    dirty = true;
   }
 
   function runCommand(command: HudCommand) {
@@ -348,6 +358,7 @@ export function createGame(container: HTMLElement): GameAPI {
         if (existing) existing.quantity += PICKUP.quantity;
         else pack.push({ ...PICKUP });
         hud.setPackItems(pack);
+        dirty = true;
         audio.play("pickup:saltglass");
         say(`Picked up ${PICKUP.name}.`);
       } else {
@@ -379,6 +390,7 @@ export function createGame(container: HTMLElement): GameAPI {
             enemy.alive = false;
             const index = sprites.findIndex((s) => s.id === enemy.id);
             if (index >= 0) sprites.splice(index, 1);
+            dirty = true;
             say(`The ${enemy.name} falls.`);
           }
         } else {
@@ -414,6 +426,7 @@ export function createGame(container: HTMLElement): GameAPI {
             enemy.alive = false;
             const index = sprites.findIndex((s) => s.id === enemy.id);
             if (index >= 0) sprites.splice(index, 1);
+            dirty = true;
             say(`The ${enemy.name} falls.`);
           }
         } else {
@@ -465,6 +478,7 @@ export function createGame(container: HTMLElement): GameAPI {
     item.quantity -= 1;
     if (item.quantity <= 0) pack.splice(index, 1);
     hud.setPackItems(pack);
+    dirty = true;
   });
 
   function applyAtlasSetup(loaded: SpriteAtlas) {
@@ -566,6 +580,9 @@ export function createGame(container: HTMLElement): GameAPI {
         void floorWetTextureVariants;
       }),
     ]);
+    // Texture load completion may change the visible view (sky, walls, floor);
+    // repaint once the loaded set is known.
+    dirty = true;
   }
 
   function loop(now: number) {
@@ -656,6 +673,7 @@ export function createGame(container: HTMLElement): GameAPI {
         ) {
           enemy.x = nextX;
           enemy.y = nextY;
+          dirty = true;
           const sprite = sprites.find((s) => s.id === enemy.id);
           if (sprite) {
             sprite.x = enemy.x;
@@ -671,6 +689,7 @@ export function createGame(container: HTMLElement): GameAPI {
           enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
           member.hp = Math.max(0, member.hp - enemy.damage);
           enemyDamageCount += 1;
+          dirty = true;
           const effect: EffectKind = member.hp <= 0 ? "fallen" : "damage";
           member.effect = effect;
           audio.play("combat:hit");
@@ -694,6 +713,13 @@ export function createGame(container: HTMLElement): GameAPI {
     // (Application.init() resolves on a later microtask; test environments
     // may never initialise it).
     if (!app?.renderer) return;
+
+    // Skip redundant repaints while nothing changed since the last paint.
+    // The dirty flag is set by every state-change site (movement, turns,
+    // enemy damage, overlays, pack/sprite changes, messages, asset loads,
+    // resizes) and consumed here.
+    if (!dirty) return;
+    dirty = false;
 
     const container = renderer.render(
       {
@@ -746,6 +772,7 @@ export function createGame(container: HTMLElement): GameAPI {
         atlas = loaded;
         applyAtlasSetup(loaded);
         atlasReady = true;
+        dirty = true;
       })
       .catch((error: unknown) => {
         console.warn("Sprite atlas unavailable; continuing without sprites.", error);
@@ -755,6 +782,7 @@ export function createGame(container: HTMLElement): GameAPI {
 
   function beginRun() {
     title.hide();
+    dirty = true;
     audio.unlock();
     if (audio.snapshot().unlocked) {
       audio.playScore("intro"); // chains into exploration loop
@@ -845,6 +873,7 @@ export function createGame(container: HTMLElement): GameAPI {
     if (isMovement) {
       const previousX = player.x;
       const previousY = player.y;
+      const previousDir = player.dir;
       // Alive enemies are solid obstacles the player cannot pass through.
       const entities = sprites
         .filter((sprite) =>
@@ -888,6 +917,11 @@ export function createGame(container: HTMLElement): GameAPI {
       }
       if (didMove || didTurn) {
         hud.setFacing(player.dir);
+      }
+      // Repaint only when the pose actually changed; a press blocked by a
+      // wall or entity redraws nothing new.
+      if (player.x !== previousX || player.y !== previousY || player.dir !== previousDir) {
+        dirty = true;
       }
       return;
     }
