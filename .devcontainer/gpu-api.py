@@ -93,11 +93,11 @@ def strip_b64(body):
 # --- post options shared by portrait / texture / postprocess --------------------------------
 
 def add_post_args(p: argparse.ArgumentParser, standard: bool = True) -> None:
-    title = ("post (merged over the server standard: 96x96, auto 128 colours, bayer4 0.25, cleanup; textures add "
+    title = ("post (merged over the server standard: 216x216, auto 128 colours, bayer4 0.25, cleanup; textures add "
              "crisp, bevel 0.8, ramp 8, dither 0.6; sprites add crisp, binary alpha)" if standard
              else "post (no standard here: only what you set is applied)")
     g = p.add_argument_group(title)
-    g.add_argument("--size", help="final size: 96 or 64x80")
+    g.add_argument("--size", help="final size: 96, 64 or 64x80 (server default 216; always pass it, the recipes pin 96/64/48)")
     g.add_argument("--palette-gpl", help="GIMP .gpl (e.g. art/palette/arborea.gpl): locked colours")
     g.add_argument("--palette-auto", type=int,
                    help="shared N-colour palette (2-256) built around the locked colours; 0 = off (fixed palette only)")
@@ -151,8 +151,8 @@ def add_gen_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--seed", type=int)
     p.add_argument("--count", type=int, default=1, help="variants (seed, seed+1, ...) sharing one palette, max 8")
     p.add_argument("--steps", type=int)
-    p.add_argument("--width", type=int, help="master width (default 896 portrait / 960 texture / 832 sprite)")
-    p.add_argument("--height", type=int, help="master height (default 1152 portrait / 960 texture / 1216 sprite)")
+    p.add_argument("--width", type=int, help="master width (default 896 portrait / texture: --size x a whole factor near 1080 / 832 sprite)")
+    p.add_argument("--height", type=int, help="master height (default 1152 portrait / texture: --size x a whole factor near 1080 / 1216 sprite)")
     p.add_argument("--guidance", type=float)
     p.add_argument("--model")
     p.add_argument("--name", help="server-side file stem")

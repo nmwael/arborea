@@ -9,7 +9,7 @@ style template, and writes into the repo:
   art/generated/portraits/<slug>.bust.png.recipe.json   seed/model/versions to reproduce it
 
 The bust is locked to art/palette/arborea.gpl (32 colours kept exactly) and, by the server's
-standard, extended to a shared 128-colour AGA palette at 96x96. Use --size 64 for the current
+standard, extended to a shared 128-colour AGA palette at 216x216. Use --size 64 for the current
 in-game bust size, --palette-auto 0 for the strict 32-colour palette. Copying a bust into
 public/portraits/ (shipping it) is a separate, reviewed step.
 
@@ -86,7 +86,7 @@ def main() -> int:
                    help="locked palette, relative to --repo; '' for none")
     p.add_argument("--palette-auto", type=int, default=None,
                    help="shared palette size (server default 128); 0 = only the locked palette")
-    p.add_argument("--size", default=None, help="bust size, e.g. 64 or 96 (server default 96)")
+    p.add_argument("--size", default=None, help="bust size, e.g. 64 or 96 (server default 216; the game uses 64)")
     args = p.parse_args()
 
     repo = Path(args.repo).resolve()

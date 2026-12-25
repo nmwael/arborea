@@ -6,6 +6,11 @@ Companion portraits: [ai-portraits.md](ai-portraits.md).
 
 ## Contract
 
+> **Sizes are pinned by the recipes.** The server's default frame is now 216×216 (45 sampler steps), but
+> `scripts/asset-recipes.py` passes `--size` explicitly (96 sprites and tiles, 64 busts and effects, 48 item icons), so
+> the sizes in the table below are what Arborea requests. To move the game to 216 px, change the sizes in the recipes,
+> regenerate every set (mixing 96 and 216 px art would look inconsistent) and check the atlas and render cost.
+
 | Asset | Endpoint | Output |
 | --- | --- | --- |
 | Companion portrait | `/v1/portraits/generate` | bust crop, opaque, `art/generated/portraits/<slug>.bust.png` |

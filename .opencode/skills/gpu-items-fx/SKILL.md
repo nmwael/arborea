@@ -29,7 +29,7 @@ one line (slot, prompt, seed).
 
 `POST /v1/effects/generate` (`gpu-api.py effect`): SDXL paints a glow on pure black, brightness becomes alpha, and
 the one image becomes `--frames N` (1-6) frames named `fx0..` with a motion: `grow` (impact, burst: swells and
-dissolves), `wipe` (slash: revealed left to right), `rise` (fire, heal: drifts up). Default size 96, use 64.
+dissolves), `wipe` (slash: revealed left to right), `rise` (fire, heal: drifts up). Server default is 216; the recipes pin 48 for item icons and 64 for effects.
 
 ```bash
 python3 scripts/asset-recipes.py run effect:slash             # or group:effects; 4 variants x 4 frames

@@ -51,7 +51,7 @@ python3 .devcontainer/gpu-api.py sprite --kind humanoid \
 ```
 
 - The server renders at an SDXL-native size, cuts the figure out of its background, trims it and stands it on the
-  bottom edge of a transparent 96×96 frame (`--size 64` for smaller props, `--anchor center` for flying things,
+  bottom edge of a transparent frame (server default 216; the recipes pin `--size 96`, `--size 64` for smaller props, `--anchor center` for flying things,
   `--margin N` for free pixels around it). It adds the framing words itself ("full body, isolated on a plain
   background", plus a one-figure guard), so the prompt describes only the creature.
 - **Never** make sprites with `gpu-api.py image` at sprite size. SDXL breaks down far below 1024 px; the Saltwatch

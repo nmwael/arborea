@@ -71,7 +71,7 @@ python3 .devcontainer/gpu-api.py texture --tiling x \
 
 - `--tiling x` wraps left/right only, so a panorama or a forest face can repeat around the player while keeping a
   sky at the top and ground at the bottom. Its default negative prompt allows a horizon. The seam preview is 2×1.
-- `--size` on a wrapped axis must divide the master evenly (1536/384, 960/96).
+- `--size` on a wrapped axis must divide the master evenly (1536/384, 1080/216). Omit `--width`/`--height` and the master follows `--size` automatically.
 - Walls with a see-through sky (a treeline with sky between the trunks) are **not** supported: SDXL paints a whole
   landscape instead of a treeline on a plain sky, and no cut-out gave a clean edge. Use opaque forest faces at the
   map edge and tree billboards in the open.

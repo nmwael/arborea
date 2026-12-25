@@ -110,9 +110,12 @@ curl -fsS -m 5 "$VGI_API_BASE/health" | python3 -m json.tool
 
 ## House standards (what you get without asking)
 
-**Images: "AGA 128 shared, 96 px".** The final asset is 96×96. It uses a 128-colour palette built from the images of
+**Images: "AGA 128 shared, 216 px" (server default; always pass `--size`, the recipes pin 96 for sprites and tiles, 64 for
+busts and effects, 48 for item icons).** Left unset, the final asset is 216×216. It uses a 128-colour palette built from the images of
 this call and shared by all its variants, Bayer 4×4 dither at 0.25, and removal of isolated stray pixels. Masters are
-960² for textures, 896×1152 for portraits, 832×1216 for figure sprites and 1024² for object sprites.
+textures derive from `--size` (a whole factor near 1080 px: 96 → 1056², 64 → 1088²), 896×1152 for portraits, 832×1216
+for figure sprites and 1024² for object sprites. Sampler steps default to 45. Sprite prompts are subject-first: the
+server puts your brief before its framing words, so describe the creature, not the framing.
 
 **Textures add the AGA wall look** on top of that: `crisp` (detail finer than one final pixel is simplified away,
 then edges are sharpened), `bevel 0.8` (a lit rim on upper-left edges) and `ramp 8` with dither 0.6. Each
@@ -151,7 +154,7 @@ This reads `docs/lore/characters/<island>/<slug>.md` (its `## Portrait` section)
 `docs/assets/ai-portraits.md`, and writes:
 
 - `art/generated/portraits/<slug>.png`: the master (this path is what `request-asset-gen.sh list` checks)
-- `art/generated/portraits/<slug>.bust.png`: the retro bust (locked to `arborea.gpl`, 96×96 by default)
+- `art/generated/portraits/<slug>.bust.png`: the retro bust (locked to `arborea.gpl`; server default 216×216, the recipes pin 64)
 - `art/generated/portraits/<slug>.bust.png.recipe.json`
 
 Add `--size 64` for the current in-game size, or `--palette-auto 0` for the strict 32 colours. A bust goes into
@@ -228,5 +231,5 @@ assets. Follow the `content-originality` skill.
   copied to `public/portraits/`.
 - Every sprite and texture recipe's `endpoint` is `/v1/sprites/generate` or `/v1/textures/generate`, never
   `/v1/portraits/generate` or `/v1/images/generate` (`asset-recipes.py list` shows no `[REDO]` for the item).
-- Sprites come from `gpu-api.py sprite` (never `image`), are 96×96 (or `--size`) RGBA with binary alpha, and the
+- Sprites come from `gpu-api.py sprite` (never `image`), are RGBA with binary alpha at `--size` (the recipes pin 96; the server default is 216), and the
   chosen variant had no edge warning.
