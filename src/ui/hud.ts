@@ -185,7 +185,7 @@ export function createHud(): HudController {
         if (isDiscovered) {
           cell.classList.add("is-discovered");
           cell.classList.add(isWall ? "is-wall" : "is-floor");
-          if (row[x] === "w" || row[x] === "o") cell.classList.add("is-water");
+          if (row[x] === "w" || row[x] === "W" || row[x] === "o") cell.classList.add("is-water");
         }
         if (x === playerTileX && y === playerTileY) {
           cell.classList.add("is-player");

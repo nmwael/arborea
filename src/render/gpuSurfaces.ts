@@ -54,7 +54,8 @@ export const MAX_DIST = 20;
  */
 export const COLUMN_ROWS = 3;
 
-export function packColumn(buf: Uint8Array, rayCount: number, index: number, perp: number, u: number, tile: number, comp: number): void {
+/** `scale` is the wall height relative to a normal wall (0 to ~3.9, 1/64 steps). */
+export function packColumn(buf: Uint8Array, rayCount: number, index: number, perp: number, u: number, tile: number, comp: number, scale = 1): void {
   const p = Math.round(Math.min(1, Math.max(0, perp / MAX_DIST)) * 65535);
   const w = Math.round(Math.min(1, Math.max(0, u)) * 65535);
   const r0 = index * 4;
@@ -65,13 +66,14 @@ export function packColumn(buf: Uint8Array, rayCount: number, index: number, per
   buf[r0 + 3] = 255;
   buf[r1] = w >> 8;
   buf[r1 + 1] = w & 255;
+  buf[r1 + 2] = Math.round(Math.min(3.98, Math.max(0, scale)) * 64);
   buf[r1 + 3] = 255;
   buf[r2] = tile + 1;
   buf[r2 + 1] = Math.round(Math.min(1, Math.max(0, comp / 2)) * 255);
   buf[r2 + 3] = 255;
 }
 
-export function unpackColumn(buf: Uint8Array, rayCount: number, index: number): { perp: number; u: number; tile: number; comp: number } {
+export function unpackColumn(buf: Uint8Array, rayCount: number, index: number): { perp: number; u: number; tile: number; comp: number; scale: number } {
   const r0 = index * 4;
   const r1 = (rayCount + index) * 4;
   const r2 = (2 * rayCount + index) * 4;
@@ -80,6 +82,7 @@ export function unpackColumn(buf: Uint8Array, rayCount: number, index: number): 
     u: ((buf[r1]! << 8) | buf[r1 + 1]!) / 65535,
     tile: buf[r2]! - 1,
     comp: (buf[r2 + 1]! / 255) * 2,
+    scale: buf[r1 + 2]! / 64,
   };
 }
 
@@ -206,14 +209,16 @@ void main() {
   float wallU = (cb.r * 256.0 + cb.g) / 65535.0;
   float wallTile = cc.r - 1.0;
   float wallComp = cc.g / 255.0 * 2.0;
-  float wallH = min(uSize.y, uSize.y / perp);
-  float top = (uSize.y - wallH) * 0.5;
-  float bot = top + wallH;
+  float wallScale = cb.b / 64.0;
+  float wallH0 = min(uSize.y, uSize.y / perp);
+  float bot = (uSize.y + wallH0) * 0.5;        // the wall always stands on the floor
+  float wallH = wallH0 * wallScale;
+  float top = bot - wallH;
   float camX = 2.0 * x / uSize.x - 1.0;
   vec2 rayDir = uDir + uPlane * camX;
   float halfH = uSize.y * 0.5;
 
-  if (y < top) {
+  if (y < top && y < halfH + 0.5) {
     if (uCeilTile >= 0.0) {
       float dist = uSize.y / (uSize.y - 2.0 * y);
       vec2 fl = uPos + dist * rayDir;
@@ -233,7 +238,7 @@ void main() {
     } else {
       finalColor = vec4(0.0);
     }
-  } else if (y < bot) {
+  } else if (y >= top && y < bot) {
     if (wallTile < 0.0) {
       finalColor = vec4(0.0);
     } else {

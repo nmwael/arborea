@@ -228,6 +228,8 @@ export function createGame(container: HTMLElement): GameAPI {
   let floorSandImage: Texture | null = null;
   let floorShallowImage: Texture | null = null;
   let floorDeepImage: Texture | null = null;
+  let floorShoreSandImage: Texture | null = null;
+  let floorShoreWaterImage: Texture | null = null;
   let skyTextureImage: Texture | null = null;
   let ceilingTextureImage: Texture | null = null;
   let wallTextureVariants: Texture[] = [];
@@ -645,6 +647,18 @@ export function createGame(container: HTMLElement): GameAPI {
       }).catch((error: unknown) => {
         console.warn("Saltwatch sand texture unavailable; continuing with the default floor.", error);
       }),
+      loadOne(assetUrl("textures/saltwatch-shore-sand.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        floorShoreSandImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch wet-sand texture unavailable; continuing with the default floor.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-shore-water.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        floorShoreWaterImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch foam texture unavailable; continuing with the default floor.", error);
+      }),
       loadOne(assetUrl("textures/saltwatch-shallow.png")).then((tex) => {
         tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorShallowImage = tex;
@@ -937,7 +951,7 @@ export function createGame(container: HTMLElement): GameAPI {
         ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
-        floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage, a: floorSandImage, w: floorShallowImage, o: floorDeepImage },
+        floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage, a: floorSandImage, b: floorShoreSandImage, w: floorShallowImage, W: floorShoreWaterImage, o: floorDeepImage, h: floorDeepImage },
         wallTextures: { c: wallCliffImage, f: wallForestImage, h: wallHorizonImage },
         light: lastLight,
       },

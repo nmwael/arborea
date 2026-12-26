@@ -3,62 +3,62 @@
   "height": 60,
   "map": [
     "ccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
-    "dddddddaawwwwoooooooooooooooooooooooooooooooooooooooooooooooh",
-    "ddddddddaawwwwwoooooooooooooooooooooooooooooooooooooooooooooh",
-    "cccccaadaaawwwwwwwwwoooooooooooowwwwwwooooooooooooooooooooooh",
-    "coowwwaaaaaaawwwwwwwwwwwwwwwwwwwwwwwwwwwwwooooooooooooooooooh",
-    "hoowwwwaaaaaaaaaaawwwwwwwwwwwwwwwwaawwwwwwooooocccooooooooooh",
-    "hooowwwwwaaaaaaaaaaaaaaaaaaacaaaadaaaaaaccccccccccowwwwwooooh",
-    "hoooowwwwwaadddgaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaccccwwwwwoooh",
-    "hooooowwwaaasgddggggggggggggggggddggggggggggggaaaaaaaawwwwooh",
-    "hoooowwwcaaagggddgggggggggggggggdgggggggggggggggggaaaaawwwooh",
-    "hoooowwcaaagggggdddggggggggggggddgggggggsgggggggggggaaaawwooh",
-    "hooowwwaaaggcgggggdgggggggggggddggggggggsggggggggggggaaawwooh",
-    "hooowwwaagggggggggggggggggggggdggggggggssggcggggggggggaawwooh",
-    "hooowwaddddddggggggggggggggggddggggggggssccccgggggggggdawwooh",
-    "hooowwaaagggdddggggggggggggggdgggggggggssscccgggggggddaawwooh",
-    "hooowwaaggcgggddsssssggggggcgdgggggggggssscccgggggggdgaawwooh",
-    "hooowwaagggggggddssssssgggscsdgggggggggssssggggggggddsaawwooh",
-    "hooowwaaggggggggdggggggggggggdggggggggggsggggggggggdsgaawwooh",
-    "hooowwaaggggggggdggggggggggggddgggggggggggggggggggddggaawwooh",
-    "hooowwaaggggssggddggggggggggggdgggggggggggggggggsgdgggacwwooh",
-    "hooowwaagggsssgggdggggggggggggddgggggggggggggggssddgggacwwooh",
-    "hooowwaaggggsggggddgggggcccccggddggcccggggggggggddggggacooooh",
-    "hooowwaaggggggggggdgggggggggggggdggggggdddggggdddgggggacooooh",
-    "hooowwaaggggggggggddggggggggggggddggddddgddddddgggccggacooooh",
-    "hooowwaagggggggggggddddggggggggggdgddgggggggggggcccccgacooooh",
-    "hooowwaagggggccggggggggddddddddggdgdggggggggggcccccccgacooooh",
-    "hooowwaaggggcccgggggggggggggggddgdddggggggggggcccccccgacooooh",
-    "hooowwaaggggccgggggggggggggggggddddggggggggggggcccccggacooooh",
-    "hooowwcaggggggggggggggggggggcgdgdddggggggggggggscsggggacooooh",
-    "hooowwaaggcccgggggggggggggggggdgddddgggggggggggsssggggacooooh",
-    "hooowwaagccccggggggggggggggggddgddgdggggggggggggggggggacooooh",
-    "hoowwwaagccccggggggggggggggggdggdgggdgggggggggggggggggacooooh",
-    "hoowwwaaggggssssssggggggggggddggggggddggcgggggggggggggacwwooh",
-    "hoowwaaagggggggsssgggggggggdddgggggggddggggggggddddgggacwwooh",
-    "hoowwaaaggggggggssggggggggddgddgggggggdddggdddddggdddgaawwooh",
-    "hoowwaaggggggggddddddddddddgggddggggggggddddggggggggddaawwooh",
-    "hoowwaaaggggggddsggggggggggggggdgggggggggggggggccccggdaawwooh",
-    "hoowwaaaggggggdgsggggggggggggggddggggggcggggggggccccgddawwooh",
-    "hoowwwaagggggddgsgggggccggggggggddggggccgggggggggcccggddwwooh",
-    "hoowwwaagggggdgssggggggcggggggcggddgggcgggggggggggcccgaawwooh",
-    "hooowwaaggggddgssgggggggggggggggggdgggggggggggggggggcgacwwooh",
-    "hooowwcaggggdgggsgggggggggggggggggdgggggggggggggggggggacwwooh",
+    "dddddddabWWwwoooooooooooooooooooooooooooooooooooooooooooooooh",
+    "ddddddddabWWwwwoooooooooooooooooooooooooooooooooooooooooooooh",
+    "cccccbbdaabWWWwwwwwwoooooooooooowwwwwwooooooooooooooooooooooh",
+    "coowWWbbaaaabWWWWWWwwwwwwwwwwwwwwWWWWwwwwwooooooooooooooooooh",
+    "hoowwWWbbbaaaaaaabWWWWWWWWWWWWWWWWabWWWWWwooooocccooooooooooh",
+    "hooowwWWWbbaaaaaaaaaaaaaaaaacaaaadaaaaaaccccccccccowwwwwooooh",
+    "hoooowwwWWaadddgaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaccccWWWwwoooh",
+    "hooooowwWaaasgddggggggggggggggggddggggggggggggaaaaaaabWWwwooh",
+    "hoooowwWcaaagggddgggggggggggggggdgggggggggggggggggaaaabWWwooh",
+    "hoooowWcaaagggggdddggggggggggggddgggggggsgggggggggggaaabWwooh",
+    "hooowwWbaaggcgggggdgggggggggggddggggggggsggggggggggggaabWwooh",
+    "hooowWWaagggggggggggggggggggggdggggggggssggcggggggggggabWwooh",
+    "hooowWbddddddggggggggggggggggddggggggggssccccgggggggggdbWwooh",
+    "hooowWbaagggdddggggggggggggggdgggggggggssscccgggggggddabWwooh",
+    "hooowWbaggcgggddsssssggggggcgdgggggggggssscccgggggggdgabWwooh",
+    "hooowWbagggggggddssssssgggscsdgggggggggssssggggggggddsabWwooh",
+    "hooowWbaggggggggdggggggggggggdggggggggggsggggggggggdsgabWwooh",
+    "hooowWbaggggggggdggggggggggggddgggggggggggggggggggddggabWwooh",
+    "hooowWbaggggssggddggggggggggggdgggggggggggggggggsgdgggacWwooh",
+    "hooowWbagggsssgggdggggggggggggddgggggggggggggggssddgggacwwooh",
+    "hooowWbaggggsggggddgggggcccccggddggcccggggggggggddggggacooooh",
+    "hooowWbaggggggggggdgggggggggggggdggggggdddggggdddgggggacooooh",
+    "hooowWbaggggggggggddggggggggggggddggddddgddddddgggccggacooooh",
+    "hooowWbagggggggggggddddggggggggggdgddgggggggggggcccccgacooooh",
+    "hooowWbagggggccggggggggddddddddggdgdggggggggggcccccccgacooooh",
+    "hooowWbaggggcccgggggggggggggggddgdddggggggggggcccccccgacooooh",
+    "hooowWbaggggccgggggggggggggggggddddggggggggggggcccccggacooooh",
+    "hooowWcaggggggggggggggggggggcgdgdddggggggggggggscsggggacooooh",
+    "hooowWbaggcccgggggggggggggggggdgddddgggggggggggsssggggacooooh",
+    "hooowWbagccccggggggggggggggggddgddgdggggggggggggggggggacooooh",
+    "hoowwWbagccccggggggggggggggggdggdgggdgggggggggggggggggacooooh",
+    "hoowWWaaggggssssssggggggggggddggggggddggcgggggggggggggacwwooh",
+    "hoowWbaagggggggsssgggggggggdddgggggggddggggggggddddgggacWwooh",
+    "hoowWbaaggggggggssggggggggddgddgggggggdddggdddddggdddgabWwooh",
+    "hoowWbaggggggggddddddddddddgggddggggggggddddggggggggddabWwooh",
+    "hoowWbaaggggggddsggggggggggggggdgggggggggggggggccccggdabWwooh",
+    "hoowWbbaggggggdgsggggggggggggggddggggggcggggggggccccgddbWwooh",
+    "hoowWWbagggggddgsgggggccggggggggddggggccgggggggggcccggddWwooh",
+    "hoowwWbagggggdgssggggggcggggggcggddgggcgggggggggggcccgabWwooh",
+    "hooowWbaggggddgssgggggggggggggggggdgggggggggggggggggcgacWwooh",
+    "hooowWcaggggdgggsgggggggggggggggggdgggggggggggggggggggacwwooh",
     "hooowwcagggddgggggggggggggggggggggdgggggggggggggggggggacooooh",
     "hooooocaggddggggggggggggggggggggggdgggggggggggggggggggacooooh",
     "hooooocadddgggggggggggggggggggggggdgggggggggggggggggggacooooh",
     "hooooocddgggggccgggggggggggggggggddgggggggggggggggggggacooooh",
     "hooooocaagccggccccggggggggggggggsdgggggggggggggggggggaacooooh",
-    "hoooowcaacccgcccccggggggggggggggddggggccccgggggggggggaccooooh",
-    "hoooowwacccccgcccgggssggggggggggdgggggcccccggggggggggacoooooh",
-    "hoooowwaacccgggccggggggggggggggdggggggcccccgggggggggaacoooooh",
-    "hoooowwaaaaggggggggggggggggggggdgggggggccggggggggggaaacwooooh",
-    "hoooowwwaaaagggggggggggggggggggdggggggggggggggggggaaacwwooooh",
-    "hoooowwwwaaaaaaagggggggggggggggdggggggggggggggaaaaaacwwwooooh",
-    "hooooowwwwcccccaaaaaagaaaaaaaaadaaaaaaaaaaaaaaaaaaccwwwoooooh",
-    "hoooooowwwwooocccaaaaaaaaaaaccadacccccccccccccccwwwwwwooooooh",
-    "hoooooooooooooowwwwaaaaawwwwwwwwwwwoooooooooooowwwwwooooooooh",
-    "hoooooooooooooowwwwwwwwwwwwwwwwwwwwoooooooooooooooooooooooooh",
+    "hoooowcbacccgcccccggggggggggggggddggggccccgggggggggggaccooooh",
+    "hoooowWbcccccgcccgggssggggggggggdgggggcccccggggggggggacoooooh",
+    "hoooowWbacccgggccggggggggggggggdggggggcccccgggggggggaacoooooh",
+    "hoooowWbbaaggggggggggggggggggggdgggggggccggggggggggaabcwooooh",
+    "hoooowWWbbaagggggggggggggggggggdggggggggggggggggggaabcWwooooh",
+    "hoooowwWWbbaaaaagggggggggggggggdggggggggggggggaaaaabcWwwooooh",
+    "hooooowwWWcccccaaaaaagaaaaaaaaadaaaaaaaaaaaaaaabbbccWwwoooooh",
+    "hoooooowwwwooocccbbbaaabbbbbccbdbcccccccccccccccWWWwwwooooooh",
+    "hoooooooooooooowWWWbbbbbWWWWWWWWWWwoooooooooooowwwwwooooooooh",
+    "hoooooooooooooowwwWWWWWWWwwwwwwwwwwoooooooooooooooooooooooooh",
     "hoooooooooooooooowwwwwwwwwooooooooooooooooooooooooooooooooooh",
     "hoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooh",
     "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
@@ -1147,128 +1147,88 @@
     },
     {
       "id": "saltwatch.rock",
-      "x": 29.42,
-      "y": 29.44
+      "x": 21.38,
+      "y": 39.34
     },
     {
       "id": "saltwatch.rock",
-      "x": 46.6,
-      "y": 7.5
+      "x": 30.32,
+      "y": 53.39
     },
     {
       "id": "saltwatch.rock",
-      "x": 24.67,
-      "y": 6.34
+      "x": 29.63,
+      "y": 28.58
     },
     {
       "id": "saltwatch.rock",
-      "x": 53.49,
-      "y": 49.65
+      "x": 47.48,
+      "y": 7.47
     },
     {
       "id": "saltwatch.rock",
-      "x": 5.54,
-      "y": 33.52
+      "x": 53.65,
+      "y": 48.67
     },
     {
       "id": "saltwatch.rock",
-      "x": 49.34,
-      "y": 28.36
+      "x": 24.35,
+      "y": 22.36
     },
     {
       "id": "saltwatch.rock",
-      "x": 10.41,
-      "y": 3.66
+      "x": 11.48,
+      "y": 9.6
     },
     {
       "id": "saltwatch.rock",
-      "x": 22.64,
-      "y": 40.39
+      "x": 36.65,
+      "y": 22.62
     },
     {
       "id": "saltwatch.rock",
-      "x": 30.67,
-      "y": 53.31
+      "x": 6.58,
+      "y": 33.59
     },
     {
       "id": "saltwatch.rock",
-      "x": 34.54,
-      "y": 20.69
+      "x": 41.42,
+      "y": 14.4
     },
     {
       "id": "saltwatch.rock",
-      "x": 11.44,
-      "y": 9.68
+      "x": 18.52,
+      "y": 7.39
     },
     {
       "id": "saltwatch.rock",
-      "x": 7.56,
-      "y": 50.32
+      "x": 40.68,
+      "y": 33.57
     },
     {
       "id": "saltwatch.rock",
-      "x": 5.43,
-      "y": 36.48
+      "x": 48.39,
+      "y": 29.69
     },
     {
       "id": "saltwatch.rock",
-      "x": 27.4,
-      "y": 27.6
+      "x": 54.43,
+      "y": 21.36
     },
     {
       "id": "saltwatch.rock",
-      "x": 18.37,
-      "y": 7.62
+      "x": 34.42,
+      "y": 20.56
     },
     {
       "id": "saltwatch.rock",
-      "x": 24.42,
-      "y": 22.33
+      "x": 37.58,
+      "y": 53.38
     },
     {
       "id": "saltwatch.rock",
-      "x": 6.52,
-      "y": 13.34
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 37.52,
-      "y": 53.62
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 36.54,
-      "y": 22.48
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 40.31,
-      "y": 33.51
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 21.34,
-      "y": 37.56
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 6.35,
-      "y": 16.53
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 40.44,
-      "y": 14.45
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 6.57,
-      "y": 39.37
-    },
-    {
-      "id": "saltwatch.rock",
-      "x": 54.37,
-      "y": 21.68
+      "x": 24.36,
+      "y": 6.37
     }
   ],
   "monsters": [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBlockedCell, isWallCell } from "../../src/gameplay/cells";
+import { isBlockedCell, isWallCell, wallScale } from "../../src/gameplay/cells";
 import { isWallAt } from "../../src/gameplay/movement";
 import { getSliceMap } from "../../src/content/slice";
 
@@ -18,12 +18,20 @@ describe("cell kinds", () => {
   });
 
   it("shallow water, sand, grass, dirt and stone are walkable", () => {
-    for (const c of ["w", "a", "g", "d", "s"]) expect(isBlockedCell(c)).toBe(false);
+    for (const c of ["w", "W", "a", "b", "g", "d", "s"]) expect(isBlockedCell(c)).toBe(false);
   });
 
   it("movement treats deep sea as solid", () => {
     expect(isWallAt(["gow"], 1, 0)).toBe(true);
     expect(isWallAt(["gow"], 2, 0)).toBe(false);
+  });
+});
+
+describe("wall scale", () => {
+  it("is full height except for the sea horizon", () => {
+    expect(wallScale("c")).toBe(1);
+    expect(wallScale(undefined)).toBe(1);
+    expect(wallScale("h")).toBeLessThan(0.1);
   });
 });
 
@@ -36,7 +44,7 @@ describe("Saltwatch coast", () => {
   });
 
   it("only uses known cell characters", () => {
-    expect([...new Set(cells)].filter((c) => !"1cfhgdsawo".includes(c))).toEqual([]);
+    expect([...new Set(cells)].filter((c) => !"1cfhgdsabwWo".includes(c))).toEqual([]);
   });
 
   it("is closed at the edge", () => {

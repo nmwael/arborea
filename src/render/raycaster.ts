@@ -1,4 +1,4 @@
-import { isWallCell } from "../gameplay/cells";
+import { isWallCell, wallScale } from "../gameplay/cells";
 import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
 import { createGpuSurfaces, floorTileGrid, gpuSurfacesAvailable, MAX_TILES, packColumn, type GpuSurfaces } from "./gpuSurfaces";
@@ -371,8 +371,10 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         perp = Math.min(Math.max(perp, 0.01), MAX_DISTANCE);
         zBuffer[index] = perp;
 
-        const wallHeight = Math.min(height, height / perp);
-        const wallTop = (height - wallHeight) / 2;
+        const fullHeight = Math.min(height, height / perp);
+        const wallBottom = (height + fullHeight) / 2; // the wall stands on the floor whatever its height
+        const wallHeight = fullHeight * (hit ? wallScale(map[mapY]?.[mapX]) : 1);
+        const wallTop = wallBottom - wallHeight;
         const stripeX = (index / rayCount) * width;
         const hitX = playerX + perp * rayDirX;
         const hitY = playerY + perp * rayDirY;
@@ -387,6 +389,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             wallU - Math.floor(wallU),
             gpu.tileOf(columnWallTex(mapX, mapY)),
             Math.max(0.05, Math.abs(side === 0 ? rayDirX : rayDirY)),
+            hit ? wallScale(map[mapY]?.[mapX]) : 1,
           );
           continue;
         }
@@ -404,12 +407,14 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             for (let k = 0; k < stripPx; k++) px[o + k] = lc;
           };
 
+          // A low wall (the sea horizon) leaves floor between the horizon and its top: that floor is drawn below.
+          const skyI = Math.min(topI, Math.ceil(height / 2));
           // Ceiling (indoor) or sky panorama above the wall. The sky is anchored to the horizon: its rows depend
           // on the screen row only, so walls cover it instead of squashing it differently in every column.
-          if (topI > 0 && (ceilingChain || skyChain)) {
+          if (skyI > 0 && (ceilingChain || skyChain)) {
             if (ceilingChain) {
               const cw = ceilingChain.levels[0]!.w;
-              for (let y = 0; y < topI; y++) {
+              for (let y = 0; y < skyI; y++) {
                 const dist = height / (height - 2 * (y + 0.5));
                 const fx = playerX + dist * rayDirX;
                 const fy = playerY + dist * rayDirY;
@@ -419,7 +424,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             } else if (skyChain) {
               const skyAngle = dir + cameraX * (FOV / 2);
               const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
-              for (let y = 0; y < topI; y++) {
+              for (let y = 0; y < skyI; y++) {
                 const skyV = Math.min(0.999, skyRow(y + 0.5, width, height, FOV));
                 const sc = sampleChain(skyChain, skyU, skyV, 0, false, true);
                 put(y, skyLighter ? skyLighter(sc, skyU, skyV) : sc);
@@ -446,16 +451,22 @@ export function createRaycasterRenderer(): RaycasterRenderer {
 
           // Floor: every row is cast to the floor cell it actually shows (not the wall cell), and that cell picks
           // its own texture: per-cell floorTextures first, then hashed variants, then the single floor texture.
-          if (botI < height) {
+          // Rows between the horizon and the top of a low wall show the floor beyond it (clamped to the edge cell).
+          const floorFrom = topI > Math.ceil(height / 2) ? Math.ceil(height / 2) : botI;
+          if (floorFrom < height) {
             let lastTex: Texture | null = null;
             let lastChain: MipChain | null = null;
-            for (let y = botI; y < height; y++) {
+            const lastRow = map.length - 1;
+            for (let y = floorFrom; y < height; y++) {
+              if (y >= topI && y < botI) continue; // the wall itself
               const dist = height / (2 * (y + 0.5) - height);
               const fx = playerX + dist * rayDirX;
               const fy = playerY + dist * rayDirY;
               const cx = Math.floor(fx);
               const cy = Math.floor(fy);
-              let tex: Texture | null = floorTexCells ? (floorTexCells[map[cy]?.[cx] ?? ""] ?? null) : null;
+              const lookRow = map[Math.min(Math.max(cy, 0), lastRow)] ?? "";
+              const lookChar = lookRow[Math.min(Math.max(cx, 0), lookRow.length - 1)] ?? "";
+              let tex: Texture | null = floorTexCells ? (floorTexCells[lookChar] ?? null) : null;
               if (!tex) {
                 tex = floorVariants && floorVariants.length > 0 ? (floorVariants[variantIndex(cx, cy, floorVariants.length)] ?? null) : floorTex;
               }

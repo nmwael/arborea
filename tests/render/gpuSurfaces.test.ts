@@ -112,6 +112,15 @@ describe("column packing", () => {
     expect(c.comp).toBeCloseTo(0.8, 2);
     for (let row = 0; row < COLUMN_ROWS; row++) expect(buf[(row * 100 + 7) * 4 + 3]).toBe(255);
   });
+  it("round-trips the wall height scale (default 1, low walls and tall walls)", () => {
+    const buf = new Uint8Array(4 * 4 * COLUMN_ROWS);
+    packColumn(buf, 4, 0, 2, 0, 0, 1);
+    expect(unpackColumn(buf, 4, 0).scale).toBe(1);
+    packColumn(buf, 4, 1, 2, 0, 0, 1, 0.03);
+    expect(unpackColumn(buf, 4, 1).scale).toBeCloseTo(0.03, 1);
+    packColumn(buf, 4, 2, 2, 0, 0, 1, 2.5);
+    expect(unpackColumn(buf, 4, 2).scale).toBeCloseTo(2.5, 2);
+  });
   it("clamps out-of-range values and encodes 'no wall texture' as tile -1", () => {
     const buf = new Uint8Array(4 * 4 * COLUMN_ROWS);
     packColumn(buf, 4, 0, 99, 2, -1, 9);
