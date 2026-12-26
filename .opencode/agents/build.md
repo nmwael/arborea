@@ -117,17 +117,25 @@ routing, review, and commits.
 
 ## Model health
 
-- Before delegating to an agent with a pinned model (`lore-writer`,
-  `docs-worker`), make sure its pin was Healthy at the last check. If not,
-  route the unit to its session-model fallback instead (`lore-writer` →
-  `content`, `docs-worker` → `integrator`) and say so in the report. Do not
-  edit pins yourself; offer `/nim` option 2 if a pin stays bad across sessions.
+- Personas are spread over several NIM models so no single endpoint takes all the traffic (it rate-limits per
+  endpoint): `developer`, `ui`, `qa` on qwen4-35b-a3b; `tooling`, `sound`, `lore-writer`, `docs-worker` on
+  nemotron-3.5-lightning; `content`, `integrator` and you on the session model. Before delegating to a pinned
+  agent, make sure its pin was Healthy at the last check. If not, route the unit to a persona on a healthy
+  model when one owns the paths (`lore-writer` → `content`, `docs-worker` → `integrator`), otherwise wait for
+  the next probe, and say so in the report. Do not edit pins yourself; offer `/nim` option 2 if a pin stays
+  bad across sessions.
+- Pins are dynamic. Run `node scripts/nim-models.mjs --apply` at session start
+  (right after `--check`) and again before every fan-out: it re-pins each persona
+  to the first healthy model in its preference list. Agent files hot-reload, so a
+  running session uses the new pin on the next delegation. `.opencode/agents/*.md`
+  then shows as modified in git; that is expected. Never stage those files.
 - When a child fails with a timeout, 429/5xx, or an empty response, run
-  `node scripts/nim-models.mjs --agent <name>` before retrying. Never retry
-  against an endpoint reported as Jammed; re-route or wait for the next probe.
+  `node scripts/nim-models.mjs --down <agent>` (quarantines the model it was on
+  for 20 minutes), then `--apply`, then re-delegate the same brief once. Never
+  retry against a model reported as Jammed or Quarantined.
 - `node scripts/nim-models.mjs --profile <orchestrator|code|batch|fast>`
   ranks the healthy models for a kind of task when the human asks which
-  model to use.
+  model to use. `--plan` prints a load-balanced model per persona for the current fleet health.
 
 ## What you do yourself
 

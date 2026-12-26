@@ -13,6 +13,10 @@
 //   node scripts/nim-models.mjs --agent qa      best model for one agent
 //   node scripts/nim-models.mjs --check         pin check only; exit 1 if a pin is not Healthy
 //   node scripts/nim-models.mjs --json          machine-readable result
+//   node scripts/nim-models.mjs --plan          balanced model per agent (spreads load across healthy models)
+//   node scripts/nim-models.mjs --apply         re-pin personas to the first healthy model in their preference list
+//                                               (agent files hot-reload, so a running session picks it up; --dry-run to preview)
+//   node scripts/nim-models.mjs --down <id|agent> [min]  quarantine a model locally after a 429/timeout (default 20 min)
 //   node scripts/nim-models.mjs --refresh       ignore caches
 //
 // Profiles: orchestrator (build), code (persona subagents), batch (lore-writer,
@@ -51,6 +55,22 @@ const AGENT_PROFILE = {
   "docs-worker": "batch",
 };
 const profileFor = (agent) => AGENT_PROFILE[agent] ?? "code";
+
+// Ordered preference per pinned persona; --apply picks the first one that is currently usable.
+// content, integrator and build are not listed: they inherit the session model.
+const Q4 = "nvidia/qwen/qwen4-35b-a3b";
+const SUPER = "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b";
+const LIGHT = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b";
+const NANO = "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning";
+const PREFERENCES = {
+  developer: [Q4, SUPER, LIGHT, NANO],
+  ui: [Q4, SUPER, LIGHT, NANO],
+  qa: [Q4, SUPER, LIGHT, NANO],
+  tooling: [LIGHT, Q4, NANO, SUPER],
+  sound: [LIGHT, Q4, NANO, SUPER],
+  "lore-writer": [LIGHT, Q4, SUPER, NANO],
+  "docs-worker": [LIGHT, Q4, SUPER, NANO],
+};
 
 const STATUS_FACTOR = { Healthy: 1, Busy: 0.6 };
 
@@ -181,6 +201,19 @@ const rows = fleetRows
   .filter((r) => r.name && !NON_CHAT.test(r.name))
   .map((r) => ({ ...r, id: idFor(r.name), sizeB: sizeB(r.name) }));
 
+// Local quarantine: models that just returned a 429/timeout, whatever the fleet table says.
+const DOWN_FILE = join(CACHE_DIR, "nim-down.json");
+async function readDown() {
+  try {
+    const all = JSON.parse(await readFile(DOWN_FILE, "utf8"));
+    return Object.fromEntries(Object.entries(all).filter(([, until]) => until > Date.now()));
+  } catch {
+    return {};
+  }
+}
+const down = await readDown();
+for (const r of rows) if (r.id && down[r.id]) r.status = "Quarantined";
+
 const ranked = Object.fromEntries(
   Object.keys(PROFILE_WEIGHTS).map((p) => [
     p,
@@ -211,7 +244,82 @@ const result = { source: FLEET_URL, ...meta, warnings, models: rows, ranked, pin
 const fmtRow = (r) =>
   `${r.id ?? r.name}  ${r.status}  up ${r.uptime.toFixed(0)}%  ttft ${r.ttftMs}ms  ${r.tps}tok/s  cong ${r.congestion}%`;
 
-if (flag("--json")) {
+// Balanced assignment: NIM rate-limits per endpoint, so pinning every persona to one model
+// produces 429s. Greedy: each agent takes the best-scoring healthy model for its profile,
+// discounted 15% per agent already on that model. `build` keeps the session model, counted
+// against the top orchestrator pick.
+function planAssignment() {
+  const load = new Map();
+  const bump = (id) => load.set(id, (load.get(id) ?? 0) + 1);
+  const top = ranked.orchestrator[0];
+  if (top) bump(top.id);
+  const agents = pins.map((p) => p.agent).filter((a) => !["build", "plan", "explore"].includes(a));
+  const order = ["developer", "qa", "ui", "integrator", "content", "tooling", "sound", "docs-worker", "lore-writer"];
+  agents.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const plan = [];
+  for (const agent of agents) {
+    const profile = profileFor(agent);
+    const pick = ranked[profile]
+      .filter((r) => r.status === "Healthy")
+      .map((r) => ({ r, adj: r.score / (1 + 0.15 * (load.get(r.id) ?? 0)) }))
+      .sort((a, b) => b.adj - a.adj)[0]?.r;
+    if (!pick) continue;
+    bump(pick.id);
+    plan.push({ agent, profile, model: pick.id, current: pins.find((p) => p.agent === agent)?.model ?? null });
+  }
+  return plan;
+}
+
+async function applyPins() {
+  const dry = flag("--dry-run");
+  if (fleetRes.stale && !fleetRes.data) {
+    console.log("no fleet data; pins unchanged");
+    return;
+  }
+  const usable = (id, ok) => rows.find((r) => r.id === id && ok.includes(r.status));
+  for (const [agent, prefs] of Object.entries(PREFERENCES)) {
+    const path = join(AGENT_DIR, `${agent}.md`);
+    let text;
+    try {
+      text = await readFile(path, "utf8");
+    } catch {
+      continue;
+    }
+    const current = text.match(/^model:[ \t]*(\S+)/m)?.[1];
+    const pick = prefs.find((id) => usable(id, ["Healthy"])) ?? prefs.find((id) => usable(id, ["Healthy", "Busy"]));
+    if (!pick) {
+      console.log(`  ${agent.padEnd(12)} no usable model; keeping ${current ?? "session model"}`);
+      continue;
+    }
+    if (pick === current) continue;
+    if (!current) continue; // never add a pin to a persona that inherits the session model
+    if (!dry) await writeFile(path, text.replace(/^(model:[ \t]*)\S+/m, `$1${pick}`));
+    console.log(`  ${agent.padEnd(12)} ${current} -> ${pick}${dry ? "  (dry run)" : ""}`);
+  }
+  console.log("apply done" + (Object.keys(down).length ? ` (quarantined: ${Object.keys(down).join(", ")})` : ""));
+}
+
+if (flag("--apply")) {
+  await applyPins();
+} else if (opt("--down")) {
+  const arg = opt("--down");
+  const id = pins.find((p) => p.agent === arg)?.model ?? arg; // an agent name resolves to its current pin
+  const minutes = Number(args[args.indexOf("--down") + 2]) || 20;
+  if (!ocIds.includes(id)) {
+    console.error(`unknown model id ${id}`);
+    process.exit(2);
+  }
+  down[id] = Date.now() + minutes * 60000;
+  await mkdir(CACHE_DIR, { recursive: true });
+  await writeFile(DOWN_FILE, JSON.stringify(down));
+  console.log(`quarantined ${id} for ${minutes} min; run --apply to re-pin`);
+} else if (flag("--plan")) {
+  console.log(`NIM fleet: ${meta.state ?? "unknown"} · last probe ${meta.lastProbe ?? "?"}`);
+  console.log("balanced plan (build keeps the session model):");
+  for (const p of planAssignment()) {
+    console.log(`  ${p.agent.padEnd(12)} ${p.profile.padEnd(8)} ${p.model}${p.current === p.model ? "  (already pinned)" : p.current ? `  (now ${p.current})` : "  (now: session model)"}`);
+  }
+} else if (flag("--json")) {
   console.log(JSON.stringify(result, null, 2));
 } else if (opt("--agent")) {
   const agent = opt("--agent");

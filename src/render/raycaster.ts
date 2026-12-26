@@ -171,6 +171,17 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       if (floorVariants) {
         for (const tex of floorVariants) setLinear(tex);
       }
+      // Per-cell texture records (keyed by map cell char) are resolved per
+      // column below, so switch their sources to linear filtering once per
+      // frame here. `for...in` avoids a per-frame array allocation.
+      const wallTexCells = options?.wallTextures ?? null;
+      if (wallTexCells) {
+        for (const key in wallTexCells) setLinear(wallTexCells[key]);
+      }
+      const floorTexCells = options?.floorTextures ?? null;
+      if (floorTexCells) {
+        for (const key in floorTexCells) setLinear(floorTexCells[key]);
+      }
       const floorSize = textureSize(floorTex);
       const skySize = textureSize(skyTex);
       const ceilingSize = textureSize(ceilingTex);

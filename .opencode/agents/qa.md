@@ -1,6 +1,7 @@
 ---
 description: QA engineer. Writes failing Gherkin scenarios, step definitions, and Vitest tests first; verifies changes and reports findings by severity. Owns tests, e2e, playwright.config.ts. Delegated by build with a BRIEF.
 mode: subagent
+model: nvidia/qwen/qwen4-35b-a3b
 steps: 50
 permissions:
   - action: edit
