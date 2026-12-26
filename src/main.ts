@@ -1,4 +1,4 @@
-import { Application, Assets, Texture } from "pixi.js";
+import { Application, Assets, Texture, SCALE_MODES } from "pixi.js";
 import { createAudioEngine } from "./audio/engine";
 import type { IslandScoreName, ScoreName } from "./audio/scores";
 import { createTitle } from "./ui/title";
@@ -563,16 +563,19 @@ export function createGame(container: HTMLElement): GameAPI {
     // Every texture load is independent: one failure never aborts the others.
     await Promise.allSettled([
       loadOne(wallUrl).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         wallTextureImage = tex;
       }).catch((error: unknown) => {
         console.warn("Saltwatch wall texture unavailable; continuing with solid-color fallback.", error);
       }),
       loadOne(floorUrl).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorTextureImage = tex;
       }).catch((error: unknown) => {
         console.warn("Saltwatch floor texture unavailable; continuing with solid-color fallback.", error);
       }),
       loadOne(skyUrl).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         skyTextureImage = tex;
         ceilingTextureImage = tex;
       }).catch((error: unknown) => {
@@ -580,16 +583,19 @@ export function createGame(container: HTMLElement): GameAPI {
         say("Sky texture unavailable — using solid-color sky.");
       }),
       loadOne(assetUrl("textures/saltwatch-ground-grass.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorGrassImage = tex;
       }).catch((error: unknown) => {
         console.warn("Saltwatch grass texture unavailable; continuing with solid-color fallback.", error);
       }),
       loadOne(assetUrl("textures/saltwatch-dirt.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorDirtImage = tex;
       }).catch((error: unknown) => {
         console.warn("Saltwatch dirt texture unavailable; continuing with solid-color fallback.", error);
       }),
       loadOne(assetUrl("textures/saltwatch-stone.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorStoneImage = tex;
       }).catch((error: unknown) => {
         console.warn("Saltwatch stone texture unavailable; continuing with solid-color fallback.", error);
@@ -600,7 +606,10 @@ export function createGame(container: HTMLElement): GameAPI {
         assetUrl("textures/saltwatch-wall-2.png"),
         assetUrl("textures/saltwatch-wall-3.png"),
       ]).then((variants) => {
-        wallTextureVariants = variants;
+        wallTextureVariants = variants.map((tex) => {
+          tex.source.scaleMode = SCALE_MODES.LINEAR;
+          return tex;
+        });
       }),
       loadVariantSet([
         assetUrl("textures/saltwatch-floor-0.png"),
@@ -608,7 +617,10 @@ export function createGame(container: HTMLElement): GameAPI {
         assetUrl("textures/saltwatch-floor-2.png"),
         assetUrl("textures/saltwatch-floor-3.png"),
       ]).then((variants) => {
-        floorTextureVariants = variants;
+        floorTextureVariants = variants.map((tex) => {
+          tex.source.scaleMode = SCALE_MODES.LINEAR;
+          return tex;
+        });
       }),
       loadVariantSet([
         assetUrl("textures/saltwatch-floor-wet-0.png"),
