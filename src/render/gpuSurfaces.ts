@@ -150,11 +150,26 @@ const float SKY_ELEV = ${SKY_ELEVATION};
 vec4 sampleTile(int id, vec2 uv, vec2 gx, vec2 gy, bool wrapV, bool smoothMag) {
   vec4 r = uTiles[id];
   vec2 tsz = r.zw * uAtlasSize;
-  float fp = max(length(gx * tsz), length(gy * tsz)); // texels covered by one screen pixel
-  vec2 f = vec2(fract(uv.x), wrapV ? fract(uv.y) : clamp(uv.y, 0.0, 0.9999));
-  vec2 snapped = (floor(f * tsz) + 0.5) / tsz;
-  vec2 g = mix(snapped, f, smoothMag ? 1.0 : smoothstep(0.75, 1.5, fp)); // crisp texels while magnified
-  vec3 c = textureGrad(uAtlas, r.xy + g * r.zw, gx * r.zw, gy * r.zw).rgb;
+  float lx = length(gx * tsz);
+  float ly = length(gy * tsz);
+  float fp = max(lx, ly); // texels covered by one screen pixel along the longer axis
+  // Anisotropic: on a floor at a grazing angle the footprint is a long thin strip. One isotropic lookup at the long
+  // axis blurs everything, so take up to 8 taps along it and filter each at the (much sharper) short-axis level.
+  bool xMajor = lx >= ly;
+  vec2 major = xMajor ? gx : gy;
+  vec2 minor = xMajor ? gy : gx;
+  float n = clamp(ceil(fp / max(min(lx, ly), 1.0)), 1.0, 8.0);
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < 8; i++) {
+    if (float(i) >= n) break;
+    vec2 p = uv + major * ((float(i) + 0.5) / n - 0.5);
+    float fpi = max(fp / n, min(lx, ly));
+    vec2 f = vec2(fract(p.x), wrapV ? fract(p.y) : clamp(p.y, 0.0, 0.9999));
+    vec2 snapped = (floor(f * tsz) + 0.5) / tsz;
+    vec2 g = mix(snapped, f, smoothMag ? 1.0 : smoothstep(0.75, 1.5, fpi)); // crisp texels while magnified
+    sum += textureGrad(uAtlas, r.xy + g * r.zw, (major / n) * r.zw, minor * r.zw).rgb;
+  }
+  vec3 c = sum / n;
   float far = smoothstep(5.0, 7.0, log2(max(fp, 1.0)));
   return vec4(mix(c, uAvg[id].rgb, far), 1.0);
 }

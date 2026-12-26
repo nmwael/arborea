@@ -57,7 +57,7 @@ const AGENT_PROFILE = {
 const profileFor = (agent) => AGENT_PROFILE[agent] ?? "code";
 
 // Ordered preference per pinned persona; --apply picks the first one that is currently usable.
-// content, integrator and build are not listed: they inherit the session model.
+// build is not listed: it inherits the session model. Every persona carries a pin so none falls back to a stale default.
 const Q4 = "nvidia/qwen/qwen4-35b-a3b";
 const SUPER = "nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b";
 const LIGHT = "nvidia/nvidia/nemotron-3.5-lightning-30b-a3b";

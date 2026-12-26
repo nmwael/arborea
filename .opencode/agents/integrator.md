@@ -1,6 +1,7 @@
 ---
 description: Integration and docs. Wires persona exports into src/main.ts, writes ADRs, CHANGELOG, README, AGENTS.md, roadmap and plans in docs/ (not lore). Delegated by build with a BRIEF.
 mode: subagent
+model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 steps: 40
 permissions:
   - action: edit

@@ -117,5 +117,8 @@ export async function loadSpriteAtlas(baseUrl: string = assetUrl("sprites/")): P
   if (!response.ok) throw new Error(`Sprite atlas manifest request failed: ${response.status}`);
   const parsed = parseAtlasManifest(await response.json());
   const image = await Assets.load(`${baseUrl}${parsed.imageName}`);
+  // Billboards are drawn several times larger than the 96 px frames: nearest keeps texels crisp (bilinear, the
+  // PixiJS default, smeared every mob), matching the walls and floors.
+  image.source.scaleMode = "nearest";
   return { image, frames: parsed.frames, sprites: parsed.sprites };
 }

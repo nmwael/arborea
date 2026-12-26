@@ -1,7 +1,7 @@
 ---
 description: Gameplay/systems/render engineer. Implements logic, movement, collision, state, raycasting, and performance inside src/gameplay, src/systems, src/render. Delegated by build with a BRIEF.
 mode: subagent
-model: nvidia/qwen/qwen4-35b-a3b
+model: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
 steps: 60
 permissions:
   - action: edit
