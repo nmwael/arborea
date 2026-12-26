@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENT = ".devcontainer/gpu-api.py"
 PALETTE = "art/palette/arborea.gpl"
 WATER_PALETTE = "art/palette/arborea-water.gpl"  # void, pitch, slate, tide, salt
+SKY_PALETTE = "art/palette/arborea-sky.gpl"  # azure ramp, haze, cloud whites and shadows, warm horizon
 VOID = "#0e0d0c"
 FLASH = "#d1543c"  # blood-300, the hurt flash
 
@@ -102,7 +103,12 @@ TEXTURES = {
     "wall-forest": ("a wall of dense dark pine forest seen from the side, trunks at the bottom, dark green canopy, "
                     "dark fantasy RPG", 780269094, "x", 96),
     "wall-cliff": ("a dark volcanic basalt cliff face, vertical rock columns, dark charcoal and grey stone", 1387609263, "x", 96),
-    "sky": ("a stormy dusk sky panorama, layered clouds, teal and charcoal, faint light near the horizon", 275483037, "x", (384, 128)),  # scrolling strip
+    # 360 degrees around and 60 degrees of elevation (bottom edge = horizon, see skyRow in src/render/surfaces.ts), so
+    # 6:1. Smooth gradient: no dither (it is magnified several times in game). Chosen from seeds 11/22/33; 11 grew a
+    # mountain range, 33 was streaks.
+    "sky": ("a bright sunny Atlantic sky panorama over the Canary Islands, deep blue sky fading to pale haze at the bottom, "
+            "scattered white trade-wind cumulus clouds with flat bases, soft warm light, clean and simple, no sun disc, "
+            "no ground, no text", 22, "x", (1536, 256)),
 }
 
 # Texture variant sets: a wall or floor used on many cells needs several looks (picked per cell by hash),
@@ -177,13 +183,15 @@ def job(name: str) -> dict:
         out = f"art/generated/textures/saltwatch-{key}.png"
         size_args = ["--size", str(size)] if isinstance(size, int) else ["--size", f"{size[0]}x{size[1]}"]
         if not isinstance(size, int):
-            size_args += ["--width", "1536", "--height", "512"]  # panorama master
+            # panorama master: full width, height keeps the aspect (multiple of 8, at least 256)
+            size_args += ["--width", "1536", "--height", str(max(256, round(1536 * size[1] / size[0] / 8) * 8))]
         # water uses a teal/slate-only palette: with the full one, mid-tones snap to umber and read as sand
         seeds_n, roll = TEXTURE_VARIANTS.get(key, (1, None))
         n = seeds_n * (1 + (len(roll.split(",")) if roll else 0))
         args = ["texture", "--prompt", prompt, "--seed", str(seed), "--tiling", tiling, *size_args,
                 "--count", str(seeds_n), *(["--roll", roll] if roll else []), *TEXTURE_STRUCTURE.get(key, []),
-                "--palette-gpl", WATER_PALETTE if key in ("shallow", "deep") else PALETTE, "--seam-preview", "--out", out]
+                "--palette-gpl", {"shallow": WATER_PALETTE, "deep": WATER_PALETTE, "sky": SKY_PALETTE}.get(key, PALETTE),
+                *(["--dither", "none"] if key == "sky" else []), "--seam-preview", "--out", out]
         return {"args": args, "out": out, "variants": n,
                 "check": lambda: _recipe_has(out, "crisp") and (tiling == "both" or _recipe_tiling(out) == tiling),
                 "next": f"python3 scripts/asset-recipes.py preview {name} (mixed strip: does it look like one repeated "

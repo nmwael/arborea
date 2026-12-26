@@ -1,0 +1,18 @@
+GIMP Palette
+Name: Arborea sky
+Columns: 7
+#
+ 24  56 104	0 azure-900
+ 38  84 140	1 azure-700
+ 62 120 175	2 azure-500
+ 92 150 200	3 azure-400
+130 180 220	4 azure-300
+170 208 232	5 azure-200
+206 228 240	6 azure-100
+228 238 238	7 haze
+246 246 240	8 cloud-white
+150 170 190	9 cloud-shadow-300
+116 136 160	10 cloud-shadow-500
+250 226 176	11 sun-glow
+236 214 190	12 horizon-haze
+222 184 150	13 sun-shadow

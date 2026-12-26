@@ -99,6 +99,19 @@ export function sampleChain(chain: MipChain, u: number, v: number, footprint: nu
   return ((r + 0.5) | 0 | (((g + 0.5) | 0) << 8) | (((b + 0.5) | 0) << 16) | (255 << 24)) >>> 0;
 }
 
+/** The sky panorama covers 360 degrees around and this much elevation; its bottom edge is the horizon. */
+export const SKY_ELEVATION = Math.PI / 3;
+
+/**
+ * Row (0 top .. 1 bottom = horizon) of the sky panorama for screen row `y`. The sky is mapped by the angle above
+ * the horizon, not stretched to each column's free height, so it keeps its proportions and walls simply cover it.
+ */
+export function skyRow(y: number, width: number, height: number, fov: number): number {
+  const f = width / 2 / Math.tan(fov / 2);
+  const elevation = Math.atan((height / 2 - y) / f);
+  return 1 - Math.min(1, Math.max(0, elevation / SKY_ELEVATION));
+}
+
 // ---------- texture pixel access (browser only; null where no 2D canvas exists, e.g. unit tests) ----------
 
 const chainCache = new WeakMap<object, MipChain | null>();

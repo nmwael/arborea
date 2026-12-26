@@ -1,6 +1,7 @@
 import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
-import { createFramebuffer, mipChainFor, sampleChain, type Framebuffer, type MipChain } from "./surfaces";
+import { createGpuSurfaces, floorTileGrid, gpuSurfacesAvailable, MAX_TILES, packColumn, type GpuSurfaces } from "./gpuSurfaces";
+import { createFramebuffer, mipChainFor, sampleChain, skyRow, type Framebuffer, type MipChain } from "./surfaces";
 import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
 import type { SpriteAtlas } from "./spriteAtlas";
 
@@ -119,6 +120,11 @@ export function createRaycasterRenderer(): RaycasterRenderer {
   let framebufferSprite: Sprite | null = null;
   let framebufferUnavailable = false;
 
+  // GPU path (gpuSurfaces.ts): a fragment shader over one mipmapped atlas. Preferred whenever WebGL2 is available.
+  let gpu: GpuSurfaces | null = null;
+  let gpuDisabled = false;
+  let gridSig: unknown[] = [];
+
   function acquireFramebuffer(width: number, height: number, textures: (Texture | null | undefined)[]): Framebuffer | null {
     if (framebufferUnavailable) return null;
     let any = false;
@@ -236,12 +242,61 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       if (floorVariants) rasterTextures.push(...floorVariants);
       if (wallTexCells) for (const key in wallTexCells) rasterTextures.push(wallTexCells[key]);
       if (floorTexCells) for (const key in floorTexCells) rasterTextures.push(floorTexCells[key]);
-      const fb = acquireFramebuffer(width, height, rasterTextures);
+      let gpuMode = false;
+      if (!gpuDisabled && gpuSurfacesAvailable()) {
+        try {
+          // the sky has its own sampler (wide panorama, wraps horizontally); everything else shares the atlas
+          const list = [...new Set(rasterTextures.filter((t): t is Texture => Boolean(t) && t !== skyTex))];
+          gpuMode = (list.length > 0 || Boolean(skyTex)) && list.length <= MAX_TILES && (gpu ??= createGpuSurfaces()).prepare(list) && (gpu.setSky(skyTex), true);
+        } catch (error) {
+          gpuDisabled = true;
+          console.warn("GPU surfaces unavailable, using the CPU renderer:", error);
+        }
+      }
+      const fb = gpuMode ? null : acquireFramebuffer(width, height, rasterTextures);
       const skyChain: MipChain | null = skyTex ? mipChainFor(skyTex) : null;
       // The game passes the sky image as the ceiling texture too; a tiled ceiling of a non-tiling panorama shows
       // seams, so a ceiling that is the sky texture is drawn as sky.
       const ceilingChain: MipChain | null = ceilingTex && ceilingTex !== skyTex ? mipChainFor(ceilingTex) : null;
       const colWorld = planeScale * (2 / rayCount); // world distance between neighbouring rays, per unit of distance
+      let gpuColumns: Uint8Array | null = null;
+      const gpuFrame = {
+        width,
+        height,
+        playerX,
+        playerY,
+        dirX,
+        dirY,
+        planeX,
+        planeY,
+        fov: FOV,
+        rayCount,
+        hasSky: Boolean(skyTex),
+        ceilTile: gpu && ceilingTex && ceilingTex !== skyTex ? gpu.tileOf(ceilingTex) : -1,
+      };
+      if (gpuMode && gpu) {
+        const g = gpu;
+        const sig = [map, floorTex, floorVariants, floorTexCells, g.generation()];
+        if (sig.length !== gridSig.length || sig.some((v, i) => v !== gridSig[i])) {
+          gridSig = sig;
+          const w = Math.max(1, ...map.map((r) => r.length));
+          g.setFloorGrid(sig, w, Math.max(1, map.length), floorTileGrid(map, (t) => g.tileOf(t as Texture), {
+            floorTexture: floorTex,
+            floorTextureVariants: floorVariants,
+            floorTextures: floorTexCells,
+          }));
+        }
+        try {
+          gpuColumns = g.begin(gpuFrame);
+        } catch (error) {
+          gpuDisabled = true;
+          gpuMode = false;
+          console.warn("GPU surfaces unavailable, using the CPU renderer:", error);
+        }
+      }
+      if (!gpuColumns && !gpuMode) {
+        // fall through to the CPU rasteriser or strips (framebuffer is acquired lazily below)
+      }
       if (fb && framebufferSprite) {
         fb.pixels.fill(0);
         framebufferSprite.position.set(0, 0);
@@ -312,6 +367,19 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const hitX = playerX + perp * rayDirX;
         const hitY = playerY + perp * rayDirY;
 
+        if (gpuMode && gpuColumns && gpu) {
+          const wallU = side === 0 ? hitY : hitX;
+          packColumn(
+            gpuColumns,
+            rayCount,
+            index,
+            perp,
+            wallU - Math.floor(wallU),
+            gpu.tileOf(columnWallTex(mapX, mapY)),
+            Math.max(0.05, Math.abs(side === 0 ? rayDirX : rayDirY)),
+          );
+          continue;
+        }
         if (fb) {
           const px = fb.pixels;
           const x0 = Math.floor((index * width) / rayCount);
@@ -341,7 +409,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               const skyAngle = dir + cameraX * (FOV / 2);
               const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
               for (let y = 0; y < topI; y++) {
-                put(y, sampleChain(skyChain, skyU, Math.min(0.999, (y + 0.5) / (height / 2)), 0, false, true));
+                put(y, sampleChain(skyChain, skyU, Math.min(0.999, skyRow(y + 0.5, width, height, FOV)), 0, false, true));
               }
             }
           }
@@ -538,6 +606,10 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       }
 
       fb?.flush();
+      if (gpuMode && gpuColumns && gpu) {
+        container.addChild(gpu.end(gpuFrame));
+        drawImageCalls += 1;
+      }
 
       // Hand the accumulated raycaster sprite count to the sprite renderer so it
       // continues incrementing the same shared counter for sprite billboards.
