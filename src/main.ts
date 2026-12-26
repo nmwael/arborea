@@ -24,7 +24,7 @@ import {
   type EffectKind,
   portraitUrl,
 } from "./content/slice";
-import { isWallCell } from "./gameplay/cells";
+import { isBlockedCell } from "./gameplay/cells";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
 import { createResonance } from "./gameplay/resonance";
@@ -127,7 +127,7 @@ export function createGame(container: HTMLElement): GameAPI {
     const at = new URLSearchParams(view.location.search ?? "").get("at")?.split(",").map(Number);
     if (at && at.length >= 2 && at.every(Number.isFinite)) {
       const row = sliceMap[Math.floor(at[1]!)];
-      if (row && !isWallCell(row[Math.floor(at[0]!)])) {
+      if (row && !isBlockedCell(row[Math.floor(at[0]!)])) {
         player = { x: at[0]!, y: at[1]!, dir: ((at[2] ?? 0) * Math.PI) / 180 };
       }
     }
@@ -224,6 +224,10 @@ export function createGame(container: HTMLElement): GameAPI {
   let floorGrassImage: Texture | null = null;
   let floorDirtImage: Texture | null = null;
   let floorStoneImage: Texture | null = null;
+  let wallHorizonImage: Texture | null = null;
+  let floorSandImage: Texture | null = null;
+  let floorShallowImage: Texture | null = null;
+  let floorDeepImage: Texture | null = null;
   let skyTextureImage: Texture | null = null;
   let ceilingTextureImage: Texture | null = null;
   let wallTextureVariants: Texture[] = [];
@@ -629,6 +633,30 @@ export function createGame(container: HTMLElement): GameAPI {
       }).catch((error: unknown) => {
         console.warn("Saltwatch stone texture unavailable; continuing with solid-color fallback.", error);
       }),
+      loadOne(assetUrl("textures/saltwatch-wall-horizon.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        wallHorizonImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch horizon texture unavailable; the sea edge uses the brick wall.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-ground-sand.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        floorSandImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch sand texture unavailable; continuing with the default floor.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-shallow.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        floorShallowImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch shallow-water texture unavailable; continuing with the default floor.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-deep.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        floorDeepImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch deep-water texture unavailable; continuing with the default floor.", error);
+      }),
       loadVariantSet([
         assetUrl("textures/saltwatch-wall-0.png"),
         assetUrl("textures/saltwatch-wall-1.png"),
@@ -909,8 +937,8 @@ export function createGame(container: HTMLElement): GameAPI {
         ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
-        floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage },
-        wallTextures: { c: wallCliffImage, f: wallForestImage },
+        floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage, a: floorSandImage, w: floorShallowImage, o: floorDeepImage },
+        wallTextures: { c: wallCliffImage, f: wallForestImage, h: wallHorizonImage },
         light: lastLight,
       },
     );

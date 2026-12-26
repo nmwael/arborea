@@ -2,66 +2,66 @@
   "width": 61,
   "height": 60,
   "map": [
-    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-    "cddddddggcccccccggggggsssssssssssdggggggggcccccccccccgggccccc",
-    "cdddddddggggggggggggsssssssggggssdgggggggggggggggggggggggsccc",
-    "cccccggddgggggggsggggggsssggggggsdgggggggggggggggggggggsssscc",
-    "cccccgggddggggggggggsssssggggggggdgggggggggggggggggggggsssssc",
-    "cccgggggggddgggggggggggggggggggggdgcgggccggggggggggggggggsssc",
-    "cccggggggggddgggggggggggggggggggddgcggcccgggccggggggggggggssc",
-    "ccsgggsgggggddgggggggggggggggggddgggggccccggcccgggggggggggggc",
-    "ccssgsggsssssggggggggggggggggggdgggggcccccgccccgggggggggggggc",
-    "ccsgggggggggggggggggggggggggggddgccggggcggggccccggggggggggggc",
-    "ccsdgggggggggggggggggggggggggddggccgggggsggggggggggggggggggdc",
-    "ccgddggggggggggggggggggggggggdggccccggggsggggggggggggggggdddc",
-    "ccggdgggggggggggcggggggggggggdgccccggggssggggggggggggggggdgsc",
-    "ccggddgggggggggcccgggggggggggdgccccggggssgggggggggggggggddgsc",
-    "ccgggdddgggggggggccggggggggfgdgffffgffgsssggggggggggggggdggsc",
-    "ccgggggdddddddddgggggggggggfgdggffgggffffffggggggggggggddggsc",
-    "ccgggggggggggggdddgggggggggfggdggfgggffffffggggggggsssgdgggsc",
-    "ccgggggggggggggggddgffgggggffgddgggggffffffgggggggggsgddggssc",
-    "cgggggggggggggggggdggfggggggfggddgggggfffffggggggggggddgggggc",
-    "cgggggggggggssggggddgfccccccccggdgggggccggggggggsgggddggggggc",
-    "cggggggggggsssgggggdgfggggggfffgddggggfggddddddddddddgggggggc",
-    "cgggggggggggsggggggdggggggggfffggdggggfgddggggggsgggggggggggc",
-    "cggggggggggggggggggddgfggggggfffgdgggfggdggfggggggggggggggggc",
-    "cggggggggggggggggfggdggfgggggggggdgfffgddgffffggggggggggggggc",
-    "cggggggggggggggggffgddggffgggggggdgffggdggffffggggggggggggggc",
-    "csgggggggggggccggffggddgggggggggddggfgddgfffffggggggggggggggc",
-    "ccggggggggggcccggfffggdddddddddddgggggdggffffffgggggggggggggc",
-    "ccsgggggggggccgggffffggggggggggddggggddgfffffffgsggggggggsssc",
-    "ccsggggggggggggggffffffgggggcgddggggddggggfffffsssggggggssssc",
-    "ccgggggggggggggggffffffgggggggddgddddggggccffffsssgggggggsssc",
-    "ccgggggggggggggggfffffggdddddddddddgggfgggcffffgggggggggggssc",
-    "cggggggggggggggggffffggddgggggggddggggggggggggggggggggggggssc",
-    "cgggggggggggsssggggcggddgggggggddddggggddddddddggggggggggggsc",
-    "cggggggggggggggggggcgddggffggggdggddddddgggggggdgggggggggggsc",
-    "cssggggggggggggggggggdggfffgggddgggggggggcfgggggdgggggggggggc",
-    "cssgggggggggggggggggddgfffffggdggggggggffccgggggddgssgggggggc",
-    "csssssggggggggggggggdggfffffggdggggggggffccggccggddssgggggggc",
-    "csssgggggggggggggggddgggffffggdgggggggfffccfgcccggdgsgggggggc",
-    "cssgggggggggggggggddgggggffffgdgggggfffffcffffcccggdggggggggc",
-    "csgggggggggggggggddggggggggffgdggffffffffcffffccccggdddgddddc",
-    "csgggggdddddddddddggcccggggffgddggfffffcccffffccccggggdddgggc",
-    "csgggdddggggggggggggggggggggfggddgffffffffffffggcgggcgggggggc",
-    "csgggdggggggggggggggggggggggffggdggfffffffffffggggggccccccggc",
-    "cssgddgggggggggggggggggggggggggggdggfggggcffffgggggcccccccggc",
-    "csssdggggggggggggggggggggfgggggggddgggggcccfffggggggccccccggc",
-    "cssddggggggggggggggggggggffgggggggdgggggcccffgggggggcccccgggc",
-    "cggdggggggggggggggggggggggggggggsggdgggggcccggggggggggccggggc",
-    "cgddggggggggggggggggggccccggggggsggdgggggcgggggggggggggggggsc",
-    "cggggggssgggggggggggssccccggggggsggdgggggggggggggggccggggggsc",
-    "cgggggggggggggggggggggcccgggggggggddgggggggggggggggcgggggggsc",
-    "cggggggggggggggggggggggcggggggggggdggggggggggggggggcgggggggsc",
-    "cgggggggggggsggggggggggggggggggggddggggggggggggggggggggggggcc",
-    "cggggggggggsssgggggggggggggggggggdggggggggggggggggggsggggggcc",
-    "cggggggggggsssggggggggggggggggggddgggggggggggggggggggggggggcc",
-    "ccggggggggggssggggggggggggggggggdgggggggggggggggggggggggggccc",
-    "ccggggggggggssgggggggggggggggggddggggggggggggggggggggggggcccc",
-    "cccsgggggggssssggggssgggggggsssdssssgggggggggggsssggggggccccc",
-    "cccccggggggssssggggggggggggssssdssssssgggggggggsssgggggcccccc",
-    "ccccccggggssssggggggsggggggggggddsssssgggggggggggggggcccccccc",
-    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    "ccccccccchhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "dddddddaawwwwoooooooooooooooooooooooooooooooooooooooooooooooh",
+    "ddddddddaawwwwwoooooooooooooooooooooooooooooooooooooooooooooh",
+    "cccccaadaaawwwwwwwwwoooooooooooowwwwwwooooooooooooooooooooooh",
+    "coowwwaaaaaaawwwwwwwwwwwwwwwwwwwwwwwwwwwwwooooooooooooooooooh",
+    "hoowwwwaaaaaaaaaaawwwwwwwwwwwwwwwwaawwwwwwooooocccooooooooooh",
+    "hooowwwwwaaaaaaaaaaaaaaaaaaacaaaadaaaaaaccccccccccowwwwwooooh",
+    "hoooowwwwwaadddgaaaaaaaaaaaaaaaaadaaaaaaaaaaaaaaccccwwwwwoooh",
+    "hooooowwwaaasgddggggggggggggggggddggggggggggggaaaaaaaawwwwooh",
+    "hoooowwwcaaagggddgggggggggggggggdgggggggggggggggggaaaaawwwooh",
+    "hoooowwcaaagggggdddggggggggggggddgggggggsgggggggggggaaaawwooh",
+    "hooowwwaaaggcgggggdgggggggggggddggggggggsggggggggggggaaawwooh",
+    "hooowwwaagggggggggggggggggggggdggggggggssggcggggggggggaawwooh",
+    "hooowwaddddddggggggggggggggggddggggggggssccccgggggggggdawwooh",
+    "hooowwaaagggdddggggggggggggggdgggggggggssscccgggggggddaawwooh",
+    "hooowwaaggcgggddsssssggggggcgdgggggggggssscccgggggggdgaawwooh",
+    "hooowwaagggggggddssssssgggscsdgggggggggssssggggggggddsaawwooh",
+    "hooowwaaggggggggdggggggggggggdggggggggggsggggggggggdsgaawwooh",
+    "hooowwaaggggggggdggggggggggggddgggggggggggggggggggddggaawwooh",
+    "hooowwaaggggssggddggggggggggggdgggggggggggggggggsgdgggacwwooh",
+    "hooowwaagggsssgggdggggggggggggddgggggggggggggggssddgggacwwooh",
+    "hooowwaaggggsggggddgggggcccccggddggcccggggggggggddggggacooooh",
+    "hooowwaaggggggggggdgggggggggggggdggggggdddggggdddgggggacooooh",
+    "hooowwaaggggggggggddggggggggggggddggddddgddddddgggccggacooooh",
+    "hooowwaagggggggggggddddggggggggggdgddgggggggggggcccccgacooooh",
+    "hooowwaagggggccggggggggddddddddggdgdggggggggggcccccccgacooooh",
+    "hooowwaaggggcccgggggggggggggggddgdddggggggggggcccccccgacooooh",
+    "hooowwaaggggccgggggggggggggggggddddggggggggggggcccccggacooooh",
+    "hooowwcaggggggggggggggggggggcgdgdddggggggggggggscsggggacooooh",
+    "hooowwaaggcccgggggggggggggggggdgddddgggggggggggsssggggacooooh",
+    "hooowwaagccccggggggggggggggggddgddgdggggggggggggggggggacooooh",
+    "hoowwwaagccccggggggggggggggggdggdgggdgggggggggggggggggacooooh",
+    "hoowwwaaggggssssssggggggggggddggggggddggcgggggggggggggacwwooh",
+    "hoowwaaagggggggsssgggggggggdddgggggggddggggggggddddgggacwwooh",
+    "hoowwaaaggggggggssggggggggddgddgggggggdddggdddddggdddgaawwooh",
+    "hoowwaaggggggggddddddddddddgggddggggggggddddggggggggddaawwooh",
+    "hoowwaaaggggggddsggggggggggggggdgggggggggggggggccccggdaawwooh",
+    "hoowwaaaggggggdgsggggggggggggggddggggggcggggggggccccgddawwooh",
+    "hoowwwaagggggddgsgggggccggggggggddggggccgggggggggcccggddwwooh",
+    "hoowwwaagggggdgssggggggcggggggcggddgggcgggggggggggcccgaawwooh",
+    "hooowwaaggggddgssgggggggggggggggggdgggggggggggggggggcgacwwooh",
+    "hooowwcaggggdgggsgggggggggggggggggdgggggggggggggggggggacwwooh",
+    "hooowwcagggddgggggggggggggggggggggdgggggggggggggggggggacooooh",
+    "hooooocaggddggggggggggggggggggggggdgggggggggggggggggggacooooh",
+    "hooooocadddgggggggggggggggggggggggdgggggggggggggggggggacooooh",
+    "hooooocddgggggccgggggggggggggggggddgggggggggggggggggggacooooh",
+    "hooooocaagccggccccggggggggggggggsdgggggggggggggggggggaacooooh",
+    "hoooowcaacccgcccccggggggggggggggddggggccccgggggggggggaccooooh",
+    "hoooowwacccccgcccgggssggggggggggdgggggcccccggggggggggacoooooh",
+    "hoooowwaacccgggccggggggggggggggdggggggcccccgggggggggaacoooooh",
+    "hoooowwaaaaggggggggggggggggggggdgggggggccggggggggggaaacwooooh",
+    "hoooowwwaaaagggggggggggggggggggdggggggggggggggggggaaacwwooooh",
+    "hoooowwwwaaaaaaagggggggggggggggdggggggggggggggaaaaaacwwwooooh",
+    "hooooowwwwcccccaaaaaagaaaaaaaaadaaaaaaaaaaaaaaaaaaccwwwoooooh",
+    "hoooooowwwwooocccaaaaaaaaaaaccadacccccccccccccccwwwwwwooooooh",
+    "hoooooooooooooowwwwaaaaawwwwwwwwwwwoooooooooooowwwwwooooooooh",
+    "hoooooooooooooowwwwwwwwwwwwwwwwwwwwoooooooooooooooooooooooooh",
+    "hoooooooooooooooowwwwwwwwwooooooooooooooooooooooooooooooooooh",
+    "hoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooh",
+    "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
   ],
   "areaName": "Saltwatch",
   "timeLabel": "00:00",
@@ -138,7 +138,7 @@
     {
       "id": "saltwatch.tide-husk",
       "x": 42.5,
-      "y": 9.5
+      "y": 8.5
     },
     {
       "id": "saltwatch.brine-crawler",
@@ -152,8 +152,8 @@
     },
     {
       "id": "saltwatch.tide-husk",
-      "x": 11.5,
-      "y": 31.5
+      "x": 12.5,
+      "y": 32.5
     },
     {
       "id": "saltwatch.brine-crawler",
@@ -163,7 +163,7 @@
     {
       "id": "saltwatch.drowned",
       "x": 51.5,
-      "y": 45.5
+      "y": 44.5
     },
     {
       "id": "saltwatch.tide-husk",
@@ -173,7 +173,7 @@
     {
       "id": "saltwatch.brine-crawler",
       "x": 45.5,
-      "y": 53.5
+      "y": 52.5
     },
     {
       "id": "reagent.saltglass",
@@ -192,13 +192,13 @@
     },
     {
       "id": "prop.salt-cairn",
-      "x": 6.5,
+      "x": 7.5,
       "y": 27.5
     },
     {
       "id": "prop.rusted-lantern",
-      "x": 47.5,
-      "y": 30.5
+      "x": 45.5,
+      "y": 29.5
     },
     {
       "id": "prop.salt-cairn",
@@ -209,6 +209,1066 @@
       "id": "prop.rusted-lantern",
       "x": 17.5,
       "y": 43.5
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.46,
+      "y": 32.46
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.49,
+      "y": 26.46
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 41.38,
+      "y": 20.69
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 19.48,
+      "y": 30.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 30.54,
+      "y": 40.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 22.53,
+      "y": 31.51
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 32.68,
+      "y": 41.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.33,
+      "y": 26.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 29.45,
+      "y": 41.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 28.68,
+      "y": 38.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 23.49,
+      "y": 33.35
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.5,
+      "y": 39.69
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.49,
+      "y": 40.42
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.36,
+      "y": 41.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 21.6,
+      "y": 28.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 21.58,
+      "y": 26.51
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.38,
+      "y": 20.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 36.44,
+      "y": 43.58
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 21.67,
+      "y": 30.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.42,
+      "y": 30.56
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.34,
+      "y": 39.64
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 18.51,
+      "y": 26.66
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 25.44,
+      "y": 38.39
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 41.52,
+      "y": 18.5
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.55,
+      "y": 42.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 18.62,
+      "y": 31.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 41.38,
+      "y": 37.4
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 28.46,
+      "y": 42.62
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.38,
+      "y": 19.5
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 36.59,
+      "y": 40.7
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.62,
+      "y": 38.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 22.38,
+      "y": 27.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.44,
+      "y": 28.62
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 37.59,
+      "y": 41.44
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 19.69,
+      "y": 27.33
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 29.34,
+      "y": 39.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.44,
+      "y": 25.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.69,
+      "y": 19.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.3,
+      "y": 19.66
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 21.44,
+      "y": 22.56
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 37.63,
+      "y": 17.35
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 28.46,
+      "y": 40.58
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 27.38,
+      "y": 17.66
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.47,
+      "y": 27.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 37.33,
+      "y": 38.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 27.59,
+      "y": 37.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.6,
+      "y": 42.33
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 29.36,
+      "y": 22.7
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 18.31,
+      "y": 29.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.49,
+      "y": 28.56
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 24.54,
+      "y": 37.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.49,
+      "y": 29.67
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 32.36,
+      "y": 18.52
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.31,
+      "y": 37.62
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.59,
+      "y": 25.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 31.6,
+      "y": 42.36
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.69,
+      "y": 40.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.65,
+      "y": 30.31
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.39,
+      "y": 38.5
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.61,
+      "y": 27.43
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 28.52,
+      "y": 20.63
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.32,
+      "y": 21.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.66,
+      "y": 25.56
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 43.63,
+      "y": 32.51
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 37.63,
+      "y": 26.65
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 22.35,
+      "y": 29.36
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.5,
+      "y": 42.65
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.61,
+      "y": 41.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 33.61,
+      "y": 17.36
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.36,
+      "y": 18.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.35,
+      "y": 19.32
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 27.57,
+      "y": 39.51
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 21.49,
+      "y": 20.61
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 41.65,
+      "y": 41.32
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 16.46,
+      "y": 30.7
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 25.5,
+      "y": 16.39
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 24.62,
+      "y": 47.56
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.7,
+      "y": 17.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 27.49,
+      "y": 13.63
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 36.64,
+      "y": 28.67
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 46.32,
+      "y": 33.42
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 12.35,
+      "y": 35.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 24.69,
+      "y": 42.53
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 16.67,
+      "y": 13.45
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 49.65,
+      "y": 22.48
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 14.4,
+      "y": 13.61
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 42.68,
+      "y": 46.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 46.54,
+      "y": 38.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 48.39,
+      "y": 18.45
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 14.36,
+      "y": 24.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 49.4,
+      "y": 39.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 49.56,
+      "y": 42.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 22.3,
+      "y": 13.43
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 29.57,
+      "y": 48.37
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 45.42,
+      "y": 40.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 24.62,
+      "y": 14.52
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 34.33,
+      "y": 24.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 41.46,
+      "y": 11.52
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.56,
+      "y": 35.34
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 26.37,
+      "y": 24.58
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 13.46,
+      "y": 46.41
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 26.42,
+      "y": 49.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 35.42,
+      "y": 49.53
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 14.44,
+      "y": 27.47
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 37.65,
+      "y": 15.7
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 24.45,
+      "y": 26.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 36.59,
+      "y": 11.38
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 38.3,
+      "y": 11.66
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 40.47,
+      "y": 29.63
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 44.46,
+      "y": 48.65
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 12.48,
+      "y": 17.37
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 47.31,
+      "y": 16.52
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 13.56,
+      "y": 15.66
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 49.34,
+      "y": 16.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 13.48,
+      "y": 42.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 10.67,
+      "y": 22.45
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 29.6,
+      "y": 9.58
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 50.36,
+      "y": 11.6
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 9.42,
+      "y": 40.52
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 13.5,
+      "y": 50.57
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 18.66,
+      "y": 37.67
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 9.32,
+      "y": 45.31
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 48.32,
+      "y": 47.65
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 45.57,
+      "y": 11.55
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 22.46,
+      "y": 51.42
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 19.54,
+      "y": 10.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 16.63,
+      "y": 20.54
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 20.43,
+      "y": 46.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 39.59,
+      "y": 51.49
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 31.37,
+      "y": 13.69
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 10.35,
+      "y": 12.68
+    },
+    {
+      "id": "saltwatch.pine",
+      "x": 52.37,
+      "y": 19.62
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 8.63,
+      "y": 30.59
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 42.43,
+      "y": 52.49
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 20.67,
+      "y": 54.43
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 33.43,
+      "y": 53.49
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 46.39,
+      "y": 44.4
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 54.65,
+      "y": 17.54
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 39.55,
+      "y": 6.59
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 26.36,
+      "y": 52.45
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 26.33,
+      "y": 8.7
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 49.44,
+      "y": 34.53
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 48.53,
+      "y": 52.36
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 46.58,
+      "y": 24.67
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 6.66,
+      "y": 22.34
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 21.38,
+      "y": 7.47
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 35.53,
+      "y": 46.34
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 17.62,
+      "y": 40.62
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 54.4,
+      "y": 25.62
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 7.36,
+      "y": 42.33
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 35.69,
+      "y": 7.44
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 43.45,
+      "y": 16.64
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 7.4,
+      "y": 47.65
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 47.59,
+      "y": 13.43
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 21.58,
+      "y": 43.57
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 44.65,
+      "y": 35.61
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 51.5,
+      "y": 8.66
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 51.62,
+      "y": 51.7
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 18.36,
+      "y": 52.38
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 24.66,
+      "y": 54.57
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 10.46,
+      "y": 50.46
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 54.61,
+      "y": 11.67
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 17.53,
+      "y": 17.36
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 8.59,
+      "y": 10.4
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 55.53,
+      "y": 34.56
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 6.69,
+      "y": 19.33
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 15.38,
+      "y": 37.67
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 9.53,
+      "y": 15.42
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 54.44,
+      "y": 30.49
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 52.69,
+      "y": 23.58
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 29.59,
+      "y": 45.67
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 16.64,
+      "y": 5.43
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 52.37,
+      "y": 28.66
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 12.52,
+      "y": 39.6
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 8.55,
+      "y": 24.39
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 20.31,
+      "y": 49.32
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 9.48,
+      "y": 34.66
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 15.41,
+      "y": 34.5
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 30.34,
+      "y": 6.4
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 10.32,
+      "y": 26.35
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 8.32,
+      "y": 37.33
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 38.63,
+      "y": 46.53
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 15.59,
+      "y": 53.3
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 55.41,
+      "y": 14.56
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 52.31,
+      "y": 41.43
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 54.31,
+      "y": 44.43
+    },
+    {
+      "id": "saltwatch.bush",
+      "x": 53.65,
+      "y": 38.31
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 29.42,
+      "y": 29.44
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 46.6,
+      "y": 7.5
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 24.67,
+      "y": 6.34
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 53.49,
+      "y": 49.65
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 5.54,
+      "y": 33.52
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 49.34,
+      "y": 28.36
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 10.41,
+      "y": 3.66
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 22.64,
+      "y": 40.39
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 30.67,
+      "y": 53.31
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 34.54,
+      "y": 20.69
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 11.44,
+      "y": 9.68
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 7.56,
+      "y": 50.32
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 5.43,
+      "y": 36.48
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 27.4,
+      "y": 27.6
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 18.37,
+      "y": 7.62
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 24.42,
+      "y": 22.33
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 6.52,
+      "y": 13.34
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 37.52,
+      "y": 53.62
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 36.54,
+      "y": 22.48
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 40.31,
+      "y": 33.51
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 21.34,
+      "y": 37.56
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 6.35,
+      "y": 16.53
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 40.44,
+      "y": 14.45
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 6.57,
+      "y": 39.37
+    },
+    {
+      "id": "saltwatch.rock",
+      "x": 54.37,
+      "y": 21.68
     }
   ],
   "monsters": [

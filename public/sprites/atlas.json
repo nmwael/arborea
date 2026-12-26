@@ -935,7 +935,7 @@
       }
     },
     "saltwatch.pine": {
-      "heightTiles": 1,
+      "heightTiles": 1.6,
       "anims": {
         "idle": {
           "frames": [
@@ -947,7 +947,7 @@
       }
     },
     "saltwatch.bush": {
-      "heightTiles": 0.7,
+      "heightTiles": 0.6,
       "anims": {
         "idle": {
           "frames": [
@@ -959,7 +959,7 @@
       }
     },
     "saltwatch.rock": {
-      "heightTiles": 0.5,
+      "heightTiles": 0.45,
       "anims": {
         "idle": {
           "frames": [

@@ -877,19 +877,19 @@ function buildSprites() {
     },
     {
       id: "saltwatch.pine",
-      heightTiles: 1,
+      heightTiles: 1.6,
       anims: { idle: { frames: ["saltwatch.pine#0"], fps: 1, loop: true } },
       frames: [loadSpritePng("saltwatch-pine")],
     },
     {
       id: "saltwatch.bush",
-      heightTiles: 0.7,
+      heightTiles: 0.6,
       anims: { idle: { frames: ["saltwatch.bush#0"], fps: 1, loop: true } },
       frames: [loadSpritePng("saltwatch-bush")],
     },
     {
       id: "saltwatch.rock",
-      heightTiles: 0.5,
+      heightTiles: 0.45,
       anims: { idle: { frames: ["saltwatch.rock#0"], fps: 1, loop: true } },
       frames: [loadSpritePng("saltwatch-rock")],
     },

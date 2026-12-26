@@ -12,6 +12,11 @@ const testDir = defineBddConfig({
 // traces mid-test. Set PW_RUN_ID yourself to reuse a directory.
 process.env.PW_RUN_ID ??= String(process.pid);
 
+// One dev-server port per checkout. A fixed 5173 with reuseExistingServer meant a worktree's tests silently ran
+// against whichever checkout's dev server was already up (a stale one gave a false green gate). Override with PW_PORT.
+const port = Number(process.env.PW_PORT) || 5200 + (Array.from(process.cwd()).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 700);
+const baseURL = `http://localhost:${port}`;
+
 export default defineConfig({
   testDir,
   outputDir: `test-results/run-${process.env.PW_RUN_ID}`,
@@ -23,15 +28,15 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
-    baseURL: "http://localhost:5173",
+    baseURL,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
     viewport: { width: 1280, height: 720 },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run dev",
-    url: "http://localhost:5173",
+    command: `npx vite --host 0.0.0.0 --port ${port} --strictPort`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },
