@@ -24,6 +24,7 @@ import {
   type EffectKind,
   portraitUrl,
 } from "./content/slice";
+import { isWallCell } from "./gameplay/cells";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
 import { createResonance } from "./gameplay/resonance";
@@ -121,6 +122,16 @@ export function createGame(container: HTMLElement): GameAPI {
   const look = new URLSearchParams(view.location.search ?? "").get("look");
   const sliceMap =
     island === "emberfall" ? getEmberfallMap() : island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
+  // Debug/screenshot aid: ?at=<x>,<y>[,<degrees>] starts the player there (only onto a floor cell).
+  {
+    const at = new URLSearchParams(view.location.search ?? "").get("at")?.split(",").map(Number);
+    if (at && at.length >= 2 && at.every(Number.isFinite)) {
+      const row = sliceMap[Math.floor(at[1]!)];
+      if (row && !isWallCell(row[Math.floor(at[0]!)])) {
+        player = { x: at[0]!, y: at[1]!, dir: ((at[2] ?? 0) * Math.PI) / 180 };
+      }
+    }
+  }
   const areaName =
     island === "emberfall" ? AREA_NAME_EMBERFALL : island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
   // Day and night: the clock runs with play time; ?time=<hour> freezes it, and automated browsers (the BDD suite)
@@ -216,6 +227,8 @@ export function createGame(container: HTMLElement): GameAPI {
   let skyTextureImage: Texture | null = null;
   let ceilingTextureImage: Texture | null = null;
   let wallTextureVariants: Texture[] = [];
+  let wallCliffImage: Texture | null = null;
+  let wallForestImage: Texture | null = null;
   let floorTextureVariants: Texture[] = [];
   let floorWetTextureVariants: Texture[] = [];
   let app: Application | null = null;
@@ -598,6 +611,18 @@ export function createGame(container: HTMLElement): GameAPI {
       }).catch((error: unknown) => {
         console.warn("Saltwatch dirt texture unavailable; continuing with solid-color fallback.", error);
       }),
+      loadOne(assetUrl("textures/saltwatch-wall-cliff.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        wallCliffImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch cliff texture unavailable; cliffs use the brick wall.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-wall-forest.png")).then((tex) => {
+        tex.source.scaleMode = SCALE_MODES.LINEAR;
+        wallForestImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch forest texture unavailable; forest walls use the brick wall.", error);
+      }),
       loadOne(assetUrl("textures/saltwatch-stone.png")).then((tex) => {
         tex.source.scaleMode = SCALE_MODES.LINEAR;
         floorStoneImage = tex;
@@ -885,6 +910,7 @@ export function createGame(container: HTMLElement): GameAPI {
         wallTextureVariants,
         floorTextureVariants,
         floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage },
+        wallTextures: { c: wallCliffImage, f: wallForestImage },
         light: lastLight,
       },
     );

@@ -1,3 +1,4 @@
+import { isWallCell } from "../gameplay/cells";
 import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
 import { createGpuSurfaces, floorTileGrid, gpuSurfacesAvailable, MAX_TILES, packColumn, type GpuSurfaces } from "./gpuSurfaces";
@@ -44,7 +45,7 @@ function isWall(map: readonly string[], x: number, y: number): boolean {
   const row = map[y];
   if (row === undefined) return true;
   const cell = row[x];
-  return cell === undefined || cell === "1";
+  return isWallCell(cell);
 }
 
 function textureSize(tex: Texture | null | undefined): { w: number; h: number } {
@@ -228,6 +229,9 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       // the cell coordinates; otherwise the per-cell `wallTextures` lookup
       // applies, then the legacy single `wallTexture`, then null.
       function columnWallTex(mapX: number, mapY: number): Texture | null {
+        // A cell char with its own wall texture (cliff, forest) wins over the hashed brick variants.
+        const own = options?.wallTextures?.[map[mapY]?.[mapX] ?? ""];
+        if (own) return own;
         const wallVariants = options?.wallTextureVariants ?? null;
         if (wallVariants && wallVariants.length > 0) {
           return wallVariants[variantIndex(mapX, mapY, wallVariants.length)] ?? null;

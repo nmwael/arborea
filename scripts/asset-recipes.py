@@ -40,6 +40,9 @@ WATER_PALETTE = "art/palette/arborea-water.gpl"  # void, pitch, slate, tide, sal
 SKY_ARGS = ["--no-standard", "--steps", "60", "--palette-auto", "64", "--dither", "bayer4", "--dither-strength", "0.15",
             "--negative", "mountains, land, sea, ocean, buildings, trees, birds, text, sun disc, lens flare, dark storm, "
                           "grey overcast, sunset, pink, orange"]
+# Ground grass: raw model output (no pixel-art standardisation), 48 auto colours, no dither. The 96 px palette version
+# was either flat or posterised; the first 200 px one (big stones) read as a cobbled plaza across open ground.
+GRASS_ARGS = ["--no-standard", "--palette-auto", "48", "--dither", "none"]
 SKY_PALETTE = "art/palette/arborea-sky.gpl"  # azure ramp, haze, cloud whites and shadows, warm horizon
 VOID = "#0e0d0c"
 FLASH = "#d1543c"  # blood-300, the hurt flash
@@ -103,7 +106,7 @@ TEXTURES = {
     "floor-wet": ("wet coastal stone floor tiles, damp stone, puddles, dark fantasy RPG, muted dark colors", 1850255837, "both", 96),
     "shallow": ("rippling water surface, dense small ripples all over, dark teal, lit from above, uniform, game tile", 203, "both", 96),
     "deep": ("rippling water surface, dense small ripples all over, very dark navy teal, lit from above, uniform, game tile", 303, "both", 96),
-    "ground-grass": ("dark volcanic grass and dirt ground, dark green and brown earth, small stones", 1551143895, "both", 96),
+    "ground-grass": ("short dry green grass meadow seen from above, fine blades, tiny flecks of dark volcanic soil, even and uniform, no stones, game tile", 44, "both", 192),
     # outdoor faces and sky wrap horizontally only: top and bottom differ (crowns / roots, sky / horizon)
     "wall-forest": ("a wall of dense dark pine forest seen from the side, trunks at the bottom, dark green canopy, "
                     "dark fantasy RPG", 780269094, "x", 96),
@@ -196,7 +199,7 @@ def job(name: str) -> dict:
         args = ["texture", "--prompt", prompt, "--seed", str(seed), "--tiling", tiling, *size_args,
                 "--count", str(seeds_n), *(["--roll", roll] if roll else []), *TEXTURE_STRUCTURE.get(key, []),
                 "--palette-gpl", {"shallow": WATER_PALETTE, "deep": WATER_PALETTE, "sky": SKY_PALETTE}.get(key, PALETTE),
-                *(SKY_ARGS if key == "sky" else []), "--seam-preview", "--out", out]
+                *({"sky": SKY_ARGS, "ground-grass": GRASS_ARGS}.get(key, [])), "--seam-preview", "--out", out]
         return {"args": args, "out": out, "variants": n,
                 "check": lambda: _recipe_has(out, "crisp") and (tiling == "both" or _recipe_tiling(out) == tiling),
                 "next": f"python3 scripts/asset-recipes.py preview {name} (mixed strip: does it look like one repeated "

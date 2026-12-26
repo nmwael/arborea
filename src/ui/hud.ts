@@ -1,3 +1,4 @@
+import { isWallCell } from "../gameplay/cells";
 import type { SpriteFrameRect } from "../render/spriteAtlas";
 import type { PackItem } from "../content/slice";
 
@@ -180,7 +181,7 @@ export function createHud(): HudController {
         const cell = document.createElement("div");
         cell.className = "map-cell";
         const isDiscovered = discovered.has(`${x},${y}`);
-        const isWall = row[x] === "1";
+        const isWall = isWallCell(row[x]);
         if (isDiscovered) {
           cell.classList.add("is-discovered");
           cell.classList.add(isWall ? "is-wall" : "is-floor");

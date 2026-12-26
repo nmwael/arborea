@@ -2,66 +2,66 @@
   "width": 61,
   "height": 60,
   "map": [
-    "1111111111111111111111111111111111111111111111111111111111111",
-    "ggggggggggggggggggggggg111111111111111d1dddd11111dd1dd111dd11",
-    "1ggg1111dddd11111111111111111111111ddd11d1d1111111d111dddd111",
-    "1ggg11d1ddddddgd1111ddd111111gssdddd11111ggg1111111111dd1d111",
-    "11ddddd1d1dd1dd11dddd1dddd1ggdddddgg111gggggg111111111111d111",
-    "11111111111d1ddd1d1d111d1dgddgggggggggggggggg111111111111d111",
-    "111111111111g1d111gggggggggggggggggggggggggggg11111111111dd11",
-    "111111g1111111dddggggggggggggggggggggggggggggg111111111111dd1",
-    "1d1111111111111dggggggggggggggggggggggggggggggg11111111111d11",
-    "1d1111111111111gdddggggggggggggggggggggggggggggg111111111d111",
-    "11dd111111111gggggdgggggggggggggggggggggggggggggg11111111d111",
-    "11d111111ggggggggggddggggggggggggggggggggggggggggg1111111d111",
-    "11dd1111gggggggggggggddg1gggggggggggggggggggggggggg111111d111",
-    "11111111gggggggggggggddd111gggggggggggggggggggggggg111111d111",
-    "111d1111ggggggggggggg1gddd11gggggggggggggggggggggggg111111dd1",
-    "111d1g1gsggggggggggss111dgg1ggggggggggggggggggggggggg11111dd1",
-    "111dd11sssgddgggggsg1111dddg1ggggggggggggggggddgggggg11111d11",
-    "111d111gdddggdddggggg1111d11ggggggggggggggggddgggggggg1111dd1",
-    "111d111sdddgggggddggsg1111d1ggggggggggggggggdddgggggggg1111d1",
-    "111dd11sssgddddddgdggg111ggdgggggggggggggggddggggggggggg11111",
-    "1111ddgsddddddggddgddddddggddddddgdggggdddddd11ggggggggg11111",
-    "1111ddggggggggggggggddddddgdddggggdddddggggdg1111gggggggg1111",
-    "1111ggggggggggggggggggggdddgddggggdgggggggdd111g1gggggggg1111",
-    "111gdgggggggggggggggggggggddddddgggggggggdd1111ggggggggggg111",
-    "11ggdgggggggggggggggggggsgg1dd11gddddggggdg1ggg11ggggggggg111",
-    "11ggdggggggssssgssggggggsgggg1dgggddddggdd1g1g1g1gggggggggg11",
-    "11gggdggggsggss1sgggggsgsssgg1dggggggddddddg1111sgggggggggg11",
-    "11gggdgggggsss11s1sgggssgsgsggdggggggggdggddgggsgsgggggggggg1",
-    "11gggdggggggs1s1s1ggggssgssgggdgggggggddgggdgggggggggggggggg1",
-    "111gggdgggggg11111ggggsggssgggddgggggddgggggdggggggggggggggg1",
-    "11111gdgggggg111ggggggggsgddddddggggggggggggddgggggggggggggg1",
-    "111111dgggggg11111gggsggddgggggddgggdggggggggggsssggggggggg11",
-    "111111gdgssgssg1gggggsgdg1ggggddddddggggggggddsssssggggggg111",
-    "1111111gddssssssgggggsdd11gggggddgddggggggggdddssgggggggg1111",
-    "1111111gddsssssgsgggsdd11111ggggddgggggggggggdggsgggggggg1111",
-    "1111111gdsgssssssgggddggg1gggggggdgggggggggg1gddgggggggg11111",
-    "1111111gdgsssssssggdggggggggggggggddgggggg1111ddgggggggg11111",
-    "1111111gddgssgssgggdggggggggggggggggdddggg11111dgggggggg11111",
-    "1111111gdgggggsggdddggggggggggggggggggddg111111dggddddg111111",
-    "1111111dggggggggdgggggggggggggggggggggggd11g1g11ddddgddd11111",
-    "1111111ddggggggddggggggggggggggggggggggggdd11111dddggddd11111",
-    "1111111ddggggdddggg1gggggggggggggggggggggddddg1gggddddd111111",
-    "1111111d1ggggggggg111ggggggggggggggggggggg1d111gggddddg111111",
-    "1111111dd1gggddg11gg11ggggggggggggggggggggggddggggggss1111111",
-    "1111111d11gggggg1111111gggggggggggggggggggg1ddgggggss11111111",
-    "111111d111ggggg1g1gg11g1ggggggggggggggggg1g11ddddddg1ddd11111",
-    "111111d111ggggggg1g1gg1ggggggggggggggggg111gg1dggdgd111ddd111",
-    "111111d1111ggggg11g1g11ggggggggggggggggg1g111ggggg111111d1111",
-    "11111111111gggggg11gg1ggggggggggggggggg1g111111ggg1111111d111",
-    "1111111dd111gggggggggggggggggggggggggggg11111g1gg111111111d11",
-    "1111111d11111ggggggggggggggggggggggggggg1g1gg1gg11111g1111dd1",
-    "1111111d1111111gggggggddgddddgggggg1gggggg1g11111111111111111",
-    "1111111d11111111ggggdddgggggdddggg11gggggg1111111111111111111",
-    "1111111dd111111111ddgdggggggdgddddddgddddd11111111dd1111111d1",
-    "111111d11111111ddd1d1gggggggggggggddsssd1dd1111dddd1ddd111d11",
-    "111111d111111dddd1111111gggggg11ggg1gsg111dddd11111111dd11dd1",
-    "11111d11111dd1111111111111111111111111111111d11111111111ddd11",
-    "1d111d11ddddd11111111111111111111111111111111111111111111d111",
-    "111dd1ddd1d1111111111111111111111111111111111111111111111ddd1",
-    "1111111111111111111111111111111111111111111111111111111111111"
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cddddddggcccccccggggggsssssssssssdggggggggcccccccccccgggccccc",
+    "cdddddddggggggggggggsssssssggggssdgggggggggggggggggggggggsccc",
+    "cccccggddgggggggsggggggsssggggggsdgggggggggggggggggggggsssscc",
+    "cccccgggddggggggggggsssssggggggggdgggggggggggggggggggggsssssc",
+    "cccgggggggddgggggggggggggggggggggdgcgggccggggggggggggggggsssc",
+    "cccggggggggddgggggggggggggggggggddgcggcccgggccggggggggggggssc",
+    "ccsgggsgggggddgggggggggggggggggddgggggccccggcccgggggggggggggc",
+    "ccssgsggsssssggggggggggggggggggdgggggcccccgccccgggggggggggggc",
+    "ccsgggggggggggggggggggggggggggddgccggggcggggccccggggggggggggc",
+    "ccsdgggggggggggggggggggggggggddggccgggggsggggggggggggggggggdc",
+    "ccgddggggggggggggggggggggggggdggccccggggsggggggggggggggggdddc",
+    "ccggdgggggggggggcggggggggggggdgccccggggssggggggggggggggggdgsc",
+    "ccggddgggggggggcccgggggggggggdgccccggggssgggggggggggggggddgsc",
+    "ccgggdddgggggggggccggggggggfgdgffffgffgsssggggggggggggggdggsc",
+    "ccgggggdddddddddgggggggggggfgdggffgggffffffggggggggggggddggsc",
+    "ccgggggggggggggdddgggggggggfggdggfgggffffffggggggggsssgdgggsc",
+    "ccgggggggggggggggddgffgggggffgddgggggffffffgggggggggsgddggssc",
+    "cgggggggggggggggggdggfggggggfggddgggggfffffggggggggggddgggggc",
+    "cgggggggggggssggggddgfccccccccggdgggggccggggggggsgggddggggggc",
+    "cggggggggggsssgggggdgfggggggfffgddggggfggddddddddddddgggggggc",
+    "cgggggggggggsggggggdggggggggfffggdggggfgddggggggsgggggggggggc",
+    "cggggggggggggggggggddgfggggggfffgdgggfggdggfggggggggggggggggc",
+    "cggggggggggggggggfggdggfgggggggggdgfffgddgffffggggggggggggggc",
+    "cggggggggggggggggffgddggffgggggggdgffggdggffffggggggggggggggc",
+    "csgggggggggggccggffggddgggggggggddggfgddgfffffggggggggggggggc",
+    "ccggggggggggcccggfffggdddddddddddgggggdggffffffgggggggggggggc",
+    "ccsgggggggggccgggffffggggggggggddggggddgfffffffgsggggggggsssc",
+    "ccsggggggggggggggffffffgggggcgddggggddggggfffffsssggggggssssc",
+    "ccgggggggggggggggffffffgggggggddgddddggggccffffsssgggggggsssc",
+    "ccgggggggggggggggfffffggdddddddddddgggfgggcffffgggggggggggssc",
+    "cggggggggggggggggffffggddgggggggddggggggggggggggggggggggggssc",
+    "cgggggggggggsssggggcggddgggggggddddggggddddddddggggggggggggsc",
+    "cggggggggggggggggggcgddggffggggdggddddddgggggggdgggggggggggsc",
+    "cssggggggggggggggggggdggfffgggddgggggggggcfgggggdgggggggggggc",
+    "cssgggggggggggggggggddgfffffggdggggggggffccgggggddgssgggggggc",
+    "csssssggggggggggggggdggfffffggdggggggggffccggccggddssgggggggc",
+    "csssgggggggggggggggddgggffffggdgggggggfffccfgcccggdgsgggggggc",
+    "cssgggggggggggggggddgggggffffgdgggggfffffcffffcccggdggggggggc",
+    "csgggggggggggggggddggggggggffgdggffffffffcffffccccggdddgddddc",
+    "csgggggdddddddddddggcccggggffgddggfffffcccffffccccggggdddgggc",
+    "csgggdddggggggggggggggggggggfggddgffffffffffffggcgggcgggggggc",
+    "csgggdggggggggggggggggggggggffggdggfffffffffffggggggccccccggc",
+    "cssgddgggggggggggggggggggggggggggdggfggggcffffgggggcccccccggc",
+    "csssdggggggggggggggggggggfgggggggddgggggcccfffggggggccccccggc",
+    "cssddggggggggggggggggggggffgggggggdgggggcccffgggggggcccccgggc",
+    "cggdggggggggggggggggggggggggggggsggdgggggcccggggggggggccggggc",
+    "cgddggggggggggggggggggccccggggggsggdgggggcgggggggggggggggggsc",
+    "cggggggssgggggggggggssccccggggggsggdgggggggggggggggccggggggsc",
+    "cgggggggggggggggggggggcccgggggggggddgggggggggggggggcgggggggsc",
+    "cggggggggggggggggggggggcggggggggggdggggggggggggggggcgggggggsc",
+    "cgggggggggggsggggggggggggggggggggddggggggggggggggggggggggggcc",
+    "cggggggggggsssgggggggggggggggggggdggggggggggggggggggsggggggcc",
+    "cggggggggggsssggggggggggggggggggddgggggggggggggggggggggggggcc",
+    "ccggggggggggssggggggggggggggggggdgggggggggggggggggggggggggccc",
+    "ccggggggggggssgggggggggggggggggddggggggggggggggggggggggggcccc",
+    "cccsgggggggssssggggssgggggggsssdssssgggggggggggsssggggggccccc",
+    "cccccggggggssssggggggggggggssssdssssssgggggggggsssgggggcccccc",
+    "ccccccggggssssggggggsggggggggggddsssssgggggggggggggggcccccccc",
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
   ],
   "areaName": "Saltwatch",
   "timeLabel": "00:00",
@@ -132,48 +132,48 @@
     },
     {
       "id": "saltwatch.drowned",
-      "x": 22.5,
-      "y": 4.5
+      "x": 24.5,
+      "y": 11.5
     },
     {
       "id": "saltwatch.tide-husk",
-      "x": 40.5,
-      "y": 4.5
+      "x": 42.5,
+      "y": 9.5
     },
     {
       "id": "saltwatch.brine-crawler",
-      "x": 5.5,
-      "y": 15.5
+      "x": 9.5,
+      "y": 18.5
     },
     {
       "id": "saltwatch.drowned",
-      "x": 44.5,
-      "y": 16.5
+      "x": 46.5,
+      "y": 20.5
     },
     {
       "id": "saltwatch.tide-husk",
-      "x": 10.5,
-      "y": 28.5
+      "x": 11.5,
+      "y": 31.5
     },
     {
       "id": "saltwatch.brine-crawler",
-      "x": 49.5,
-      "y": 28.5
+      "x": 50.5,
+      "y": 31.5
     },
     {
       "id": "saltwatch.drowned",
-      "x": 53.5,
-      "y": 42.5
+      "x": 51.5,
+      "y": 45.5
     },
     {
       "id": "saltwatch.tide-husk",
-      "x": 16.5,
-      "y": 50.5
+      "x": 17.5,
+      "y": 49.5
     },
     {
       "id": "saltwatch.brine-crawler",
-      "x": 53.5,
-      "y": 50.5
+      "x": 45.5,
+      "y": 53.5
     },
     {
       "id": "reagent.saltglass",
@@ -182,13 +182,13 @@
     },
     {
       "id": "prop.bell-stump",
-      "x": 34.5,
-      "y": 37.5
+      "x": 36.5,
+      "y": 30.5
     },
     {
       "id": "prop.rusted-lantern",
-      "x": 6.5,
-      "y": 7.5
+      "x": 11.5,
+      "y": 6.5
     },
     {
       "id": "prop.salt-cairn",
@@ -197,18 +197,18 @@
     },
     {
       "id": "prop.rusted-lantern",
-      "x": 45.5,
-      "y": 27.5
+      "x": 47.5,
+      "y": 30.5
     },
     {
       "id": "prop.salt-cairn",
-      "x": 50.5,
+      "x": 52.5,
       "y": 35.5
     },
     {
       "id": "prop.rusted-lantern",
-      "x": 16.5,
-      "y": 42.5
+      "x": 17.5,
+      "y": 43.5
     }
   ],
   "monsters": [
@@ -219,13 +219,13 @@
     },
     {
       "id": "saltwatch.drowned",
-      "x": 22.5,
-      "y": 4.5
+      "x": 24.5,
+      "y": 11.5
     },
     {
       "id": "saltwatch.brine-crawler",
-      "x": 5.5,
-      "y": 15.5
+      "x": 9.5,
+      "y": 18.5
     }
   ],
   "containers": [
@@ -240,8 +240,8 @@
     },
     {
       "id": "container.urn",
-      "x": 12.5,
-      "y": 6.5,
+      "x": 14.5,
+      "y": 7.5,
       "loot": {
         "id": "reagent.saltglass",
         "quantity": 1

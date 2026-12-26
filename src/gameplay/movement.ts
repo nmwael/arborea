@@ -1,3 +1,4 @@
+import { isWallCell } from "./cells";
 export interface PlayerPose {
   x: number;
   y: number;
@@ -14,7 +15,7 @@ export function isWallAt(map: readonly string[], x: number, y: number): boolean 
   const row = map[y];
   if (row === undefined) return true;
   const cell = row[x];
-  return cell === undefined || cell === "1";
+  return isWallCell(cell);
 }
 
 // Minimum distance between the player and another entity before movement is
