@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildMipChain, lodForFootprint, sampleChain } from "../../src/render/surfaces";
+import { buildMipChain, lodForFootprint, sampleChain, mipChainFor, createFramebuffer } from "../../src/render/surfaces";
+import { Texture, CanvasSource } from "pixi.js";
 
 function checker(w: number, h: number): Uint8ClampedArray {
   const d = new Uint8ClampedArray(w * h * 4);
@@ -59,5 +60,30 @@ describe("sampleChain", () => {
     const mid = red(sampleChain(chain, 1 / 16, 0.5 / 16, 0.5, false, true));
     expect(mid).toBeGreaterThan(60);
     expect(mid).toBeLessThan(200);
+  });
+});
+
+describe("mipChainFor", () => {
+  it("returns null for null texture", () => {
+    expect(mipChainFor(null as any)).toBeNull();
+  });
+
+  it("returns null for undefined texture", () => {
+    expect(mipChainFor(undefined as any)).toBeNull();
+  });
+
+  it("returns null when texture has no source", () => {
+    const texture = new Texture({ source: new CanvasSource(document.createElement("canvas") as HTMLCanvasElement) });
+    expect(mipChainFor(texture)).toBeNull();
+  });
+});
+
+describe("createFramebuffer", () => {
+  it("returns null for zero width", () => {
+    expect(createFramebuffer(0, 100)).toBeNull();
+  });
+
+  it("returns null for zero height", () => {
+    expect(createFramebuffer(100, 0)).toBeNull();
   });
 });
