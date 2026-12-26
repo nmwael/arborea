@@ -263,6 +263,11 @@ export function createGame(container: HTMLElement): GameAPI {
 
   const resonance = createResonance();
   let resonanceProgress = 0;
+  // Active resonance visual effects. The cast effect sticks to the player
+  // while the cast bar is open; the hit effect appears at the target and
+  // decays over a short display window.
+  let resonanceCastEffect: SpriteInstance | null = null;
+  let resonanceHitEffect: { id: string; x: number; y: number; ttl: number } | null = null;
 
   const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
@@ -686,6 +691,8 @@ export function createGame(container: HTMLElement): GameAPI {
         const damage = result.spell.damage;
         nearest.hp = Math.max(0, nearest.hp - damage);
         audio.play("resonance:hit");
+        resonanceHitEffect = { id: "effect.hit", x: nearest.x, y: nearest.y, ttl: 0.3 };
+        dirty = true;
         say(`You strike the ${nearest.name} for ${damage}.`);
         hud.setEnemy({
           id: nearest.id,
@@ -707,6 +714,13 @@ export function createGame(container: HTMLElement): GameAPI {
           say(`The ${nearest.name} falls.`);
         }
       }
+    }
+
+    // Decay the resonance hit effect (flashes at the target for a short window).
+    if (resonanceHitEffect) {
+      resonanceHitEffect.ttl -= deltaSeconds;
+      if (resonanceHitEffect.ttl <= 0) resonanceHitEffect = null;
+      dirty = true;
     }
 
     if (overlay !== null) return;
@@ -800,6 +814,15 @@ export function createGame(container: HTMLElement): GameAPI {
     if (!dirty) return;
     dirty = false;
 
+    // Active resonance effects are painted as billboards alongside the map
+    // sprites: the cast effect sticks to the player, the hit effect flashes
+    // at the target until its TTL expires.
+    const effectSprites: SpriteInstance[] = [];
+    if (resonanceCastEffect) effectSprites.push(resonanceCastEffect);
+    if (resonanceHitEffect) effectSprites.push(resonanceHitEffect);
+    const renderSprites =
+      effectSprites.length === 0 ? sprites : [...sprites, ...effectSprites];
+
     const container = renderer.render(
       {
         width: logicalWidth(),
@@ -809,7 +832,7 @@ export function createGame(container: HTMLElement): GameAPI {
         dir: player.dir,
         map: sliceMap,
         time: elapsedSeconds,
-        sprites,
+        sprites: renderSprites,
       },
       {
         atlas,
@@ -949,6 +972,9 @@ export function createGame(container: HTMLElement): GameAPI {
         const canCast = party[0].canCastResonance === true;
         if (!canCast) return; // silent fail: no overlay, no cast bar, no message
         resonance.startCast("bolt");
+        audio.play("resonance:cast");
+        resonanceCastEffect = { id: "effect.cast", x: player.x, y: player.y };
+        dirty = true;
         hud.setCastable(0, canCast);
         hud.showOverlay("resonance");
       } else if (resonance.state === "casting") {

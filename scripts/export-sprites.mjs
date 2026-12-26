@@ -894,6 +894,18 @@ function buildSprites() {
       frames: [loadSpritePng("saltwatch-rock")],
     },
     {
+      id: "effect.cast",
+      heightTiles: 1,
+      anims: { idle: { frames: ["effect.cast#0"], fps: 1, loop: true } },
+      frames: [loadSpritePng("saltwatch-cast-effect")],
+    },
+    {
+      id: "effect.hit",
+      heightTiles: 1,
+      anims: { idle: { frames: ["effect.hit#0"], fps: 1, loop: true } },
+      frames: [loadSpritePng("saltwatch-hit-effect")],
+    },
+    {
       id: "ui.portrait.wayfarer",
       heightTiles: 1,
       anims: { idle: { frames: ["ui.portrait.wayfarer#0"], fps: 1, loop: true } },

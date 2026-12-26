@@ -223,4 +223,39 @@ describe("createResonance", () => {
     expect(result!.range).toBe(4);
     expect(resonance.state).toBe("complete");
   });
+
+  it("startCast() with no argument when currentSpellId is 'bolt' enters casting", () => {
+    const resonance = createResonance();
+
+    expect(resonance.state).toBe("idle");
+    // Default current spell is bolt even before any selection.
+    expect(resonance.currentSpellId).toBe("bolt");
+
+    resonance.startCast();
+
+    expect(resonance.state).toBe("casting");
+    expect(resonance.currentSpellId).toBe("bolt");
+    // A 0.5s tick does not complete the 1s bolt cast.
+    expect(resonance.update(0.5)).toBeNull();
+    expect(resonance.state).toBe("casting");
+  });
+
+  it("spellbook exposes the bolt and blast spells", () => {
+    const resonance = createResonance();
+
+    expect(resonance.spellbook.bolt).toEqual({
+      id: "bolt",
+      name: "Resonance Bolt",
+      castTimeSeconds: 1,
+      damage: 6,
+      range: 6,
+    });
+    expect(resonance.spellbook.blast).toEqual({
+      id: "blast",
+      name: "Resonance Blast",
+      castTimeSeconds: 1.5,
+      damage: 12,
+      range: 4,
+    });
+  });
 });
