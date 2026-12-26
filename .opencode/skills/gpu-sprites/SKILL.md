@@ -27,6 +27,15 @@ face matters (a boss, a talker, a close-up), set `MOB_FRAMING["name"] = "upper"`
 the cost is that it becomes head-and-shoulders and hands mostly drop out. Keep crisp on (off is softer).
 Never prompt "hooded", "cloaked" or "faceless" for a mob you want to read: those render as black blobs.
 
+## One creature per install (hard rule)
+
+Idle, attack and hurt frames must come from the same candidate. Use only `asset-recipes.py install mob:<name> --variant N`.
+Do not run `gpu-api.py sprite --out art/generated/sprites/<name>.png` (or a bulk "regenerate at larger size" pass): the
+client's variant files `<name>-0.png`/`-1.png` overwrite the idle frames and the attack/hurt frames stay from an older
+run, so one mob shows as several monsters. After installing, look at idle0, idle1, attack1 and hurt0 side by side.
+`tests/spriteConsistency.test.ts` checks frame sizes and stray files. Changing the size means re-running and
+re-installing every frame of that mob.
+
 ## Workflow (do the work, not only the tooling)
 
 ```bash

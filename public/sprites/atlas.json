@@ -3,167 +3,167 @@
     "saltwatch.wretch#0": {
       "frame": {
         "x": 2,
-        "y": 2,
-        "w": 200,
-        "h": 200
+        "y": 1012,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.wretch#1": {
       "frame": {
-        "x": 2,
-        "y": 204,
-        "w": 200,
-        "h": 200
+        "x": 100,
+        "y": 1012,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.drowned#0": {
       "frame": {
         "x": 2,
-        "y": 406,
-        "w": 200,
-        "h": 200
+        "y": 1110,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.drowned#1": {
       "frame": {
-        "x": 2,
-        "y": 608,
-        "w": 200,
-        "h": 200
+        "x": 100,
+        "y": 1110,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.tide-husk#0": {
       "frame": {
         "x": 2,
-        "y": 810,
-        "w": 200,
-        "h": 200
+        "y": 1208,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.tide-husk#1": {
       "frame": {
-        "x": 2,
-        "y": 1012,
-        "w": 200,
-        "h": 200
+        "x": 100,
+        "y": 1208,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.brine-crawler#0": {
       "frame": {
         "x": 2,
-        "y": 1214,
-        "w": 200,
-        "h": 200
+        "y": 1306,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "saltwatch.brine-crawler#1": {
       "frame": {
-        "x": 2,
-        "y": 1416,
-        "w": 200,
-        "h": 200
+        "x": 100,
+        "y": 1306,
+        "w": 96,
+        "h": 96
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       },
       "sourceSize": {
-        "w": 200,
-        "h": 200
+        "w": 96,
+        "h": 96
       }
     },
     "thornhollow.tibicena#0": {
       "frame": {
         "x": 2,
-        "y": 2628,
+        "y": 1404,
         "w": 96,
         "h": 96
       },
@@ -183,7 +183,7 @@
     "thornhollow.tibicena#1": {
       "frame": {
         "x": 100,
-        "y": 2628,
+        "y": 1404,
         "w": 96,
         "h": 96
       },
@@ -203,7 +203,7 @@
     "thornhollow.guacancha#0": {
       "frame": {
         "x": 2,
-        "y": 2726,
+        "y": 1502,
         "w": 96,
         "h": 96
       },
@@ -223,7 +223,7 @@
     "thornhollow.guacancha#1": {
       "frame": {
         "x": 100,
-        "y": 2726,
+        "y": 1502,
         "w": 96,
         "h": 96
       },
@@ -243,7 +243,7 @@
     "thornhollow.anaga-witch#0": {
       "frame": {
         "x": 2,
-        "y": 2824,
+        "y": 1600,
         "w": 96,
         "h": 96
       },
@@ -263,7 +263,7 @@
     "thornhollow.anaga-witch#1": {
       "frame": {
         "x": 100,
-        "y": 2824,
+        "y": 1600,
         "w": 96,
         "h": 96
       },
@@ -283,7 +283,7 @@
     "thornhollow.briar-guardian#0": {
       "frame": {
         "x": 2,
-        "y": 2922,
+        "y": 1698,
         "w": 96,
         "h": 96
       },
@@ -303,7 +303,7 @@
     "thornhollow.briar-guardian#1": {
       "frame": {
         "x": 100,
-        "y": 2922,
+        "y": 1698,
         "w": 96,
         "h": 96
       },
@@ -323,7 +323,7 @@
     "emberfall.timanfaya-devil#0": {
       "frame": {
         "x": 2,
-        "y": 3020,
+        "y": 1796,
         "w": 96,
         "h": 96
       },
@@ -343,7 +343,7 @@
     "emberfall.timanfaya-devil#1": {
       "frame": {
         "x": 100,
-        "y": 3020,
+        "y": 1796,
         "w": 96,
         "h": 96
       },
@@ -363,7 +363,7 @@
     "emberfall.guayota#0": {
       "frame": {
         "x": 2,
-        "y": 3118,
+        "y": 1894,
         "w": 96,
         "h": 96
       },
@@ -383,7 +383,7 @@
     "emberfall.guayota#1": {
       "frame": {
         "x": 100,
-        "y": 3118,
+        "y": 1894,
         "w": 96,
         "h": 96
       },
@@ -403,7 +403,7 @@
     "emberfall.cinder-wisp#0": {
       "frame": {
         "x": 2,
-        "y": 3216,
+        "y": 1992,
         "w": 96,
         "h": 96
       },
@@ -423,7 +423,7 @@
     "emberfall.cinder-wisp#1": {
       "frame": {
         "x": 100,
-        "y": 3216,
+        "y": 1992,
         "w": 96,
         "h": 96
       },
@@ -443,7 +443,7 @@
     "emberfall.ash-hound#0": {
       "frame": {
         "x": 2,
-        "y": 3314,
+        "y": 2090,
         "w": 96,
         "h": 96
       },
@@ -463,7 +463,7 @@
     "emberfall.ash-hound#1": {
       "frame": {
         "x": 100,
-        "y": 3314,
+        "y": 2090,
         "w": 96,
         "h": 96
       },
@@ -483,7 +483,7 @@
     "reagent.saltglass#0": {
       "frame": {
         "x": 134,
-        "y": 3412,
+        "y": 2188,
         "w": 32,
         "h": 32
       },
@@ -503,7 +503,7 @@
     "reagent.saltglass#1": {
       "frame": {
         "x": 168,
-        "y": 3412,
+        "y": 2188,
         "w": 32,
         "h": 32
       },
@@ -523,7 +523,7 @@
     "prop.bell-stump#0": {
       "frame": {
         "x": 2,
-        "y": 3412,
+        "y": 2188,
         "w": 64,
         "h": 64
       },
@@ -543,7 +543,7 @@
     "saltwatch.pine#0": {
       "frame": {
         "x": 2,
-        "y": 1618,
+        "y": 2,
         "w": 200,
         "h": 200
       },
@@ -563,7 +563,7 @@
     "saltwatch.bush#0": {
       "frame": {
         "x": 2,
-        "y": 1820,
+        "y": 204,
         "w": 200,
         "h": 200
       },
@@ -583,7 +583,7 @@
     "saltwatch.rock#0": {
       "frame": {
         "x": 2,
-        "y": 2022,
+        "y": 406,
         "w": 200,
         "h": 200
       },
@@ -603,7 +603,7 @@
     "effect.cast#0": {
       "frame": {
         "x": 2,
-        "y": 2224,
+        "y": 608,
         "w": 200,
         "h": 200
       },
@@ -623,7 +623,7 @@
     "effect.hit#0": {
       "frame": {
         "x": 2,
-        "y": 2426,
+        "y": 810,
         "w": 200,
         "h": 200
       },
@@ -643,7 +643,7 @@
     "ui.portrait.wayfarer#0": {
       "frame": {
         "x": 68,
-        "y": 3412,
+        "y": 2188,
         "w": 64,
         "h": 64
       },
@@ -663,7 +663,7 @@
     "ui.glyph.interact#0": {
       "frame": {
         "x": 202,
-        "y": 3412,
+        "y": 2188,
         "w": 24,
         "h": 24
       },
@@ -683,7 +683,7 @@
     "ui.glyph.first-aid#0": {
       "frame": {
         "x": 228,
-        "y": 3412,
+        "y": 2188,
         "w": 24,
         "h": 24
       },
@@ -703,7 +703,7 @@
     "ui.glyph.map#0": {
       "frame": {
         "x": 2,
-        "y": 3478,
+        "y": 2254,
         "w": 24,
         "h": 24
       },
@@ -723,7 +723,7 @@
     "ui.glyph.pack#0": {
       "frame": {
         "x": 28,
-        "y": 3478,
+        "y": 2254,
         "w": 24,
         "h": 24
       },

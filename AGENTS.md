@@ -44,6 +44,8 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 19. Failed edits: after "Could not find oldString", re-read the region of the file before retrying, and use an anchor of at least three unique lines. Never retry the same `oldString`. A path-permission denial means the work belongs to another persona: hand it over, do not try another tool on the same path.
 20. One gate at a time: run `scripts/gate.sh` (it takes a lock and queues behind a running gate); never start `npm run test:bdd`, `playwright test` or a second gate yourself while one is running. Check with `/audit --section overlap`.
 
+20. Mob sprites are one creature per install: idle, attack and hurt frames come from ONE candidate through `asset-recipes.py install mob:<name> --variant N`. Never write sprite variants into `art/generated/sprites/` directly (the client's `x-0.png`/`x-1.png` collide with the idle frame names and leave attack/hurt frames from an older run: the Wretch shipped as three monsters). After installing, view idle0, idle1, attack1 and hurt0 together and confirm one creature. `tests/spriteConsistency.test.ts` fails the gate on mixed frame sizes or stray `x-0-0.png` files.
+
 ## Commands
 
 - `/next [guidance]` — autonomously pick the next AI-eligible tracker item and drive it to a reviewed commit.

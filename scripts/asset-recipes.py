@@ -35,6 +35,11 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIENT = ".devcontainer/gpu-api.py"
 PALETTE = "art/palette/arborea.gpl"
 WATER_PALETTE = "art/palette/arborea-water.gpl"  # void, pitch, slate, tide, salt
+# Sky: raw model output (no pixel-art standardisation), 60 steps, 64 auto colours with a light bayer dither. The
+# 14-colour fixed palette posterised it into flat tan/grey bands (measured, 4 candidates).
+SKY_ARGS = ["--no-standard", "--steps", "60", "--palette-auto", "64", "--dither", "bayer4", "--dither-strength", "0.15",
+            "--negative", "mountains, land, sea, ocean, buildings, trees, birds, text, sun disc, lens flare, dark storm, "
+                          "grey overcast, sunset, pink, orange"]
 SKY_PALETTE = "art/palette/arborea-sky.gpl"  # azure ramp, haze, cloud whites and shadows, warm horizon
 VOID = "#0e0d0c"
 FLASH = "#d1543c"  # blood-300, the hurt flash
@@ -106,9 +111,9 @@ TEXTURES = {
     # 360 degrees around and 60 degrees of elevation (bottom edge = horizon, see skyRow in src/render/surfaces.ts), so
     # 6:1. Smooth gradient: no dither (it is magnified several times in game). Chosen from seeds 11/22/33; 11 grew a
     # mountain range, 33 was streaks.
-    "sky": ("a bright sunny Atlantic sky panorama over the Canary Islands, deep blue sky fading to pale haze at the bottom, "
-            "scattered white trade-wind cumulus clouds with flat bases, soft warm light, clean and simple, no sun disc, "
-            "no ground, no text", 22, "x", (1536, 256)),
+    "sky": ("a clear bright blue midday sky panorama, saturated cobalt and azure blue overhead fading to pale cyan haze "
+            "at the bottom, a few scattered white trade-wind cumulus clouds with soft grey-blue shadows, "
+            "painterly game background, clean, no sun disc, no ground, no text", 22, "x", (1536, 256)),
 }
 
 # Texture variant sets: a wall or floor used on many cells needs several looks (picked per cell by hash),
@@ -191,7 +196,7 @@ def job(name: str) -> dict:
         args = ["texture", "--prompt", prompt, "--seed", str(seed), "--tiling", tiling, *size_args,
                 "--count", str(seeds_n), *(["--roll", roll] if roll else []), *TEXTURE_STRUCTURE.get(key, []),
                 "--palette-gpl", {"shallow": WATER_PALETTE, "deep": WATER_PALETTE, "sky": SKY_PALETTE}.get(key, PALETTE),
-                *(["--dither", "none"] if key == "sky" else []), "--seam-preview", "--out", out]
+                *(SKY_ARGS if key == "sky" else []), "--seam-preview", "--out", out]
         return {"args": args, "out": out, "variants": n,
                 "check": lambda: _recipe_has(out, "crisp") and (tiling == "both" or _recipe_tiling(out) == tiling),
                 "next": f"python3 scripts/asset-recipes.py preview {name} (mixed strip: does it look like one repeated "
