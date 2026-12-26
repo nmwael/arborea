@@ -1,4 +1,4 @@
-import { Container, Rectangle, Sprite, Texture } from "pixi.js";
+import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
 import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
 import type { SpriteAtlas } from "./spriteAtlas";
@@ -45,6 +45,13 @@ function isWall(map: readonly string[], x: number, y: number): boolean {
 function textureSize(tex: Texture | null | undefined): { w: number; h: number } {
   if (!tex) return { w: 0, h: 0 };
   return { w: tex.source.width, h: tex.source.height };
+}
+
+// Switch a texture source from PixiJS's default nearest-neighbor filtering
+// to linear filtering so stretched wall/floor/sky/ceiling strips sample
+// smoothly instead of pixelating. Idempotent and safe to call each frame.
+function setLinear(tex: Texture | null | undefined): void {
+  if (tex?.source) tex.source.scaleMode = SCALE_MODES.LINEAR;
 }
 
 function texelX(frac: number, size: number): number {
@@ -152,6 +159,18 @@ export function createRaycasterRenderer(): RaycasterRenderer {
       const floorTex = options?.floorTexture ?? null;
       const skyTex = options?.skyTexture ?? null;
       const ceilingTex = options?.ceilingTexture ?? null;
+      setLinear(wallTex);
+      setLinear(floorTex);
+      setLinear(skyTex);
+      setLinear(ceilingTex);
+      const wallVariants = options?.wallTextureVariants ?? null;
+      if (wallVariants) {
+        for (const tex of wallVariants) setLinear(tex);
+      }
+      const floorVariants = options?.floorTextureVariants ?? null;
+      if (floorVariants) {
+        for (const tex of floorVariants) setLinear(tex);
+      }
       const floorSize = textureSize(floorTex);
       const skySize = textureSize(skyTex);
       const ceilingSize = textureSize(ceilingTex);

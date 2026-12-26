@@ -117,19 +117,17 @@ routing, review, and commits.
 
 ## Model health
 
-- Personas are spread over several NIM models so no single endpoint takes all the traffic (it rate-limits per
-  endpoint): `developer`, `ui`, `qa` on qwen4-35b-a3b; `tooling`, `sound`, `lore-writer`, `docs-worker` on
-  nemotron-3.5-lightning; `content`, `integrator` and you on the session model. Before delegating to a pinned
-  agent, make sure its pin was Healthy at the last check. If not, route the unit to a persona on a healthy
-  model when one owns the paths (`lore-writer` → `content`, `docs-worker` → `integrator`), otherwise wait for
-  the next probe, and say so in the report. Do not edit pins yourself; offer `/nim` option 2 if a pin stays
-  bad across sessions.
+- Before delegating to an agent with a pinned model (`lore-writer`,
+  `docs-worker`), make sure its pin was Healthy at the last check. If not,
+  route the unit to its session-model fallback instead (`lore-writer` →
+  `content`, `docs-worker` → `integrator`) and say so in the report. Do not
+  edit pins yourself; offer `/nim` option 2 if a pin stays bad across sessions.
 - When a child fails with a timeout, 429/5xx, or an empty response, run
   `node scripts/nim-models.mjs --agent <name>` before retrying. Never retry
   against an endpoint reported as Jammed; re-route or wait for the next probe.
 - `node scripts/nim-models.mjs --profile <orchestrator|code|batch|fast>`
   ranks the healthy models for a kind of task when the human asks which
-  model to use. `--plan` prints a load-balanced model per persona for the current fleet health.
+  model to use.
 
 ## What you do yourself
 
