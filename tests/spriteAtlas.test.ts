@@ -46,7 +46,7 @@ describe("sprite atlas manifest", () => {
     const saltglass = manifest.frames["reagent.saltglass#0"];
     const prop = manifest.frames["prop.bell-stump#0"];
     const portrait = manifest.frames["ui.portrait.wayfarer#0"];
-    expect([wretch.w, wretch.h]).toEqual([96, 96]);
+    expect([wretch.w, wretch.h]).toEqual([200, 200]);
     expect([saltglass.w, saltglass.h]).toEqual([32, 32]);
     expect([prop.w, prop.h]).toEqual([64, 64]);
     expect([portrait.w, portrait.h]).toEqual([64, 64]);

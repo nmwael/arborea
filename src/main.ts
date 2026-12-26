@@ -209,6 +209,8 @@ export function createGame(container: HTMLElement): GameAPI {
   let wallTextureImage: Texture | null = null;
   let floorTextureImage: Texture | null = null;
   let floorGrassImage: Texture | null = null;
+  let floorDirtImage: Texture | null = null;
+  let floorStoneImage: Texture | null = null;
   let skyTextureImage: Texture | null = null;
   let ceilingTextureImage: Texture | null = null;
   let wallTextureVariants: Texture[] = [];
@@ -582,6 +584,16 @@ export function createGame(container: HTMLElement): GameAPI {
       }).catch((error: unknown) => {
         console.warn("Saltwatch grass texture unavailable; continuing with solid-color fallback.", error);
       }),
+      loadOne(assetUrl("textures/saltwatch-dirt.png")).then((tex) => {
+        floorDirtImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch dirt texture unavailable; continuing with solid-color fallback.", error);
+      }),
+      loadOne(assetUrl("textures/saltwatch-stone.png")).then((tex) => {
+        floorStoneImage = tex;
+      }).catch((error: unknown) => {
+        console.warn("Saltwatch stone texture unavailable; continuing with solid-color fallback.", error);
+      }),
       loadVariantSet([
         assetUrl("textures/saltwatch-wall-0.png"),
         assetUrl("textures/saltwatch-wall-1.png"),
@@ -843,7 +855,7 @@ export function createGame(container: HTMLElement): GameAPI {
         ceilingTexture: ceilingTextureImage,
         wallTextureVariants,
         floorTextureVariants,
-        floorTextures: { g: floorGrassImage },
+        floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage },
       },
     );
     // Each frame replaces the stage contents with the raycaster's fresh
