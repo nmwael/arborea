@@ -16,9 +16,6 @@ import {
   SLICE_SPRITES_H,
   SLICE_SPRITES_I,
   SLICE_SPRITES_THORNHOLLOW,
-  TIME_LABEL,
-  TIME_LABEL_EMBERFALL,
-  TIME_LABEL_THORNHOLLOW,
   getEmberfallMap,
   getSliceMap,
   getThornhollowMap,
@@ -30,6 +27,7 @@ import {
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
 import { recruitCompanion, nextAvailableCompanion, companionPortraitUrl } from "./gameplay/recruitment";
 import { createResonance } from "./gameplay/resonance";
+import { clockOptions, formatClock, hourAt, lightAt, lightChanged, type LightState } from "./game/timeOfDay";
 import { createRaycasterRenderer } from "./render/raycaster";
 import { loadSpriteAtlas, resolveFrame, type SpriteAtlas } from "./render/spriteAtlas";
 import type { SpriteInstance, SpriteRenderStats } from "./render/sprites";
@@ -125,8 +123,12 @@ export function createGame(container: HTMLElement): GameAPI {
     island === "emberfall" ? getEmberfallMap() : island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
   const areaName =
     island === "emberfall" ? AREA_NAME_EMBERFALL : island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
-  const timeLabel =
-    island === "emberfall" ? TIME_LABEL_EMBERFALL : island === "thornhollow" ? TIME_LABEL_THORNHOLLOW : TIME_LABEL;
+  // Day and night: the clock runs with play time; ?time=<hour> freezes it, and automated browsers (the BDD suite)
+  // default to a frozen noon (see game/timeOfDay.ts).
+  const clock = clockOptions(
+    view.location.search ?? "",
+    typeof navigator !== "undefined" && navigator.webdriver === true,
+  );
 
   const sprites: SpriteInstance[] =
     island === "emberfall"
@@ -228,6 +230,8 @@ export function createGame(container: HTMLElement): GameAPI {
   // while idle. update() still runs every frame for time-based enemy damage.
   // Initialised true so the first frame paints.
   let dirty = true;
+  let lastLight: LightState | null = null;
+  let lastClockText = "";
 
   // Frame-loop performance metrics recording (gated behind ?perf URL param).
   const perfEnabled = new URLSearchParams(view.location.search ?? "").has("perf");
@@ -831,6 +835,19 @@ export function createGame(container: HTMLElement): GameAPI {
       resonanceProgress = 0;
     }
 
+    // The light follows the clock: repaint when it has moved enough to see, and keep the HUD clock in step.
+    const hour = hourAt(elapsedSeconds, clock);
+    const light = lightAt(hour);
+    if (lightChanged(lastLight, light)) {
+      lastLight = light;
+      dirty = true;
+    }
+    const clockText = formatClock(hour);
+    if (clockText !== lastClockText) {
+      lastClockText = clockText;
+      hud.setTime(clockText);
+    }
+
     // Skip redundant repaints while nothing changed since the last paint.
     // The dirty flag is set by every state-change site (movement, turns,
     // enemy damage, overlays, pack/sprite changes, messages, asset loads,
@@ -868,6 +885,7 @@ export function createGame(container: HTMLElement): GameAPI {
         wallTextureVariants,
         floorTextureVariants,
         floorTextures: { g: floorGrassImage, d: floorDirtImage, s: floorStoneImage },
+        light: lastLight,
       },
     );
     // Each frame replaces the stage contents with the raycaster's fresh
@@ -924,7 +942,7 @@ export function createGame(container: HTMLElement): GameAPI {
   title.onLoad(beginRun);
 
   hud.setArea(areaName);
-  hud.setTime(timeLabel);
+  hud.setTime(formatClock(hourAt(elapsedSeconds, clock)));
   hud.setFacing(player.dir);
   hud.onSoundToggle(toggleSound);
   for (let slot = 0; slot < PARTY_SLOTS; slot++) {

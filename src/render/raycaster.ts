@@ -1,7 +1,8 @@
 import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
 import { createGpuSurfaces, floorTileGrid, gpuSurfacesAvailable, MAX_TILES, packColumn, type GpuSurfaces } from "./gpuSurfaces";
-import { createFramebuffer, mipChainFor, sampleChain, skyRow, type Framebuffer, type MipChain } from "./surfaces";
+import { createFramebuffer, mipChainFor, sampleChain, skyRow, type Framebuffer, type MipChain, makeLighter, makeSkyLighter } from "./surfaces";
+import { billboardTint, type LightState } from "../game/timeOfDay";
 import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
 import type { SpriteAtlas } from "./spriteAtlas";
 
@@ -28,6 +29,8 @@ export interface RenderOptions {
   wallTextures?: Record<string, Texture | null> | null;
   floorTextures?: Record<string, Texture | null> | null;
   billboardProps?: readonly { x: number; y: number; spriteId: string }[] | null;
+  /** Time-of-day light; omitted = the unmodified art (noon). */
+  light?: LightState | null;
 }
 
 export interface RaycasterRenderer {
@@ -254,6 +257,8 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         }
       }
       const fb = gpuMode ? null : acquireFramebuffer(width, height, rasterTextures);
+      const lighter = options?.light ? makeLighter(options.light, MAX_DISTANCE) : null;
+      const skyLighter = options?.light ? makeSkyLighter(options.light) : null;
       const skyChain: MipChain | null = skyTex ? mipChainFor(skyTex) : null;
       // The game passes the sky image as the ceiling texture too; a tiled ceiling of a non-tiling panorama shows
       // seams, so a ceiling that is the sky texture is drawn as sky.
@@ -272,6 +277,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         fov: FOV,
         rayCount,
         hasSky: Boolean(skyTex),
+        light: options?.light ?? null,
         ceilTile: gpu && ceilingTex && ceilingTex !== skyTex ? gpu.tileOf(ceilingTex) : -1,
       };
       if (gpuMode && gpu) {
@@ -388,9 +394,10 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           const topI = Math.min(height, Math.max(0, Math.round(wallTop)));
           const botI = Math.min(height, Math.max(0, Math.round(wallTop + wallHeight)));
           const dirLen = Math.hypot(rayDirX, rayDirY);
-          const put = (y: number, c: number) => {
+          const put = (y: number, c: number, d = 0) => {
             const o = y * fb.width + x0;
-            for (let k = 0; k < stripPx; k++) px[o + k] = c;
+            const lc = lighter ? lighter(c, d) : c;
+            for (let k = 0; k < stripPx; k++) px[o + k] = lc;
           };
 
           // Ceiling (indoor) or sky panorama above the wall. The sky is anchored to the horizon: its rows depend
@@ -403,13 +410,15 @@ export function createRaycasterRenderer(): RaycasterRenderer {
                 const fx = playerX + dist * rayDirX;
                 const fy = playerY + dist * rayDirY;
                 const fp = cw * Math.max((2 * dist * dist * dirLen) / height, (dist * colWorld) / stripPx);
-                put(y, sampleChain(ceilingChain, fx - Math.floor(fx), fy - Math.floor(fy), fp, true, false));
+                put(y, sampleChain(ceilingChain, fx - Math.floor(fx), fy - Math.floor(fy), fp, true, false), dist);
               }
             } else if (skyChain) {
               const skyAngle = dir + cameraX * (FOV / 2);
               const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
               for (let y = 0; y < topI; y++) {
-                put(y, sampleChain(skyChain, skyU, Math.min(0.999, skyRow(y + 0.5, width, height, FOV)), 0, false, true));
+                const skyV = Math.min(0.999, skyRow(y + 0.5, width, height, FOV));
+                const sc = sampleChain(skyChain, skyU, skyV, 0, false, true);
+                put(y, skyLighter ? skyLighter(sc, skyU, skyV) : sc);
               }
             }
           }
@@ -427,7 +436,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             const fp = Math.max(fpX, fpY);
             for (let y = topI; y < botI; y++) {
               const v = Math.min(0.999, Math.max(0, (y + 0.5 - wallTop) / Math.max(wallHeight, 1)));
-              put(y, sampleChain(wallChain, u, v, fp, false, false));
+              put(y, sampleChain(wallChain, u, v, fp, false, false), perp);
             }
           }
 
@@ -453,7 +462,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
               }
               if (!lastChain) continue;
               const fp = lastChain.levels[0]!.w * Math.max((2 * dist * dist * dirLen) / height, (dist * colWorld) / stripPx);
-              put(y, sampleChain(lastChain, fx - cx, fy - cy, fp, true, false));
+              put(y, sampleChain(lastChain, fx - cx, fy - cy, fp, true, false), dist);
             }
           }
           continue;
@@ -646,6 +655,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
             fov: FOV,
             time: view.time,
             sprites: allSprites,
+            tint: options.light ? billboardTint(options.light) : 0xffffff,
           },
           options.atlas,
           zBuffer,

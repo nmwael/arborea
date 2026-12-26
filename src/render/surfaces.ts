@@ -1,3 +1,4 @@
+import type { LightState } from "../game/timeOfDay";
 import { CanvasSource, Texture } from "pixi.js";
 
 /**
@@ -192,4 +193,56 @@ export function createFramebuffer(width: number, height: number): Framebuffer | 
   } catch {
     return null;
   }
+}
+
+const smoothstep = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+/**
+ * CPU twin of the shader's `lit()`: tint and brightness, then a fade to the fog colour with distance. Operates on a
+ * packed little-endian RGBA pixel (the framebuffer format) and keeps its alpha.
+ */
+export function makeLighter(light: LightState, maxDist: number): (pixel: number, distance: number) => number {
+  const k = [light.tint[0] * light.brightness, light.tint[1] * light.brightness, light.tint[2] * light.brightness];
+  const fog = [light.fog[0] * 255, light.fog[1] * 255, light.fog[2] * 255];
+  return (pixel, distance) => {
+    const f = 0.8 * smoothstep(3, maxDist, distance);
+    const r = (pixel & 255) * k[0]!;
+    const g = ((pixel >>> 8) & 255) * k[1]!;
+    const b = ((pixel >>> 16) & 255) * k[2]!;
+    const R = Math.min(255, r + (fog[0]! - r) * f);
+    const G = Math.min(255, g + (fog[1]! - g) * f);
+    const B = Math.min(255, b + (fog[2]! - b) * f);
+    return ((pixel & 0xff000000) | (Math.round(B) << 16) | (Math.round(G) << 8) | Math.round(R)) >>> 0;
+  };
+}
+
+/** CPU twin of the shader's sky light: sky tint, a fade to the fog colour towards the horizon, and night stars. */
+export function makeSkyLighter(light: LightState): (pixel: number, u: number, v: number) => number {
+  return (pixel, u, v) => {
+    const f = 0.6 * smoothstep(0.6, 1, v);
+    let r = (pixel & 255) * light.skyTint[0]!;
+    let g = ((pixel >>> 8) & 255) * light.skyTint[1]!;
+    let b = ((pixel >>> 16) & 255) * light.skyTint[2]!;
+    r += (light.fog[0]! * 255 - r) * f;
+    g += (light.fog[1]! * 255 - g) * f;
+    b += (light.fog[2]! * 255 - b) * f;
+    if (light.stars > 0.01) {
+      const sx = u * 900;
+      const sy = (1 - v) * 150;
+      const cx = Math.floor(sx);
+      const cy = Math.floor(sy);
+      const h = (Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1;
+      const hh = h < 0 ? h + 1 : h;
+      if (hh > 0.985 && Math.hypot(sx - cx - 0.5, sy - cy - 0.5) < 0.3) {
+        const s = (0.6 + 0.4 * hh) * light.stars * (1 - v * 0.85) * 255;
+        r += s;
+        g += s;
+        b += s;
+      }
+    }
+    return ((pixel & 0xff000000) | (Math.round(Math.min(255, b)) << 16) | (Math.round(Math.min(255, g)) << 8) | Math.round(Math.min(255, r))) >>> 0;
+  };
 }

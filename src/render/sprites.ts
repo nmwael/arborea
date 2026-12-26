@@ -19,6 +19,8 @@ export interface SpriteRenderView {
   fov: number;
   time: number;
   sprites: readonly SpriteInstance[];
+  /** Time-of-day tint (0xRRGGBB) multiplied into every billboard; default white. */
+  tint?: number;
 }
 
 export interface SpriteRenderStats {
@@ -204,6 +206,7 @@ export function createSpriteRenderer(): SpriteRenderer {
         billboard.position.y = sprite.floorY;
         billboard.width = sprite.width;
         billboard.height = sprite.height;
+        billboard.tint = view.tint ?? 0xffffff;
         container.addChild(billboard);
 
         if (stats) stats.visibleSprites.push(sprite.id);

@@ -1,5 +1,6 @@
 import { BufferImageSource, CanvasSource, Geometry, GlProgram, Mesh, Shader, Texture, UniformGroup } from "pixi.js";
 
+import type { LightState } from "../game/timeOfDay";
 import { mipChainFor, SKY_ELEVATION } from "./surfaces";
 
 /**
@@ -143,6 +144,10 @@ uniform float uHasSky;
 uniform float uCeilTile;
 uniform float uFov;
 uniform float uMaxDist;
+uniform vec4 uLight;    // x brightness, y stars, z light enabled (0 = unmodified art)
+uniform vec3 uTint;
+uniform vec3 uFog;
+uniform vec3 uSkyTint;
 
 const float TAU = 6.283185307179586;
 const float SKY_ELEV = ${SKY_ELEVATION};
@@ -174,6 +179,20 @@ vec4 sampleTile(int id, vec2 uv, vec2 gx, vec2 gy, bool wrapV, bool smoothMag) {
   return vec4(mix(c, uAvg[id].rgb, far), 1.0);
 }
 
+// Time-of-day light: tint and brightness, then fade to the fog colour with distance (the horizon colour).
+vec4 lit(vec4 c, float d) {
+  vec3 l = c.rgb * uTint * uLight.x;
+  return vec4(mix(l, uFog, uLight.z * 0.8 * smoothstep(3.0, uMaxDist, d)), c.a);
+}
+
+vec3 stars(float u, float v) {
+  vec2 sc = vec2(u * 900.0, (1.0 - v) * 150.0);
+  vec2 cell = floor(sc);
+  float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+  float s = step(0.985, h) * (1.0 - smoothstep(0.1, 0.3, length(fract(sc) - 0.5)));
+  return vec3(s * (0.6 + 0.4 * h)) * uLight.y * (1.0 - v * 0.85);
+}
+
 void main() {
   float px = vUV.x * uSize.x;
   float py = vUV.y * uSize.y;
@@ -200,7 +219,7 @@ void main() {
       vec2 fl = uPos + dist * rayDir;
       vec2 gx = dist * uPlane * (2.0 / uSize.x);
       vec2 gy = rayDir * (2.0 * dist * dist / uSize.y);
-      finalColor = sampleTile(int(uCeilTile), fl, gx, gy, true, false);
+      finalColor = lit(sampleTile(int(uCeilTile), fl, gx, gy, true, false), dist);
     } else if (uHasSky > 0.5) {
       float f = (uSize.x * 0.5) / tan(uFov * 0.5);
       float e = (halfH - y) / f;
@@ -208,7 +227,9 @@ void main() {
       float v = 1.0 - clamp(atan(e) / SKY_ELEV, 0.0, 1.0);
       vec2 gx = vec2(uFov / TAU / uSize.x, 0.0);
       vec2 gy = vec2(0.0, (1.0 / f) / (1.0 + e * e) / SKY_ELEV);
-      finalColor = vec4(textureGrad(uSky, vec2(u, v), gx, gy).rgb, 1.0);
+      vec3 sky = textureGrad(uSky, vec2(u, v), gx, gy).rgb * uSkyTint;
+      sky = mix(sky, uFog, uLight.z * 0.6 * smoothstep(0.6, 1.0, v)) + stars(u, v);
+      finalColor = vec4(sky, 1.0);
     } else {
       finalColor = vec4(0.0);
     }
@@ -218,7 +239,7 @@ void main() {
     } else {
       vec2 gx = vec2(perp * (2.0 / uSize.x) * length(uPlane) / max(wallComp, 0.05), 0.0);
       vec2 gy = vec2(0.0, 1.0 / max(wallH, 1.0));
-      finalColor = sampleTile(int(wallTile), vec2(wallU, (y - top) / max(wallH, 1.0)), gx, gy, false, false);
+      finalColor = lit(sampleTile(int(wallTile), vec2(wallU, (y - top) / max(wallH, 1.0)), gx, gy, false, false), perp);
     }
   } else {
     float dist = uSize.y / (2.0 * y - uSize.y);
@@ -230,7 +251,7 @@ void main() {
     } else {
       vec2 gx = dist * uPlane * (2.0 / uSize.x);
       vec2 gy = rayDir * (2.0 * dist * dist / uSize.y);
-      finalColor = sampleTile(int(tile), fl, gx, gy, true, false);
+      finalColor = lit(sampleTile(int(tile), fl, gx, gy, true, false), dist);
     }
   }
 }`;
@@ -263,6 +284,8 @@ export interface GpuFrame {
   rayCount: number;
   ceilTile: number;
   hasSky: boolean;
+  /** Time-of-day light; omitted = the unmodified art. */
+  light?: LightState | null;
 }
 
 export interface GpuSurfaces {
@@ -424,6 +447,10 @@ export function createGpuSurfaces(): GpuSurfaces {
       uCeilTile: { value: -1, type: "f32" },
       uFov: { value: frame.fov, type: "f32" },
       uMaxDist: { value: MAX_DIST, type: "f32" },
+      uLight: { value: new Float32Array([1, 0, 0, 0]), type: "vec4<f32>" },
+      uTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
+      uFog: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
+      uSkyTint: { value: new Float32Array([1, 1, 1]), type: "vec3<f32>" },
     });
     const shader = new Shader({
       glProgram: GlProgram.from({ vertex: VERTEX, fragment: FRAGMENT, name: "arborea-surfaces" }),
@@ -490,6 +517,11 @@ export function createGpuSurfaces(): GpuSurfaces {
       (u.uPlane as Float32Array).set([frame.planeX, frame.planeY]);
       u.uHasSky = frame.hasSky && skySource ? 1 : 0;
       u.uCeilTile = frame.ceilTile;
+      const L = frame.light;
+      (u.uLight as Float32Array).set(L ? [L.brightness, L.stars, 1, 0] : [1, 0, 0, 0]);
+      (u.uTint as Float32Array).set(L ? L.tint : [1, 1, 1]);
+      (u.uFog as Float32Array).set(L ? L.fog : [1, 1, 1]);
+      (u.uSkyTint as Float32Array).set(L ? L.skyTint : [1, 1, 1]);
       uniforms!.update();
       return mesh!;
     },
