@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -216,6 +217,25 @@ def job(name: str) -> dict:
     raise SystemExit(f"unknown job: {name}\nrun: python3 scripts/asset-recipes.py list")
 
 
+def with_ab(j: dict, ab: str | None, extra: list[str]) -> dict:
+    """A/B variant of a job: same recipe, but written under art/generated/ab/<ab>/ (the shipped files are
+    never touched) with extra client flags, e.g. --set dither=none --set no-cleanup."""
+    if not ab:
+        if extra:
+            raise SystemExit("--set needs --ab <name>: it would overwrite the shipped asset")
+        return j
+    if not re.fullmatch(r"[\w-]+", ab):
+        raise SystemExit("--ab name: letters, digits, - and _ only")
+    args = list(j["args"])
+    i = args.index("--out")
+    new = args[i + 1].replace("art/generated/", f"art/generated/ab/{ab}/", 1)
+    args[i + 1] = new
+    for s in extra:
+        k, _, v = s.partition("=")
+        args += [f"--{k}"] + ([v] if v else [])
+    return {**j, "args": args, "out": new}
+
+
 def expand(names: list[str]) -> list[str]:
     out = []
     for n in names:
@@ -296,8 +316,8 @@ def cmd_run(a):
         return 2
     rc = 0
     for name in expand(a.jobs):
-        j = job(name)
-        print(f"== {name}: {command(name)}", flush=True)
+        j = with_ab(job(name), a.ab, a.set)
+        print(f"== {name}{' [ab ' + a.ab + ']' if a.ab else ''}: {shlex.join(['python3', CLIENT, *j['args']])}", flush=True)
         r = subprocess.run([sys.executable, CLIENT, *j["args"]], cwd=ROOT, capture_output=True, text=True)
         sys.stdout.write(r.stdout)
         sys.stderr.write(r.stderr)
@@ -316,6 +336,32 @@ def cmd_run(a):
             shutil.copyfile(base.with_name(f"{base.stem}-0.png"), base)
         print(f"   next: {j['next']}\n")
     return rc
+
+
+def cmd_ab_apply(a):
+    """Build a complete texture set for ?ab=<name>: every shipped texture, with the A/B outputs laid over it.
+    Written to public/textures/ab/<name>/ (gitignored); the game loads it when opened with ?ab=<name>."""
+    src, base = ROOT / "art/generated/ab" / a.name / "textures", ROOT / "public/textures"
+    if not src.is_dir():
+        raise SystemExit(f"no A/B output at {src}: run `run texture:<name> --ab {a.name} --set ...` first")
+    dst = base / "ab" / a.name
+    shutil.rmtree(dst, ignore_errors=True)
+    dst.mkdir(parents=True)
+    for f in base.glob("*.png"):
+        shutil.copyfile(f, dst / f.name)
+    over = [f for f in src.glob("*.png") if not f.name.endswith((".seam.png", ".mix.png"))]
+    for f in over:
+        shutil.copyfile(f, dst / f.name)
+    print(f"{len(over)} A/B textures over {len(list(base.glob('*.png')))} shipped -> {dst}")
+    print(f"open the game with ?ab={a.name}, or: node scripts/ab-compare.mjs --variants base,{a.name}")
+
+
+def cmd_ab_list(a):
+    root = ROOT / "art/generated/ab"
+    for d in sorted(root.iterdir()) if root.is_dir() else []:
+        n = len(list((d / "textures").glob("*.png"))) if (d / "textures").is_dir() else 0
+        built = (ROOT / "public/textures/ab" / d.name).is_dir()
+        print(f"{d.name}: {n} textures{', applied (?ab=' + d.name + ')' if built else ', not applied'}")
 
 
 def cmd_install(a):
@@ -389,10 +435,18 @@ def main() -> int:
     for n, fn in (("show", cmd_show), ("run", cmd_run)):
         p = sub.add_parser(n)
         p.add_argument("jobs", nargs="+", help="mob:, texture:, prop:, item:, effect: <name> or group:<name>")
+        if n == "run":
+            p.add_argument("--ab", help="write to art/generated/ab/<name>/ instead of the shipped path (A/B variant)")
+            p.add_argument("--set", action="append", default=[], metavar="FLAG[=VALUE]",
+                           help="extra client flag for an A/B run, e.g. dither=none, no-cleanup, dither-strength=0.1")
         p.set_defaults(fn=fn)
     p = sub.add_parser("preview")
     p.add_argument("job", help="texture:<name>")
     p.set_defaults(fn=cmd_preview)
+    p = sub.add_parser("ab-apply", help="build public/textures/ab/<name>/ so the game can load ?ab=<name>")
+    p.add_argument("name")
+    p.set_defaults(fn=cmd_ab_apply)
+    sub.add_parser("ab-list").set_defaults(fn=cmd_ab_list)
     p = sub.add_parser("install")
     p.add_argument("job")
     p.add_argument("--variant", type=int, required=True)

@@ -90,3 +90,19 @@ water.
 - Seamless (look at the seam preview), locked to `arborea.gpl` (water: `arborea-water.gpl`), 5-8 colours, crisp.
 - A variant set per repeated material, and the mix preview checked.
 - Recipe's `endpoint` is `/v1/textures/generate`; outdoor faces and the sky were made with `--tiling x`.
+
+## A/B comparison (try a setting before shipping it)
+
+Never judge a texture setting from the PNG alone: sampling at distance changes how it reads. Compare it in the game.
+
+1. Generate the variant into a side folder; shipped files are untouched:
+   `python3 scripts/asset-recipes.py run texture:wall texture:floor texture:sky --ab nodither --set dither=none`
+   (`--set FLAG[=VALUE]` adds any client flag: `dither=none`, `dither-strength=0.1`, `no-cleanup`, `palette-auto=24`, `size=256`).
+   Output goes to `art/generated/ab/<name>/textures/`; `ab-list` shows what exists.
+2. `python3 scripts/asset-recipes.py ab-apply <name>` builds a complete texture set in `public/textures/ab/<name>/`
+   (every shipped texture, with the variant laid over it). The game loads it with `?ab=<name>`.
+3. `node scripts/ab-compare.mjs --variants base,<name>[,<name2>]` screenshots each one (`base` = shipped) and writes a
+   side-by-side sheet plus a noise figure (shimmer in sky and far walls; lower is calmer). Look at the sheet; the number
+   only flags shimmer, it cannot tell calm from blurry.
+4. Ship the winner by re-running the job without `--ab` (same flags without `--set` only if it became the default in
+   `asset-recipes.py`), then copy per the usual texture flow. `art/generated/ab/` and `public/textures/ab/` are gitignored.
