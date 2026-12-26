@@ -1,6 +1,7 @@
 ---
 description: UI/UX engineer. Builds HUD, menus, party panel, overlays, styles, and accessibility inside src/ui, src/styles, index.html. Delegated by build with a BRIEF.
 mode: subagent
+model: nvidia/qwen/qwen4-35b-a3b
 steps: 50
 permissions:
   - action: edit

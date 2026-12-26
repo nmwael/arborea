@@ -1,6 +1,7 @@
 ---
 description: Sound designer. Procedural Web Audio SFX, ambience, music, mix inside src/audio and public/audio. Delegated by build with a BRIEF.
 mode: subagent
+model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 steps: 40
 permissions:
   - action: edit

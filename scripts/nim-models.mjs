@@ -13,6 +13,7 @@
 //   node scripts/nim-models.mjs --agent qa      best model for one agent
 //   node scripts/nim-models.mjs --check         pin check only; exit 1 if a pin is not Healthy
 //   node scripts/nim-models.mjs --json          machine-readable result
+//   node scripts/nim-models.mjs --plan          balanced model per agent (spreads load across healthy models)
 //   node scripts/nim-models.mjs --refresh       ignore caches
 //
 // Profiles: orchestrator (build), code (persona subagents), batch (lore-writer,
@@ -211,7 +212,39 @@ const result = { source: FLEET_URL, ...meta, warnings, models: rows, ranked, pin
 const fmtRow = (r) =>
   `${r.id ?? r.name}  ${r.status}  up ${r.uptime.toFixed(0)}%  ttft ${r.ttftMs}ms  ${r.tps}tok/s  cong ${r.congestion}%`;
 
-if (flag("--json")) {
+// Balanced assignment: NIM rate-limits per endpoint, so pinning every persona to one model
+// produces 429s. Greedy: each agent takes the best-scoring healthy model for its profile,
+// discounted 15% per agent already on that model. `build` keeps the session model, counted
+// against the top orchestrator pick.
+function planAssignment() {
+  const load = new Map();
+  const bump = (id) => load.set(id, (load.get(id) ?? 0) + 1);
+  const top = ranked.orchestrator[0];
+  if (top) bump(top.id);
+  const agents = pins.map((p) => p.agent).filter((a) => !["build", "plan", "explore"].includes(a));
+  const order = ["developer", "qa", "ui", "integrator", "content", "tooling", "sound", "docs-worker", "lore-writer"];
+  agents.sort((a, b) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99));
+  const plan = [];
+  for (const agent of agents) {
+    const profile = profileFor(agent);
+    const pick = ranked[profile]
+      .filter((r) => r.status === "Healthy")
+      .map((r) => ({ r, adj: r.score / (1 + 0.15 * (load.get(r.id) ?? 0)) }))
+      .sort((a, b) => b.adj - a.adj)[0]?.r;
+    if (!pick) continue;
+    bump(pick.id);
+    plan.push({ agent, profile, model: pick.id, current: pins.find((p) => p.agent === agent)?.model ?? null });
+  }
+  return plan;
+}
+
+if (flag("--plan")) {
+  console.log(`NIM fleet: ${meta.state ?? "unknown"} · last probe ${meta.lastProbe ?? "?"}`);
+  console.log("balanced plan (build keeps the session model):");
+  for (const p of planAssignment()) {
+    console.log(`  ${p.agent.padEnd(12)} ${p.profile.padEnd(8)} ${p.model}${p.current === p.model ? "  (already pinned)" : p.current ? `  (now ${p.current})` : "  (now: session model)"}`);
+  }
+} else if (flag("--json")) {
   console.log(JSON.stringify(result, null, 2));
 } else if (opt("--agent")) {
   const agent = opt("--agent");
