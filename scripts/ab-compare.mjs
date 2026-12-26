@@ -12,6 +12,11 @@
 //   node scripts/ab-compare.mjs --variants base,nodither
 //   node scripts/ab-compare.mjs --variants base,a,b --size 960x540 --out /tmp/ab
 //   node scripts/ab-compare.mjs --variants base,nodither --url http://localhost:5173 --extra "island=thornhollow"
+//
+// Reference check: a variant may name an island as <set>@<island> (base@saltwatch, base@thornhollow). With
+// --reference <variant> --budget 1.25 the run exits 1 when any other variant is noisier than the reference times
+// the budget, which is how the other islands are held to Saltwatch (docs/adr/0021-saltwatch-reference-island.md):
+//   node scripts/ab-compare.mjs --variants base@saltwatch,base@thornhollow,base@emberfall --reference base@saltwatch --budget 1.25
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,7 +40,10 @@ mkdirSync(outDir, { recursive: true });
 
 const shots = [];
 for (const v of variants) {
-  const query = [v === "base" ? "" : `ab=${v}`, extra].filter(Boolean).join("&");
+  const [set, island] = v.split("@");
+  const query = [set === "base" ? "" : `ab=${set}`, island && island !== "saltwatch" ? `island=${island}` : "", extra]
+    .filter(Boolean)
+    .join("&");
   const snapArgs = ["scripts/snap.mjs", "--size", size, "--label", `ab-${v}`, "--out", outDir];
   if (query) snapArgs.push("--query", query);
   if (url) snapArgs.push("--url", url);
@@ -104,6 +112,18 @@ try {
   writeFileSync(sheet, Buffer.from(result.png, "base64"));
   variants.forEach((v, i) => console.log(`${v.padEnd(16)} noise ${result.noise[i].toFixed(2)}  ${shots[i].file}`));
   console.log(`sheet ${sheet}`);
+  const ref = opt("--reference", "");
+  if (ref) {
+    const budget = Number(opt("--budget", "1.25"));
+    const base = result.noise[variants.indexOf(ref)];
+    if (base === undefined) throw new Error(`--reference ${ref} is not one of --variants`);
+    const over = variants.filter((v, i) => v !== ref && result.noise[i] > base * budget);
+    console.log(`reference ${ref} noise ${base.toFixed(2)}, budget x${budget} = ${(base * budget).toFixed(2)}`);
+    if (over.length) {
+      console.log(`OVER BUDGET: ${over.join(", ")}`);
+      process.exitCode = 1;
+    } else console.log("all within budget");
+  }
 } finally {
   await browser.close();
 }

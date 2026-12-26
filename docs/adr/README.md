@@ -25,5 +25,6 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0017](0017-gpu-generated-game-assets.md) | GPU-generated sprites and textures through fixed recipes | Accepted | 2026-12-23 |
 | [0018](0018-vitest-happy-dom-port.md) | Vitest + happy-dom unit layer for discrete game behavior, complementing Playwright-BDD | Accepted | 2026-12-23 |
 | [0019](0019-performance-metrics.md) | Frame-loop performance metrics recording | Accepted | 2026-12-24 |
+| [0021](0021-saltwatch-reference-island.md) | Saltwatch is the reference island; per-pixel filtered surfaces in the raycaster | Accepted | 2026-12-26 |
 
 Template: [0000-template.md](0000-template.md)

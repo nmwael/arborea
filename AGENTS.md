@@ -33,7 +33,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 8. Every substantive change passes `scripts/gate.sh` (`npm test`, `npm run test:bdd`, `npm run build`, compact output); never weaken a scenario to make it pass.
 9. Report back with: agents used, files touched, exported API, integration notes, and risks.
 10. Keep the tone dark, restrained, and original. Do not reuse Ishar 2 assets, names, story, or text. This rule only applies to copyrighted things not folklore or lore in general.
-11. Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md` (via `integrator`).
+11. Saltwatch is the reference island (ADR 0021): other islands are held to its visual and renderer bar, and texture settings ship only after an in-game A/B (`gpu-textures` skill). Record significant technical choices in `docs/adr/` and user-visible changes in `CHANGELOG.md` (via `integrator`).
 12. Commit in logical work clusters per `docs/commit-protocol.md`: one intent per commit, Conventional Commit messages, gate before each commit, never a red tree. Only `build` commits and pushes.
 13. Keep sessions light: maintain a rolling `HANDOFF.md` per the `session-handoff` skill (the post-commit hook keeps only a bounded "Recent commits" block in it); suggest `/new` at cluster boundaries and task switches.
 14. Triage with `work-triage`: Tier 1 persona subagents on the session model for code, design, BDD, and integration; Tier 2 `lore-writer`/`docs-worker` on a cheap pinned NIM model only for clear, mechanical, low-risk, independent units; Tier 3 `explore` for read-only sweeps.

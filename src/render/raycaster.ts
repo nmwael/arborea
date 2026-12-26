@@ -1,5 +1,6 @@
 import { Container, Rectangle, SCALE_MODES, Sprite, Texture } from "pixi.js";
 
+import { createFramebuffer, mipChainFor, sampleChain, type Framebuffer, type MipChain } from "./surfaces";
 import { createSpriteRenderer, type SpriteInstance, type SpriteRenderStats } from "./sprites";
 import type { SpriteAtlas } from "./spriteAtlas";
 
@@ -111,6 +112,33 @@ export function createRaycasterRenderer(): RaycasterRenderer {
   const stripPool: Sprite[] = [];
   let stripContainer: Container | null = null;
 
+  // Per-pixel path (see surfaces.ts): walls, floor, ceiling and sky are sampled from mip chains into one
+  // framebuffer texture instead of one single-texel sprite per strip. Used whenever the textures' pixels are
+  // readable (a browser); the strip sprites below remain the fallback (unit tests, no 2D canvas).
+  let framebuffer: Framebuffer | null = null;
+  let framebufferSprite: Sprite | null = null;
+  let framebufferUnavailable = false;
+
+  function acquireFramebuffer(width: number, height: number, textures: (Texture | null | undefined)[]): Framebuffer | null {
+    if (framebufferUnavailable) return null;
+    let any = false;
+    for (const tex of textures) {
+      if (!tex) continue;
+      any = true;
+      if (!mipChainFor(tex)) return null;
+    }
+    if (!any) return null;
+    const w = Math.floor(width);
+    const h = Math.floor(height);
+    if (!framebuffer || framebuffer.width !== w || framebuffer.height !== h) {
+      framebuffer?.texture.destroy(true);
+      framebuffer = createFramebuffer(w, h);
+      framebufferSprite = framebuffer ? new Sprite(framebuffer.texture) : null;
+      if (!framebuffer) framebufferUnavailable = true;
+    }
+    return framebuffer;
+  }
+
   function takeStripSprite(texture: Texture): Sprite {
     let sprite = stripPool.pop();
     if (!sprite) {
@@ -135,7 +163,7 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const previous = container.children.slice();
         container.removeChildren();
         for (const child of previous) {
-          if (child instanceof Sprite) stripPool.push(child);
+          if (child instanceof Sprite && child !== framebufferSprite) stripPool.push(child);
         }
       }
       if (width <= 0 || height <= 0) return container;
@@ -203,6 +231,26 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         return wallTex;
       }
 
+      const rasterTextures: (Texture | null | undefined)[] = [wallTex, floorTex, skyTex, ceilingTex];
+      if (wallVariants) rasterTextures.push(...wallVariants);
+      if (floorVariants) rasterTextures.push(...floorVariants);
+      if (wallTexCells) for (const key in wallTexCells) rasterTextures.push(wallTexCells[key]);
+      if (floorTexCells) for (const key in floorTexCells) rasterTextures.push(floorTexCells[key]);
+      const fb = acquireFramebuffer(width, height, rasterTextures);
+      const skyChain: MipChain | null = skyTex ? mipChainFor(skyTex) : null;
+      // The game passes the sky image as the ceiling texture too; a tiled ceiling of a non-tiling panorama shows
+      // seams, so a ceiling that is the sky texture is drawn as sky.
+      const ceilingChain: MipChain | null = ceilingTex && ceilingTex !== skyTex ? mipChainFor(ceilingTex) : null;
+      const colWorld = planeScale * (2 / rayCount); // world distance between neighbouring rays, per unit of distance
+      if (fb && framebufferSprite) {
+        fb.pixels.fill(0);
+        framebufferSprite.position.set(0, 0);
+        framebufferSprite.width = width;
+        framebufferSprite.height = height;
+        container.addChild(framebufferSprite);
+        drawImageCalls += 1;
+      }
+
       for (let index = 0; index < rayCount; index++) {
         const cameraX = 2 * ((index + 0.5) / rayCount) - 1;
         const rayDirX = dirX + planeX * cameraX;
@@ -263,6 +311,85 @@ export function createRaycasterRenderer(): RaycasterRenderer {
         const stripeX = (index / rayCount) * width;
         const hitX = playerX + perp * rayDirX;
         const hitY = playerY + perp * rayDirY;
+
+        if (fb) {
+          const px = fb.pixels;
+          const x0 = Math.floor((index * width) / rayCount);
+          const x1 = Math.max(x0 + 1, Math.floor(((index + 1) * width) / rayCount));
+          const stripPx = x1 - x0;
+          const topI = Math.min(height, Math.max(0, Math.round(wallTop)));
+          const botI = Math.min(height, Math.max(0, Math.round(wallTop + wallHeight)));
+          const dirLen = Math.hypot(rayDirX, rayDirY);
+          const put = (y: number, c: number) => {
+            const o = y * fb.width + x0;
+            for (let k = 0; k < stripPx; k++) px[o + k] = c;
+          };
+
+          // Ceiling (indoor) or sky panorama above the wall. The sky is anchored to the horizon: its rows depend
+          // on the screen row only, so walls cover it instead of squashing it differently in every column.
+          if (topI > 0 && (ceilingChain || skyChain)) {
+            if (ceilingChain) {
+              const cw = ceilingChain.levels[0]!.w;
+              for (let y = 0; y < topI; y++) {
+                const dist = height / (height - 2 * (y + 0.5));
+                const fx = playerX + dist * rayDirX;
+                const fy = playerY + dist * rayDirY;
+                const fp = cw * Math.max((2 * dist * dist * dirLen) / height, (dist * colWorld) / stripPx);
+                put(y, sampleChain(ceilingChain, fx - Math.floor(fx), fy - Math.floor(fy), fp, true, false));
+              }
+            } else if (skyChain) {
+              const skyAngle = dir + cameraX * (FOV / 2);
+              const skyU = ((skyAngle / (2 * Math.PI)) % 1 + 1) % 1;
+              for (let y = 0; y < topI; y++) {
+                put(y, sampleChain(skyChain, skyU, Math.min(0.999, (y + 0.5) / (height / 2)), 0, false, true));
+              }
+            }
+          }
+
+          // Wall: nearest texel up close, mip-filtered with distance. Upright (top of the wall = top of the texture).
+          const wallChainTex = columnWallTex(mapX, mapY);
+          const wallChain = wallChainTex ? mipChainFor(wallChainTex) : null;
+          if (wallChain && botI > topI) {
+            const lv = wallChain.levels[0]!;
+            const wallU = side === 0 ? hitY : hitX;
+            const u = wallU - Math.floor(wallU);
+            const comp = Math.max(0.05, Math.abs(side === 0 ? rayDirX : rayDirY));
+            const fpX = (lv.w * perp * colWorld) / comp / stripPx;
+            const fpY = lv.h / Math.max(1, wallHeight);
+            const fp = Math.max(fpX, fpY);
+            for (let y = topI; y < botI; y++) {
+              const v = Math.min(0.999, Math.max(0, (y + 0.5 - wallTop) / Math.max(wallHeight, 1)));
+              put(y, sampleChain(wallChain, u, v, fp, false, false));
+            }
+          }
+
+          // Floor: every row is cast to the floor cell it actually shows (not the wall cell), and that cell picks
+          // its own texture: per-cell floorTextures first, then hashed variants, then the single floor texture.
+          if (botI < height) {
+            let lastTex: Texture | null = null;
+            let lastChain: MipChain | null = null;
+            for (let y = botI; y < height; y++) {
+              const dist = height / (2 * (y + 0.5) - height);
+              const fx = playerX + dist * rayDirX;
+              const fy = playerY + dist * rayDirY;
+              const cx = Math.floor(fx);
+              const cy = Math.floor(fy);
+              let tex: Texture | null = floorTexCells ? (floorTexCells[map[cy]?.[cx] ?? ""] ?? null) : null;
+              if (!tex) {
+                tex = floorVariants && floorVariants.length > 0 ? (floorVariants[variantIndex(cx, cy, floorVariants.length)] ?? null) : floorTex;
+              }
+              if (!tex) continue;
+              if (tex !== lastTex) {
+                lastTex = tex;
+                lastChain = mipChainFor(tex);
+              }
+              if (!lastChain) continue;
+              const fp = lastChain.levels[0]!.w * Math.max((2 * dist * dist * dirLen) / height, (dist * colWorld) / stripPx);
+              put(y, sampleChain(lastChain, fx - cx, fy - cy, fp, true, false));
+            }
+          }
+          continue;
+        }
 
         // Sky panorama above the wall horizon. Scrolls horizontally with the
         // view angle and wraps when dir passes 0 / 2π. One 1px-wide sprite per
@@ -409,6 +536,8 @@ export function createRaycasterRenderer(): RaycasterRenderer {
           }
         }
       }
+
+      fb?.flush();
 
       // Hand the accumulated raycaster sprite count to the sprite renderer so it
       // continues incrementing the same shared counter for sprite billboards.
