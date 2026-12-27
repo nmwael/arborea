@@ -203,5 +203,46 @@
   "containers": [
     { "id": "container.chest", "x": 2.5, "y": 1.5, "loot": { "id": "reagent.cinder-salt", "quantity": 2 } },
     { "id": "container.urn", "x": 11.5, "y": 4.5, "loot": { "id": "reagent.cinder-salt", "quantity": 1 } }
-  ]
+  ],
+  "assets": {
+    "spritePrefix": "emberfall.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
 }

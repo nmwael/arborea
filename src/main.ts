@@ -3,22 +3,10 @@ import { createAudioEngine } from "./audio/engine";
 import type { IslandScoreName, ScoreName } from "./audio/scores";
 import { createTitle } from "./ui/title";
 import {
-  AREA_NAME,
-  AREA_NAME_EMBERFALL,
-  AREA_NAME_THORNHOLLOW,
-  ENEMIES,
   PARTY,
   PARTY_SLOTS,
   PLAYER_START,
-  SLICE_SPRITES,
-  SLICE_SPRITES_EMBERFALL,
-  SLICE_SPRITES_G,
-  SLICE_SPRITES_H,
-  SLICE_SPRITES_I,
-  SLICE_SPRITES_THORNHOLLOW,
-  getEmberfallMap,
-  getSliceMap,
-  getThornhollowMap,
+  getIslandView,
   type PackItem,
   type PartyMember,
   type EffectKind,
@@ -117,11 +105,13 @@ export function createGame(container: HTMLElement): GameAPI {
 
   let player: PlayerPose = { ...PLAYER_START };
 
-  // Island selection via ?island=thornhollow or ?island=emberfall; default (null) is Saltwatch.
+  // Island selection via ?island=<id>; the id must match an island data file
+  // under src/content/islands/. Unknown ids (and null) fall back to the
+  // default starting island. ?look=g/h/i select the starting island's looks.
   const island = new URLSearchParams(view.location.search ?? "").get("island");
   const look = new URLSearchParams(view.location.search ?? "").get("look");
-  const sliceMap =
-    island === "emberfall" ? getEmberfallMap() : island === "thornhollow" ? getThornhollowMap() : getSliceMap(look);
+  const { config, map: sliceMap, sprites: islandSprites } = getIslandView(island, look);
+  const sprites: SpriteInstance[] = [...islandSprites];
   // Debug/screenshot aid: ?at=<x>,<y>[,<degrees>] starts the player there (only onto a floor cell).
   {
     const at = new URLSearchParams(view.location.search ?? "").get("at")?.split(",").map(Number);
@@ -132,8 +122,7 @@ export function createGame(container: HTMLElement): GameAPI {
       }
     }
   }
-  const areaName =
-    island === "emberfall" ? AREA_NAME_EMBERFALL : island === "thornhollow" ? AREA_NAME_THORNHOLLOW : AREA_NAME;
+  const areaName = config.areaName;
   // Day and night: the clock runs with play time; ?time=<hour> freezes it, and automated browsers (the BDD suite)
   // default to a frozen noon (see game/timeOfDay.ts).
   const clock = clockOptions(
@@ -141,31 +130,11 @@ export function createGame(container: HTMLElement): GameAPI {
     typeof navigator !== "undefined" && navigator.webdriver === true,
   );
 
-  const sprites: SpriteInstance[] =
-    island === "emberfall"
-      ? [...SLICE_SPRITES_EMBERFALL]
-      : island === "thornhollow"
-        ? [...SLICE_SPRITES_THORNHOLLOW]
-        : look === "g"
-          ? [...SLICE_SPRITES_G]
-          : look === "h"
-            ? [...SLICE_SPRITES_H]
-            : look === "i"
-              ? [...SLICE_SPRITES_I]
-              : [...SLICE_SPRITES];
-
   // Mutable party state (slot 0 filled; the rest empty until companions join).
   const party: PartyMember[] = [...PARTY];
 
-  // Enemy combatants tracked for realtime damage, movement, and player attacks.
-  // Saltwatch uses saltwatch.* sprites; Thornhollow uses thornhollow.* sprites;
-  // Emberfall uses emberfall.* sprites.
-  const islandEnemies =
-    island === "emberfall"
-      ? ENEMIES.filter((e) => e.spriteId.startsWith("emberfall."))
-      : island === "thornhollow"
-        ? ENEMIES.filter((e) => e.spriteId.startsWith("thornhollow."))
-        : ENEMIES.filter((e) => e.spriteId.startsWith("saltwatch."));
+  // Enemy combatants tracked for realtime damage, movement, and player attacks,
+  // taken from the active island's data.
   const enemies: {
     id: string;
     name: string;
@@ -182,7 +151,7 @@ export function createGame(container: HTMLElement): GameAPI {
     y: number;
     nextDamageAt: number;
     nextMoveAt: number;
-  }[] = islandEnemies.map((def) => {
+  }[] = config.enemies.map((def) => {
     const sprite = sprites.find((s) => s.id === def.spriteId);
     return {
       id: def.id,
@@ -203,13 +172,8 @@ export function createGame(container: HTMLElement): GameAPI {
     };
   });
 
-  // Per-island pickup reagent (Saltwatch saltglass vs Thornhollow briar resin vs Emberfall cinder salt).
-  const PICKUP: PackItem =
-    island === "emberfall"
-      ? { id: "reagent.cinder-salt", name: "Cinder Salt", quantity: 1 }
-      : island === "thornhollow"
-        ? { id: "reagent.briar-resin", name: "Briar Resin", quantity: 1 }
-        : { id: "reagent.saltglass", name: "Saltglass", quantity: 1 };
+  // Per-island pickup reagent, taken from the active island's data.
+  const PICKUP: PackItem = config.pickup;
 
   const pack: PackItem[] = [];
   const discovered = new Set<string>();
@@ -395,6 +359,27 @@ export function createGame(container: HTMLElement): GameAPI {
     dirty = true;
   }
 
+  /** The living enemy the player's strike should land on: the nearest one within its own reach, else the nearest overall (so the "out of reach" messages still apply). */
+  function strikeTarget(reachOf: (e: (typeof enemies)[number]) => number) {
+    let inReach: (typeof enemies)[number] | undefined;
+    let inReachDist = Infinity;
+    let nearest: (typeof enemies)[number] | undefined;
+    let nearestDist = Infinity;
+    for (const e of enemies) {
+      if (!e.alive) continue;
+      const d = Math.hypot(e.x - player.x, e.y - player.y);
+      if (d < nearestDist) {
+        nearest = e;
+        nearestDist = d;
+      }
+      if (d <= reachOf(e) && d < inReachDist) {
+        inReach = e;
+        inReachDist = d;
+      }
+    }
+    return inReach ?? nearest;
+  }
+
   function runCommand(command: HudCommand) {
     if (command === "interact") {
       const index = sprites.findIndex(
@@ -418,7 +403,7 @@ export function createGame(container: HTMLElement): GameAPI {
       return;
     }
     if (command === "attack") {
-      const enemy = enemies.find((e) => e.alive);
+      const enemy = strikeTarget((e) => e.playerMeleeReach);
       if (enemy) {
         const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
         const inReach = dist <= enemy.playerMeleeReach;
@@ -454,7 +439,7 @@ export function createGame(container: HTMLElement): GameAPI {
       return;
     }
     if (command === "ranged") {
-      const enemy = enemies.find((e) => e.alive);
+      const enemy = strikeTarget((e) => e.playerRangedReach);
       if (enemy) {
         const dist = Math.hypot(enemy.x - player.x, enemy.y - player.y);
         const inReach = dist <= enemy.playerRangedReach;
@@ -565,19 +550,44 @@ export function createGame(container: HTMLElement): GameAPI {
     }
   }
 
-  /** Load the Saltwatch wall/floor/sky textures via PixiJS Assets. */
+  /** Load the active island's wall/floor/sky textures via PixiJS Assets. */
   async function loadTextures(): Promise<void> {
-    const wallUrl = assetUrl("textures/saltwatch-wall.png");
-    const floorUrl = assetUrl("textures/saltwatch-floor.png");
-    const skyUrl = assetUrl("textures/saltwatch-sky.png");
+    const islandAssets = config.assets.textures;
 
-    const loadOne = async (url: string): Promise<Texture> =>
-      Assets.load<Texture>(url);
+    // Dedupes URLs so shared textures (islands may point at the same files
+    // while their art is missing) load once.
+    const cache = new Map<string, Promise<Texture>>();
+    const loadTex = (url: string): Promise<Texture> => {
+      let promise = cache.get(url);
+      if (!promise) {
+        promise = Assets.load<Texture>(assetUrl(url)).then((tex) => {
+          tex.source.scaleMode = SCALE_MODES.LINEAR;
+          return tex;
+        });
+        cache.set(url, promise);
+      }
+      return promise;
+    };
+
+    // Loads one texture role, reporting failures without aborting the set.
+    const loadRole = async (
+      url: string,
+      set: (tex: Texture) => void,
+      fallback: string,
+      onUnavailable?: (error: unknown) => void,
+    ): Promise<void> => {
+      try {
+        set(await loadTex(url));
+      } catch (error: unknown) {
+        console.warn(`Island texture unavailable: ${url} (${fallback}); continuing with solid-color fallback.`, error);
+        onUnavailable?.(error);
+      }
+    };
 
     // Loads a set of variant URLs, keeping whichever textures load. A single
     // variant failure never aborts the set; rendering continues with what loaded.
-    const loadVariantSet = async (urls: string[]): Promise<Texture[]> => {
-      const results = await Promise.allSettled(urls.map(loadOne));
+    const loadVariantSet = async (urls: readonly string[]): Promise<Texture[]> => {
+      const results = await Promise.allSettled(urls.map(loadTex));
       return results
         .filter((result): result is PromiseFulfilledResult<Texture> => result.status === "fulfilled")
         .map((result) => result.value);
@@ -585,120 +595,64 @@ export function createGame(container: HTMLElement): GameAPI {
 
     // Every texture load is independent: one failure never aborts the others.
     await Promise.allSettled([
-      loadOne(wallUrl).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      loadRole(islandAssets.wall, (tex) => {
         wallTextureImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch wall texture unavailable; continuing with solid-color fallback.", error);
-      }),
-      loadOne(floorUrl).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "solid-color walls"),
+      loadRole(islandAssets.floor, (tex) => {
         floorTextureImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch floor texture unavailable; continuing with solid-color fallback.", error);
-      }),
-      loadOne(skyUrl).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "solid-color floor"),
+      loadRole(islandAssets.sky, (tex) => {
         skyTextureImage = tex;
         ceilingTextureImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch sky texture unavailable; continuing with solid-color sky.", error);
+      }, "solid-color sky", () => {
         say("Sky texture unavailable — using solid-color sky.");
       }),
-      loadOne(assetUrl("textures/saltwatch-ground-grass.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      loadRole(islandAssets.floorTiles.g, (tex) => {
         floorGrassImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch grass texture unavailable; continuing with solid-color fallback.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-dirt.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "solid-color grass floor"),
+      loadRole(islandAssets.floorTiles.d, (tex) => {
         floorDirtImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch dirt texture unavailable; continuing with solid-color fallback.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-wall-cliff.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
-        wallCliffImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch cliff texture unavailable; cliffs use the brick wall.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-wall-forest.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
-        wallForestImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch forest texture unavailable; forest walls use the brick wall.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-stone.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "solid-color dirt floor"),
+      loadRole(islandAssets.floorTiles.s, (tex) => {
         floorStoneImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch stone texture unavailable; continuing with solid-color fallback.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-wall-horizon.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "solid-color stone floor"),
+      loadRole(islandAssets.wallTiles.c, (tex) => {
+        wallCliffImage = tex;
+      }, "cliffs use the default wall"),
+      loadRole(islandAssets.wallTiles.f, (tex) => {
+        wallForestImage = tex;
+      }, "forest walls use the default wall"),
+      loadRole(islandAssets.wallTiles.h, (tex) => {
         wallHorizonImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch horizon texture unavailable; the sea edge uses the brick wall.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-ground-sand.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "the sea edge uses the default wall"),
+      loadRole(islandAssets.floorTiles.a, (tex) => {
         floorSandImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch sand texture unavailable; continuing with the default floor.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-shore-sand.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "default floor"),
+      loadRole(islandAssets.floorTiles.b, (tex) => {
         floorShoreSandImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch wet-sand texture unavailable; continuing with the default floor.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-shore-water.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "default floor"),
+      loadRole(islandAssets.floorTiles.w, (tex) => {
         floorShoreWaterImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch foam texture unavailable; continuing with the default floor.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-shallow.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "default floor"),
+      loadRole(islandAssets.floorTiles.o, (tex) => {
         floorShallowImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch shallow-water texture unavailable; continuing with the default floor.", error);
-      }),
-      loadOne(assetUrl("textures/saltwatch-deep.png")).then((tex) => {
-        tex.source.scaleMode = SCALE_MODES.LINEAR;
+      }, "default floor"),
+      loadRole(islandAssets.floorTiles.h, (tex) => {
         floorDeepImage = tex;
-      }).catch((error: unknown) => {
-        console.warn("Saltwatch deep-water texture unavailable; continuing with the default floor.", error);
-      }),
-      loadVariantSet([
-        assetUrl("textures/saltwatch-wall-0.png"),
-        assetUrl("textures/saltwatch-wall-1.png"),
-        assetUrl("textures/saltwatch-wall-2.png"),
-        assetUrl("textures/saltwatch-wall-3.png"),
-      ]).then((variants) => {
+      }, "default floor"),
+      loadVariantSet(islandAssets.wallVariants).then((variants) => {
         wallTextureVariants = variants.map((tex) => {
           tex.source.scaleMode = SCALE_MODES.LINEAR;
           return tex;
         });
       }),
-      loadVariantSet([
-        assetUrl("textures/saltwatch-floor-0.png"),
-        assetUrl("textures/saltwatch-floor-1.png"),
-        assetUrl("textures/saltwatch-floor-2.png"),
-        assetUrl("textures/saltwatch-floor-3.png"),
-      ]).then((variants) => {
+      loadVariantSet(islandAssets.floorVariants).then((variants) => {
         floorTextureVariants = variants.map((tex) => {
           tex.source.scaleMode = SCALE_MODES.LINEAR;
           return tex;
         });
       }),
-      loadVariantSet([
-        assetUrl("textures/saltwatch-floor-wet-0.png"),
-        assetUrl("textures/saltwatch-floor-wet-1.png"),
-        assetUrl("textures/saltwatch-floor-wet-2.png"),
-        assetUrl("textures/saltwatch-floor-wet-3.png"),
-      ]).then((variants) => {
+      loadVariantSet(islandAssets.floorWetVariants).then((variants) => {
         floorWetTextureVariants = variants;
         // Retained for wet-floor variant selection (weather-driven floor swaps);
         // the raycaster does not consume floor-wet variants yet.
@@ -881,7 +835,6 @@ export function createGame(container: HTMLElement): GameAPI {
             say("You have fallen.");
           }
         }
-        break;
       }
     }
   }

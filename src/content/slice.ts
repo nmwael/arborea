@@ -163,12 +163,32 @@ interface IslandJsonPickup {
   quantity: number;
 }
 
+// Per-island assets. Every path is an asset URL as passed to assetUrl()
+// (e.g. "textures/saltwatch-wall.png"), so the loader can read them straight
+// off the active island's JSON with no island name in code.
+export interface IslandJsonAssets {
+  // Sprite id prefix used by this island's creatures and props (e.g. "saltwatch.").
+  spritePrefix: string;
+  textures: {
+    wall: string;
+    floor: string;
+    sky: string;
+    wallVariants: readonly string[];
+    floorVariants: readonly string[];
+    floorWetVariants: readonly string[];
+    // Per-cell-character texture overrides consumed by the raycaster's
+    // floorTextures / wallTextures lookups, keyed by map cell character.
+    wallTiles: Record<string, string>;
+    floorTiles: Record<string, string>;
+  };
+}
+
 interface IslandJsonVariant {
   map: readonly string[];
   sprites: readonly IslandJsonSprite[];
 }
 
-interface IslandJson {
+export interface IslandJson {
   width: number;
   height: number;
   // Map grid of cell characters. "0" = default walkable floor, "1" = default
@@ -187,6 +207,7 @@ interface IslandJson {
   // Positioned chest/loot containers.
   containers?: readonly IslandJsonContainer[];
   variants?: Record<string, IslandJsonVariant>;
+  assets: IslandJsonAssets;
 }
 
 interface SaltwatchJson extends IslandJson {
@@ -204,7 +225,6 @@ const emberfall: IslandJson = emberfallRaw;
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
 export const TIME_LABEL = saltwatch.timeLabel;
-export const PICKUP: PackItem = saltwatch.pickup;
 export const SLICE_MAP: readonly string[] = saltwatch.map;
 export const SLICE_SPRITES: readonly SpriteInstance[] = saltwatch.sprites;
 // Saltwatch outdoor look variants (?look=g/h/i), carried over from the
@@ -262,6 +282,8 @@ export interface IslandConfig {
   pickup: PackItem;
   areaName: string;
   timeLabel: string;
+  assets: IslandJsonAssets;
+  spritePrefix: string;
 }
 
 function islandConfig(src: IslandJson): IslandConfig {
@@ -272,17 +294,36 @@ function islandConfig(src: IslandJson): IslandConfig {
     pickup: src.pickup,
     areaName: src.areaName,
     timeLabel: src.timeLabel,
+    assets: src.assets,
+    spritePrefix: src.assets.spritePrefix,
   };
 }
 
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
-export function getIslandConfig(islandId: string): IslandConfig {
-  switch (islandId) {
-    case "thornhollow": return islandConfig(thornhollow);
-    case "emberfall": return islandConfig(emberfall);
-    default: return islandConfig(saltwatch);
-  }
+export function getIslandConfig(islandId: string | null): IslandConfig {
+  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : saltwatch;
+  return islandConfig(src);
+}
+
+export interface IslandView {
+  config: IslandConfig;
+  map: readonly string[];
+  sprites: readonly SpriteInstance[];
+}
+
+// Resolves the active island's map, sprites and config for ?island=<id> and
+// ?look=<look>. Only the default starting island defines look variants
+// (?look=g/h/i); every other island uses its base map and sprites regardless
+// of ?look. Unknown ids fall back to the default starting island.
+export function getIslandView(islandId: string | null, look: string | null): IslandView {
+  const config = getIslandConfig(islandId);
+  const isDefaultIsland = islandId === null || islandId === "saltwatch";
+  const map = isDefaultIsland ? getSliceMap(look) : config.map;
+  const sprites = isDefaultIsland
+    ? look === "g" ? SLICE_SPRITES_G : look === "h" ? SLICE_SPRITES_H : look === "i" ? SLICE_SPRITES_I : SLICE_SPRITES
+    : config.sprites;
+  return { config, map, sprites };
 }
 
 // Mutable party state (slot 0 filled; the rest empty until companions join).
