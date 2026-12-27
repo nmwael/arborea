@@ -181,6 +181,14 @@ opencode: `scripts/agent-run.sh <agent> "<brief>" --dir <worktree> --runtime ai`
 between healthy NIM models inside the run, ends a spent step budget with a report, and writes a JSONL audit log. Setup,
 flags, exit codes and how it differs from opencode: [docs/library/ai-runner.md](docs/library/ai-runner.md) (ADR 0023).
 
+### The Pi runtime (Pi coding agent on NIM)
+
+A third option, for when you want [Pi](https://github.com/earendil-works/pi)'s own agent loop and tools:
+`scripts/agent-run.sh <agent> "<brief>" --dir <worktree> --runtime pi` (needs `NVIDIA_API_KEY`). Pi has no permission
+system, so the wrapper adds one (the persona's rules, a working-directory fence, a tool-call budget with a wrap-up, a loop
+guard) and fails over to the next healthy model between runs. No typescript MCP server. Setup, flags and caveats:
+[docs/library/pi-runner.md](docs/library/pi-runner.md) (ADR 0024).
+
 ## 8. Guardrails you can rely on
 
 - Every commit passes `scripts/gate.sh` in the pre-commit hook. BDD runs when

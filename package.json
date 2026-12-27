@@ -16,11 +16,13 @@
     "gate": "scripts/gate.sh",
     "nim": "node scripts/nim-models.mjs",
     "snap": "node scripts/snap.mjs",
-    "agent:ai": "node scripts/ai-runner/run.mjs"
+    "agent:ai": "node scripts/ai-runner/run.mjs",
+    "agent:pi": "node scripts/pi-runner/run.mjs"
   },
   "devDependencies": {
     "@ai-sdk/mcp": "^2.0.122",
     "@ai-sdk/openai-compatible": "^3.0.112",
+    "@earendil-works/pi-coding-agent": "0.74.2",
     "@playwright/test": "^1.66.1",
     "@vitest/coverage-v8": "^5.1.2",
     "ai": "^7.1.20",
