@@ -117,6 +117,14 @@ removes them from this list.
 | CNT-05 | Wire companion recruitment ("j" key) into main.ts — recruit next available companion into first empty party slot, show portrait, confirm/deny audio | Content | done | ai | `src/main.ts`, `src/gameplay/recruitment.ts`, `src/ui/hud.ts` |
 | CNT-06 | Item & stat definitions per class — starting equipment (weapon/torso/cloak), starting spells, stat bands per class to feed the character sheet | Content | planned | content | `src/content/` · Done when: each class has defined starting equipment, spells, and stat bands; data loads into the character sheet; island Validator / islands.test.ts still green |
 
+## Economy (src/ui/, src/gameplay/, src/systems/, src/content/)
+
+| ID | Title | System | Status | Owner | Links |
+|----|-------|--------|--------|-------|-------|
+| ECON-01 | Coin & currency counter — HUD and pack overlay show carried coin, shells, and reagent counts; prices shown before buying | Economy | planned | ui | `src/ui/hud.ts`, `src/styles/hud.css` · sign-off: visual · Done when: HUD/pack shows coin + shells + reagent counts; buy/sell screens show prices; no colour-only status |
+| ECON-02 | Economy data model — mixed currency (coin/shells), encumbrance bands (Light/Loaded/Heavy affecting movement), item condition (0–100, degrades on heavy hits, repaired at smith), buy/sell/craft rules | Economy | planned | developer | `src/gameplay/`, `src/systems/` · Done when: currency, encumbrance bands, and item condition defined; covered by unit tests; shared pack still works for consumables |
+| ECON-03 | Shop & inn trade data — per-island shop/inn inventories and prices; reagent & combat loot tables; buy/sell interactions at both shops and inns/herbalists | Economy | planned | content | `src/content/` · Done when: each island with shops/inns has priced inventories; combat loot and reagents are trade goods; buy/sell flows work end-to-end |
+
 ## Asset Generation — GPU (agents when the server is up, else the human on host)
 
 Agents generate directly when `$VGI_API_BASE/health` is up (`gpu-inference`
