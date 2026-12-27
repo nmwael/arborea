@@ -66,6 +66,7 @@ removes them from this list.
 | CMB-04 | Monster movement and range combat | Combat | backlog | unclaimed | `src/gameplay/` |
 | CMB-05 | Combat reach and hit detection tuning | Combat | backlog | unclaimed | `docs/plans/first-attack-slots.md` |
 | CMB-06 | Saltwatch mobs & enemy definitions (wretch, drowned, tide-husk, brine-crawler) | Combat | done | ai | `src/content/slice.ts` |
+| CMB-08 | Shoreline rendering fixes — anti-aliased water/land edges (no jagged pixels), wet-sand → foam → water transition bands, irregular non-repeating acantilado coastline shapes | Combat | planned | developer | `src/render/raycaster.ts`, `src/render/sprites.ts`, `public/textures/saltwatch-shore-*` · Done when: coastline edges are smooth not jagged; shore water/sand/foam bands render smoothly; coastline is irregular not straight; `tests/render/` green |
 | CMB-07 | Per-character inventory & stats data model — separate pack per character (distinct from party shared pack), equipped weapon/torso/cloak, equipped spells, Resonance + regen rate per character | Combat | planned | developer | `src/gameplay/`, `src/systems/` · Done when: each companion has a personal pack + equipped slots + stats; data shape defined and covered by unit tests; party shared pack still works for shared consumables |
 
 ## Gameplay (src/gameplay/, src/systems/, src/main.ts)
@@ -81,13 +82,14 @@ removes them from this list.
 | GPL-07 | Raycaster outdoor areas: sky panorama above the horizon (scrolls with view angle, wraps), per-cell wall textures (forest/cliff faces next to dungeon walls), ground-anchored billboard props (trees, bushes, rocks) | Gameplay | backlog | unclaimed | `src/render/raycaster.ts`, `src/render/sprites.ts` · Done when: an outdoor test map shows a wrapping sky band, forest wall faces at the edge, grass floor and depth-sorted tree billboards; dungeon maps unchanged · Assets: ASSET-06 |
 | GPL-08 | Saltwatch Canary Islands outdoor map variants (g/h/i) + raycaster outdoor rendering: Gran Canaria-inspired cliffs, roque formations, barranco ravines, pine forests (inspired by Gran Canaria epic landscape, outdoor); sky panorama wraps horizontally; per-cell wall textures (cliff/forest/grass); tree/bush/rock billboards ground-anchored on floor cells (opt-in via `?look=g/h/i`) | Gameplay | done | unclaimed | `src/content/slice.ts`, `src/render/raycaster.ts`, `src/main.ts`, `public/textures/` · sign-off: visual · Done when: three outdoor map variants (60×61 each) behind ?look=g/h/i; sky band wraps with view angle; cliff/forest wall faces render at edges; grass floor with depth-sorted billboard props; default dungeon map unchanged; human picks one variant as default |
 | GPL-09 | Performance metrics recording (PerformanceObserver long-animation-frame, mark/measure ring buffer, drawImage counter) hooked into src/main.ts loop; 16.67ms @60Hz budget; exposed via window.__arborea.metrics behind ?perf | Gameplay | done | ai | `src/main.ts`, `src/render/raycaster.ts`, `src/render/sprites.ts`, `tests/perf.test.ts` · Done when: window.__arborea.metrics() returns PerfSnapshot with frameMs/avgFrameMs/fps/budgetMs/budgetMiss/longFrames/updateMs/renderMs/drawImageCalls; build + coverage green |
+| GPL-10 | Saltwatch day/night tinting & heat haze — darker warmer color grading at night on volcanic surfaces, heat shimmer over ash/rock; day/night cycle visible on Saltwatch | Gameplay | planned | developer | `src/main.ts`, `src/render/raycaster.ts`, `src/gameplay/timeOfDay.ts` · Done when: night tint is darker and warmer on Saltwatch; heat haze visible on volcanic surfaces; `tests/game/timeOfDay.test.ts` green |
 
 ## Islands (docs/lore/islands.md, docs/lore/scenarios/, docs/lore/characters/)
 
 | ID | Title | System | Status | Owner | Links |
 |----|-------|--------|--------|-------|-------|
 | ISL-01 | Saltwatch slice — scenario, landmarks, hazard, reagent | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwatch.md` |
-| ISL-02 | Thornhollow slice — scenario and content | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/thornhollow.md`, `src/content/slice.ts` (mobs/map/sprites), `src/main.ts` (?island=thornhollow wiring) |
+| ISL-01R | Saltwatch volcanic retheme — heavily Gran Canaria-inspired: roque monoliths, barranco ravines, caldera hints, canary pine, acantilado cliffs meeting the sea, ash/dark volcanic rock palette, heat shimmer; soul from ambient detail, day/night contrast, landmark focal points, darker warmer color grading | Islands | planned | content | `src/content/slice.ts`, `src/content/islands/saltwatch.json`, `public/textures/saltwatch-*` · sign-off: visual · Done when: Saltwatch reads as volcanic Gran Canaria (roques, barrancos, acantilados, pine), not just coastal beacon; shorelines irregular with wet-sand/foam transition; night tint darker/warmer; `tests/content/islands.test.ts` still green; human signs off visually |
 | ISL-03 | Emberfall slice — scenario and content | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/emberfall.md`, `src/content/slice.ts` (mobs/map/sprites), `src/main.ts` (?island=emberfall wiring) |
 | ISL-04 | Stillmere slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/stillmere.md` |
 | ISL-05 | Bonegate slice — scenario and content | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/bonegate.md` |
@@ -105,6 +107,7 @@ removes them from this list.
 | AUD-01 | Web Audio engine with gesture-gated unlock | Audio | done | ai | `src/audio/engine.ts` |
 | AUD-02 | Intro + exploration music scores (Morricone palette) | Audio | done | ai | `src/audio/scores.ts` |
 | AUD-03 | Ambience and mute controls | Audio | backlog | unclaimed | `src/audio/` |
+| AUD-04 | Saltwatch ambient bed — distant bell tolls, fog, wind through barrancos, volcanic vent crackle; gesture-gated, mute-controllable | Audio | planned | sound | `src/audio/engine.ts`, `src/audio/specs.ts` · Done when: Saltwatch has a distinct ambient bed (bells, fog, barranco wind, vent crackle) distinct from other islands; gesture-gated unlock; `e2e/features/audio.feature` green |
 
 ## Content (src/content/lore/, items, dialogue)
 
