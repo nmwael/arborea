@@ -665,6 +665,10 @@ export function createGame(container: HTMLElement): GameAPI {
   }
 
   function loop(now: number) {
+    // Stop the frame loop once the game has been disposed. Without this,
+    // requestAnimationFrame can keep scheduling frames after dispose() in test
+    // environments, preventing the Vitest worker from exiting.
+    if (!app) return;
     const deltaSeconds = Math.min((now - lastFrame) / 1000, 0.05);
     lastFrame = now;
     elapsedSeconds += deltaSeconds;
