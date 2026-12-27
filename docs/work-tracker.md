@@ -54,6 +54,7 @@ removes them from this list.
 | HUD-06 | Fuller HUD: carved brass/stone frame around viewport + party strip, idle portrait breathe, torch flicker, warm umber UI tint (same footprint, no contrast loss) | HUD | done | unclaimed | `src/ui/hud.ts`, `src/styles/hud.css` · sign-off: visual · Done when: party strip and viewport wrapped in carved frame; portraits breathe at idle; torch flicker on frame; warm day/night tint on panels; HUD footprint unchanged; readability/contrast preserved |
 | HUD-07 | Right side of HUD as a full-height panel filling the side completely: single bordered panel wrapping command rail with breathing room, containing commands + compass + time + sound + area name + party HP summary (opt-in via `?look=f`) | HUD | done | unclaimed | `src/ui/hud.ts`, `src/styles/hud.css`, `index.html` · sign-off: visual · Done when: right side is a full-height panel; command buttons grouped with breathing room; compass/time/sound/area name/party HP summary inside the panel; viewport rendering unchanged; keyboard shortcuts (Space/Enter/R/F/M/I) unchanged; readability/contrast preserved; default look pixel-identical |
 | HUD-08 | Saltwatch Canary Islands HUD variants — cliff & roque (g), barranco ravine (h), pine forest & clearing (i): carved stone/wood frames around viewport + party strip, earthy umber/ochre/slate palette, deep inset shadows, textured panel backgrounds (opt-in via `?look=g/h/i`) | HUD | done | unclaimed | `src/ui/hud.ts`, `src/styles/hud.css` · sign-off: visual · Done when: three HUD variants built behind ?look=g/h/i; each variant applies carved frame + textured panels + material-specific accents; default look unchanged; readability/contrast preserved; human picks one variant as default |
+| HUD-09 | Character sheet overlay — click a party portrait to open that character's full stats (HP, Resonance, Guard/Ward, class, role, equipment, spells) and personal inventory; switch characters inside the sheet; close with Esc | HUD | planned | ui | `src/ui/hud.ts`, `src/styles/hud.css` · sign-off: visual · Done when: clicking a party portrait opens a sheet for that character; sheet shows stats + equipped gear + spells + personal pack; character switching works inside the sheet; Esc closes; keyboard shortcuts unchanged; readability/contrast preserved; human signs off visually |
 
 ## Combat (src/gameplay/, src/systems/)
 
@@ -65,6 +66,7 @@ removes them from this list.
 | CMB-04 | Monster movement and range combat | Combat | backlog | unclaimed | `src/gameplay/` |
 | CMB-05 | Combat reach and hit detection tuning | Combat | backlog | unclaimed | `docs/plans/first-attack-slots.md` |
 | CMB-06 | Saltwatch mobs & enemy definitions (wretch, drowned, tide-husk, brine-crawler) | Combat | done | ai | `src/content/slice.ts` |
+| CMB-07 | Per-character inventory & stats data model — separate pack per character (distinct from party shared pack), equipped weapon/torso/cloak, equipped spells, Resonance + regen rate per character | Combat | planned | developer | `src/gameplay/`, `src/systems/` · Done when: each companion has a personal pack + equipped slots + stats; data shape defined and covered by unit tests; party shared pack still works for shared consumables |
 
 ## Gameplay (src/gameplay/, src/systems/, src/main.ts)
 
@@ -113,6 +115,7 @@ removes them from this list.
 | CNT-03 | Item and reagent definitions | Content | backlog | unclaimed | `src/content/lore/` |
 | CNT-04 | Generalise island content into per-island JSON data files (maps, mobs/enemies, props/reagents); game begins on Saltwatch | Content | done | ai | `src/content/islands/saltwatch.json`, `src/content/islands/thornhollow.json`, `src/content/islands/emberfall.json`, `src/content/slice.ts` (refactor) · Done when: Saltwatch, Thornhollow, Emberfall island content in per-island JSON; raycaster/main.ts load island data from JSON; gate green · sign-off: visual |
 | CNT-05 | Wire companion recruitment ("j" key) into main.ts — recruit next available companion into first empty party slot, show portrait, confirm/deny audio | Content | done | ai | `src/main.ts`, `src/gameplay/recruitment.ts`, `src/ui/hud.ts` |
+| CNT-06 | Item & stat definitions per class — starting equipment (weapon/torso/cloak), starting spells, stat bands per class to feed the character sheet | Content | planned | content | `src/content/` · Done when: each class has defined starting equipment, spells, and stat bands; data loads into the character sheet; island Validator / islands.test.ts still green |
 
 ## Asset Generation — GPU (agents when the server is up, else the human on host)
 
