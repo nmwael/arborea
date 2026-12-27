@@ -46,6 +46,7 @@ The default agent is **`build`, a thin delegator** (`.opencode/agents/build.md`,
 
 20. Mob sprites are one creature per install: idle, attack and hurt frames come from ONE candidate through `asset-recipes.py install mob:<name> --variant N`. Never write sprite variants into `art/generated/sprites/` directly (the client's `x-0.png`/`x-1.png` collide with the idle frame names and leave attack/hurt frames from an older run: the Wretch shipped as three monsters). After installing, view idle0, idle1, attack1 and hurt0 together and confirm one creature. `tests/spriteConsistency.test.ts` fails the gate on mixed frame sizes or stray `x-0-0.png` files.
 21. Launch personas through `scripts/agent-run.sh <agent> <brief|@file> [--dir <worktree>]`: it re-pins every persona to the healthiest NIM model first (`nim-models.mjs --apply`) and, on a 429/timeout/jam, quarantines that model and retries once. Do not call `opencode run --agent` by hand. Every persona has a `model:` pin; `build` is the only one that inherits the session model.
+22. For unattended persona runs, prefer `scripts/agent-run.sh <agent> <brief> --dir <worktree> --runtime ai` (the AI SDK runner, ADR 0023, `docs/library/ai-runner.md`): it fails over between healthy NIM models inside the run, ends a spent step budget with a written report, stops a looping model and logs every step as JSONL. Same agent files and permissions as opencode; needs `NVIDIA_API_KEY`. A run that ends `budget` or `stuck` is not finished: read its report and re-brief the remainder, never mark the unit done.
 
 ## Commands
 

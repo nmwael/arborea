@@ -15,17 +15,23 @@
     "sprites:export": "node scripts/export-sprites.mjs",
     "gate": "scripts/gate.sh",
     "nim": "node scripts/nim-models.mjs",
-    "snap": "node scripts/snap.mjs"
+    "snap": "node scripts/snap.mjs",
+    "agent:ai": "node scripts/ai-runner/run.mjs"
   },
   "devDependencies": {
+    "@ai-sdk/mcp": "^2.0.122",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@playwright/test": "^1.66.1",
     "@vitest/coverage-v8": "^5.1.2",
+    "ai": "^7.1.20",
     "happy-dom": "^21.0.4",
     "playwright": "^1.66.1",
     "playwright-bdd": "^10.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
   },
   "dependencies": {
     "pixi.js": "^8.24.0"

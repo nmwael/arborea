@@ -174,6 +174,13 @@ opencode run --agent build --auto \
 
 Review the resulting commits afterwards. CI re-checks every push.
 
+### The alternative runtime (AI SDK on NIM)
+
+For unattended persona runs that must survive a 429 or a looping model, run the persona with the AI SDK runner instead of
+opencode: `scripts/agent-run.sh <agent> "<brief>" --dir <worktree> --runtime ai` (needs `NVIDIA_API_KEY`). It fails over
+between healthy NIM models inside the run, ends a spent step budget with a report, and writes a JSONL audit log. Setup,
+flags, exit codes and how it differs from opencode: [docs/library/ai-runner.md](docs/library/ai-runner.md) (ADR 0023).
+
 ## 8. Guardrails you can rely on
 
 - Every commit passes `scripts/gate.sh` in the pre-commit hook. BDD runs when

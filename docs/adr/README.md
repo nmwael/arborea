@@ -27,5 +27,6 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0019](0019-performance-metrics.md) | Frame-loop performance metrics recording | Accepted | 2026-12-24 |
 | [0021](0021-saltwatch-reference-island.md) | Saltwatch is the reference island; per-pixel filtered surfaces in the raycaster | Accepted | 2026-12-26 |
 | [0022](0022-day-night-cycle.md) | Day and night cycle: game clock, light state in every render path, distance fog | Accepted | 2026-12-26 |
+| [0023](0023-ai-sdk-agent-runner.md) | A second agent runtime on the Vercel AI SDK, still on NVIDIA NIM | Accepted | 2026-12-26 |
 
 Template: [0000-template.md](0000-template.md)
