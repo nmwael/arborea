@@ -220,6 +220,7 @@ import emberfallRaw from "./islands/emberfall.json";
 import stillmereRaw from "./islands/stillmere.json";
 import bonegateRaw from "./islands/bonegate.json";
 import glassharborRaw from "./islands/glassharbor.json";
+import mournhavenRaw from "./islands/mournhaven.json";
 
 const saltwatch: SaltwatchJson = saltwatchRaw;
 const thornhollow: IslandJson = thornhollowRaw;
@@ -227,6 +228,7 @@ const emberfall: IslandJson = emberfallRaw;
 const stillmere: IslandJson = stillmereRaw;
 const bonegate: IslandJson = bonegateRaw;
 const glassharbor: IslandJson = glassharborRaw;
+const mournhaven: IslandJson = mournhavenRaw;
 
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
@@ -272,6 +274,12 @@ export const TIME_LABEL_GLASSHARBOR = glassharbor.timeLabel;
 export const SLICE_MAP_GLASSHARBOR: readonly string[] = glassharbor.map;
 export const SLICE_SPRITES_GLASSHARBOR: readonly SpriteInstance[] = glassharbor.sprites;
 
+// Mournhaven island.
+export const AREA_NAME_MOURNHAVEN = mournhaven.areaName;
+export const TIME_LABEL_MOURNHAVEN = mournhaven.timeLabel;
+export const SLICE_MAP_MOURNHAVEN: readonly string[] = mournhaven.map;
+export const SLICE_SPRITES_MOURNHAVEN: readonly SpriteInstance[] = mournhaven.sprites;
+
 // All enemy definitions across islands (saltwatch, then thornhollow, then
 // emberfall). main.ts filters by spriteId prefix per island.
 export const ENEMIES: readonly EnemyDef[] = [
@@ -281,6 +289,7 @@ export const ENEMIES: readonly EnemyDef[] = [
   ...stillmere.enemies,
   ...bonegate.enemies,
   ...glassharbor.enemies,
+  ...mournhaven.enemies,
 ];
 
 export function getSliceMap(look: string | null): readonly string[] {
@@ -317,6 +326,11 @@ export function getGlassharborMap(): readonly string[] {
   return glassharbor.map;
 }
 
+// Returns the Mournhaven island slice map (60 rows × 61 cols).
+export function getMournhavenMap(): readonly string[] {
+  return mournhaven.map;
+}
+
 export interface IslandConfig {
   map: readonly string[];
   enemies: readonly EnemyDef[];
@@ -344,7 +358,7 @@ function islandConfig(src: IslandJson): IslandConfig {
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
 export function getIslandConfig(islandId: string | null): IslandConfig {
-  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : islandId === "glassharbor" ? glassharbor : saltwatch;
+  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : islandId === "glassharbor" ? glassharbor : islandId === "mournhaven" ? mournhaven : saltwatch;
   return islandConfig(src);
 }
 

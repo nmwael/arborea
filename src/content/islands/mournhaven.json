@@ -1,0 +1,297 @@
+{
+  "width": 61,
+  "height": 60,
+  "map": [
+    "1111111111111111111111111111111111111111111111111111111111111",
+    "1dddssssssssssssssssssssssssssssssssssssssssssssssssssssssss1",
+    "1dddssssssssssssssssssssssssssssssssssssssssssssssssssssssss1",
+    "1dddssssscssssssssscssssssssscssssssssssssscssssssssssssssss1",
+    "1sssssssssssssssssssssssssssssssssssssssssssssssssssssssssss1",
+    "1sssssssssssssssssssscssssssssssccssscssssssssssscssssscssss1",
+    "1ssssssssssssssscsssssscssssssscsssscssssssssssssssscsssscss1",
+    "1ssssssssssssssssscsssssssssssssssssssssssssssssssssssssssss1",
+    "1sssssscssssssssssssssscsscsssssssssssssssssssssssssssssssss1",
+    "1ssssssssssssscsssssssssssssssscssssssssssssssssssssssssssss1",
+    "1ssssssssssssssssssssssssssssssssccsssssssssssssssssssssscss1",
+    "1sscssssssssssscssssssssssssssssscssssssscssssssssssssscssss1",
+    "1sscssssssssssssssssscsscsssssssscssssssssssssscsscsssssssss1",
+    "1ssssssscsssssssssssssssssssdddddsssssssssssssscssssssssssss1",
+    "1ssssscssscsssssssssssssssssdddddssssssscsssssssssssssssssss1",
+    "1sssssssssssssssssssssssssssdddddssssssscsssssssccssssssssss1",
+    "1sssssssssscssssssssssscsscsdddddsccssssssssssssssssssssssss1",
+    "1sscsscssssssssssssssssccsccdddddccccsssssssssssssssssssssss1",
+    "1sssssssssssscssssssscccccsccccccsccccscssssssssssscscssssss1",
+    "1sssssssssssssssssssccccccccccccccsccccccsssssssssssssssssss1",
+    "1sssssssssssssssssscccccccssssssssscccccccssssssssssssssssss1",
+    "1ssssssssssscsssssccccccsssssssssssssccccccsssssssssssssssss1",
+    "1ssssssssssssssssscccccssssssssscssssscccccssssssssssssscsss1",
+    "1sscssssssscssssscccscsssssssscsssscssscccccsssssssssssscsss1",
+    "1ssssssssssssssssccccssssssccccsscsssssscsccssssssssssssssss1",
+    "1sssssscsssssssssccccscssscccccccccsssssscsccsssssssssssssss1",
+    "1sssscsssssssssscsccssssccssssscscscscssscccsscssssscsssssss1",
+    "1sssssssssssssssccccsssscccsscsssscccssssscccsssssssssssssss1",
+    "1ssssssssscscscsccccssssccssssdssssccsssscccssscssssssssssss1",
+    "1sssssssssssssssccccssssccsssdddsssccsscsccccsssssssssssssss1",
+    "1ssssscssssssssccccsssscccssdddddsssccsssccsccssssssssssscss1",
+    "1ssscsscssscsssccccsssssccsssdddsssccssssccccsscsssscsssssss1",
+    "1sssssssssssssssccccssssssssssdssssccsssscsccsssscssssssssss1",
+    "1sssssssssscssssscccssssccsssssssscccssssccccssssscsscssssss1",
+    "1sssssssscssssssccscssssscsccsssscsssssssccccsssscssssssssss1",
+    "1ssssscssssssssscccscssssscccccccccssssscccccsssssssssssssss1",
+    "1sssssssssssssssssscsssssssccccccsssssssccccssssssssssssssss1",
+    "1ssssssssscsssssscccccsssssssscscsssssscccccsssccssssssscsss1",
+    "1sssssssssssscsssscccscssssssssssssscsccccssssssssssssssssss1",
+    "1sssssssssssscscssccccscsssssssssssssccccscssscsscssssssssss1",
+    "1sscssssssssssssssssccccccsssssssssscccsccssssssssssssssssss1",
+    "1sscssssssssssssssssscccssccscscsccsccsccsssssssssscsscsssss1",
+    "1sscsssssccscssssssssccccccccccccccccccsscssssssssscssssssss1",
+    "1sssssssssssssssssssssscscccccccscscscssssssssssssscsssscsss1",
+    "1sssssssssssssssssssssssscccccccccccssssssssssssssscssssssss1",
+    "1sssssssssssssssssscsssssssssscssssssssssssssssssscsssssssss1",
+    "1sssssssscssssssssssscsssssssssssssssssssssccssscsssssssscss1",
+    "1ssssscsccssssssssscsssssssssssssssssssssssssscssssssssscsss1",
+    "1sssssssssssssssssssssssssssssssssssssssssssssssscssssssssss1",
+    "1ssssssscsssssssssssssscsssssssssssssssssssssscsssssssssssss1",
+    "1ssssssssssssscsscssssssssssscssssssssssssssssssssssssscssss1",
+    "1ssssssssssssssssssssssssssssssssssscsssssssssssssssssssssss1",
+    "1sssssssssssssscssssssssssssssssssssssssssssssssssssssssssss1",
+    "1ssssssscssssscssssssssssssssssscsssssssssscssssssssssscssss1",
+    "1sscssssssssssscssssssssssssscsssssssssssscsssssscssssssssss1",
+    "1sssscsssssssssssssssssssssssssssssssssssscsssssssssssssssss1",
+    "1sssssssssssssssssssssssssssssssssssssssssssssssscssssssssss1",
+    "1sssssssssssssssssssssssssssssssssssssssssssssssssssssssssss1",
+    "1sssssssssssssssssssssssssssssssssssssssssssssssssssssssssss1",
+    "1111111111111111111111111111111111111111111111111111111111111"
+  ],
+  "areaName": "Mournhaven",
+  "timeLabel": "00:00",
+  "pickup": {
+    "id": "reagent.night-iron",
+    "name": "Night Iron",
+    "quantity": 1
+  },
+  "enemies": [
+    {
+      "id": "mournhaven.basalt-sentinel",
+      "name": "Basalt Sentinel",
+      "hp": 60,
+      "maxHp": 60,
+      "spriteId": "mournhaven.basalt-sentinel",
+      "meleeReach": 1.7,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 20,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 5
+    },
+    {
+      "id": "mournhaven.void-watcher",
+      "name": "Void Watcher",
+      "hp": 35,
+      "maxHp": 35,
+      "spriteId": "mournhaven.void-watcher",
+      "meleeReach": 1.4,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 15,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    },
+    {
+      "id": "mournhaven.ring-warden",
+      "name": "Ring Warden",
+      "hp": 48,
+      "maxHp": 48,
+      "spriteId": "mournhaven.ring-warden",
+      "meleeReach": 1.6,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 17,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 4
+    },
+    {
+      "id": "mournhaven.keep-wight",
+      "name": "Keep Wight",
+      "hp": 42,
+      "maxHp": 42,
+      "spriteId": "mournhaven.keep-wight",
+      "meleeReach": 1.5,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 16,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    }
+  ],
+  "sprites": [
+    {
+      "id": "mournhaven.basalt-sentinel",
+      "x": 30.5,
+      "y": 30.5
+    },
+    {
+      "id": "mournhaven.void-watcher",
+      "x": 24.5,
+      "y": 24.5
+    },
+    {
+      "id": "mournhaven.ring-warden",
+      "x": 36.5,
+      "y": 36.5
+    },
+    {
+      "id": "mournhaven.keep-wight",
+      "x": 30.5,
+      "y": 16.5
+    },
+    {
+      "id": "mournhaven.basalt-sentinel",
+      "x": 18.5,
+      "y": 30.5
+    },
+    {
+      "id": "mournhaven.void-watcher",
+      "x": 42.5,
+      "y": 26.5
+    },
+    {
+      "id": "mournhaven.ring-warden",
+      "x": 26.5,
+      "y": 18.5
+    },
+    {
+      "id": "mournhaven.keep-wight",
+      "x": 34.5,
+      "y": 42.5
+    },
+    {
+      "id": "reagent.night-iron",
+      "x": 3.5,
+      "y": 1.5
+    },
+    {
+      "id": "reagent.night-iron",
+      "x": 30.5,
+      "y": 30.5
+    },
+    {
+      "id": "prop.basalt-wall",
+      "x": 15.5,
+      "y": 15.5
+    },
+    {
+      "id": "prop.basalt-wall",
+      "x": 45.5,
+      "y": 45.5
+    },
+    {
+      "id": "prop.windowless-door",
+      "x": 30.5,
+      "y": 26.5
+    },
+    {
+      "id": "prop.windowless-door",
+      "x": 24.5,
+      "y": 34.5
+    },
+    {
+      "id": "prop.ring-threshold",
+      "x": 30.5,
+      "y": 16.5
+    },
+    {
+      "id": "prop.starless-brazier",
+      "x": 20.5,
+      "y": 20.5
+    },
+    {
+      "id": "prop.starless-brazier",
+      "x": 40.5,
+      "y": 40.5
+    },
+    {
+      "id": "prop.folded-marker",
+      "x": 28.5,
+      "y": 32.5
+    }
+  ],
+  "monsters": [
+    {
+      "id": "mournhaven.basalt-sentinel",
+      "x": 30.5,
+      "y": 30.5
+    },
+    {
+      "id": "mournhaven.void-watcher",
+      "x": 24.5,
+      "y": 24.5
+    },
+    {
+      "id": "mournhaven.ring-warden",
+      "x": 36.5,
+      "y": 36.5
+    }
+  ],
+  "containers": [
+    {
+      "id": "container.chest",
+      "x": 2.5,
+      "y": 1.5,
+      "loot": {
+        "id": "reagent.night-iron",
+        "quantity": 2
+      }
+    },
+    {
+      "id": "container.urn",
+      "x": 11.5,
+      "y": 4.5,
+      "loot": {
+        "id": "reagent.night-iron",
+        "quantity": 1
+      }
+    }
+  ],
+  "assets": {
+    "spritePrefix": "mournhaven.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
+}
