@@ -12,6 +12,8 @@ const NAV = [
   { href: "creatures.html", title: "Creatures" },
   { href: "companions.html", title: "Companions" },
   { href: "items.html", title: "Items & reagents" },
+  { href: "spells.html", title: "Spells & Resonance" },
+  { href: "progression.html", title: "Progression" },
 ];
 
 const CSS = `

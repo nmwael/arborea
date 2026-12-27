@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- Wiki at `https://nmwael.github.io/arborea/wiki/` — game guide, how-it’s-made, and lore for islands, creatures, companions (with full class descriptions), and items; built from `docs/wiki/` with `scripts/build-wiki.mjs` and shipped alongside the game in the same Pages deploy.
+- Wiki at `https://nmwael.github.io/arborea/wiki/` — game guide, how-it’s-made, spells & Resonance magic, progression (island milestones, seven roadmap stages, combat, herbalism), islands, creatures, companions (with full class descriptions), and items; built from `docs/wiki/` with `scripts/build-wiki.mjs` and shipped alongside the game in the same Pages deploy.
 - Island selection via `?island=thornhollow`: the game loads the Thornhollow slice map, sprites, and `thornhollow.*` enemies instead of Saltwatch, with a Briar Resin pickup and a Thornhollow HUD area label; default (`?island=` Saltwatch behavior) unchanged.
 
 - GPU asset recipes: `scripts/asset-recipes.py` holds the exact arborea-gpu command per mob, prop and texture (`list`, `run`, `install`); `/asset-gen` and `request-asset-gen.sh` accept these jobs; `gpu-api.py` refuses portrait/raw-image output for sprites and textures. Contract in `docs/assets/gpu-assets.md` (ADR 0017).

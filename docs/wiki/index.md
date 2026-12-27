@@ -31,6 +31,8 @@ It runs entirely in the browser (Vite + TypeScript + PixiJS, procedural Web Audi
 - [Creatures](creatures.html) — the wretch, the drowned, and what stalks the fog
 - [Companions](companions.html) — the party roster you can recruit
 - [Items & reagents](items.html) — Saltglass, briar resin, and what you can carry
+- [Spells & Resonance](spells.html) — the five magic traditions and how casting works
+- [Progression](progression.html) — island milestones, the seven roadmap stages, combat, and herbalism
 
 ---
 
