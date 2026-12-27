@@ -218,11 +218,13 @@ import saltwatchRaw from "./islands/saltwatch.json";
 import thornhollowRaw from "./islands/thornhollow.json";
 import emberfallRaw from "./islands/emberfall.json";
 import stillmereRaw from "./islands/stillmere.json";
+import bonegateRaw from "./islands/bonegate.json";
 
 const saltwatch: SaltwatchJson = saltwatchRaw;
 const thornhollow: IslandJson = thornhollowRaw;
 const emberfall: IslandJson = emberfallRaw;
 const stillmere: IslandJson = stillmereRaw;
+const bonegate: IslandJson = bonegateRaw;
 
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
@@ -256,6 +258,12 @@ export const TIME_LABEL_STILLMERE = stillmere.timeLabel;
 export const SLICE_MAP_STILLMERE: readonly string[] = stillmere.map;
 export const SLICE_SPRITES_STILLMERE: readonly SpriteInstance[] = stillmere.sprites;
 
+// Bonegate island.
+export const AREA_NAME_BONEGATE = bonegate.areaName;
+export const TIME_LABEL_BONEGATE = bonegate.timeLabel;
+export const SLICE_MAP_BONEGATE: readonly string[] = bonegate.map;
+export const SLICE_SPRITES_BONEGATE: readonly SpriteInstance[] = bonegate.sprites;
+
 // All enemy definitions across islands (saltwatch, then thornhollow, then
 // emberfall). main.ts filters by spriteId prefix per island.
 export const ENEMIES: readonly EnemyDef[] = [
@@ -263,6 +271,7 @@ export const ENEMIES: readonly EnemyDef[] = [
   ...thornhollow.enemies,
   ...emberfall.enemies,
   ...stillmere.enemies,
+  ...bonegate.enemies,
 ];
 
 export function getSliceMap(look: string | null): readonly string[] {
@@ -287,6 +296,11 @@ export function getEmberfallMap(): readonly string[] {
 // Returns the Stillmere island slice map (60 rows × 61 cols).
 export function getStillmereMap(): readonly string[] {
   return stillmere.map;
+}
+
+// Returns the Bonegate island slice map (60 rows × 61 cols).
+export function getBonegateMap(): readonly string[] {
+  return bonegate.map;
 }
 
 export interface IslandConfig {
@@ -316,7 +330,7 @@ function islandConfig(src: IslandJson): IslandConfig {
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
 export function getIslandConfig(islandId: string | null): IslandConfig {
-  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : saltwatch;
+  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : saltwatch;
   return islandConfig(src);
 }
 

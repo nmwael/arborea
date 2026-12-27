@@ -1,0 +1,307 @@
+{
+  "width": 61,
+  "height": 60,
+  "map": [
+    "1111111111111111111111111111111111111111111111111111111111111",
+    "1ddddssdddsddsdssddsssddsddssdssddddddddddssdsdssddsddddddds1",
+    "1dddssddsdadasddsssdsddsdsddddddadddddsddssddsadddssssdssssd1",
+    "1ddddddddddddaddddadddddsddsdddssaddddddsddddsddddssdsdsddad1",
+    "1dadddasssddsasdssdddsddsdsddddadddsddsdsddddsasddddssddsssd1",
+    "1sddddddsdcssssdassdddcddaaaadaddscsdadasdsssdcddddsddsddaas1",
+    "1ddaddsssdcsdssssssasscssasdssssddcsssdsdsdsddcddsddddsdddsd1",
+    "1dddsssdsscsdssssdadsscdsdsddadssdcssaddsssdddcsdssssddsssdd1",
+    "1saddddssdddsdaddddsaadsadsdasdssdsddssssssasdsddddadssaassd1",
+    "1dsddddssssdddddddaddsdaddsddsdsdsdssasdssddaasssaadssddssdd1",
+    "1sassdddsddddadddsdsdsadcccccccccccccaddaddasdddddddddddassd1",
+    "1dsadsassscddsadsdaddscdcsssddsssssscadasdddsdcddddassdasddd1",
+    "1dsddssdsscsssdssssssdcscssssssssssscdsdsssadscssdsssdssssas1",
+    "1dddsdddsdcsdsddddsasdcscssssssssssscssssdaddscddassadddasss1",
+    "1dddsssdsaaddaaddsdssdddcssssssssssscdsdssddssdsdssddddsdddd1",
+    "1ddddasdddsdsdddssssdsdscsssssssassscdddsssddddddddddddddddd1",
+    "1dddsssdssdasddasdsdsdsdcsdssssddssscdddsdddssaddddddddsdsss1",
+    "1ddsdadddscsdsddddssascscssadssssssscssssdssddcdsddddadaddsd1",
+    "1dddsddssscdssssssdasscdcccccccccccccsssdsssddcsassdsdsssddd1",
+    "1ddsasddsdcssdasdddddscdsddaddddsscddassasdssacasssdddsdaads1",
+    "1ddsdddssddsaaddsdddddsdsddddsasdasddddasddddasadddddsdddssd1",
+    "1sasddsdddssdsdsdsdddssdddaddssadasdddsssdsdadsdddaddsasaddd1",
+    "1sssdaasddsddddddsassdddsdddddddsddsssddsdsdsddsdsdssddddsdd1",
+    "1ddddddssdcssdddsdadddcdsddddddddscddsddddsddscddsdsdasddddd1",
+    "1ddsdssssscssassdsddddcssddssssdsscssdsdsdasdscdasssasdsssdd1",
+    "1sdsdsssdacdsdddddssddcdsdsdaaaddscssdsdsdadsacddsdsdsadadds1",
+    "1ssdadadssdsssdsdadsdssddddsddsdddsdddsddssddddssdsddddadsdd1",
+    "1dsdsdadsdsaasdsdsdssddsddddadsddddadsadsdasddsdsddassddddsd1",
+    "1dsddsssssaddadsaddssdsddasaddssadssdssddsdsddsddddasddddsss1",
+    "1ddsddssddcssadddddaddcdddadddsssdcdssddsdsssdcdddadsdadsdsd1",
+    "1ddddssdsscdssdssssdsdcdssaassssdacsdddasdddsscdssssasddsdds1",
+    "1dassaasdacsdaddssddddcdsssdssdsddcddddssdddsdcdddddddsddddd1",
+    "1ssdsdsdsdssaddsddaddddsadsddsdddssdasadsdasdddsdsadaddddsss1",
+    "1ssdddsdsssaaddssddssdsdsddddddadddasssssddaddsaddddddddsdas1",
+    "1dddddsdsaddsdasdddddadsdddsdaddddsddsddssdaddsssadsddsssddd1",
+    "1ddddsdsdscsddddsssdddcdsdsdddssdscsasdasdddadcdadddsaddsddd1",
+    "1sddssddddcdssdddsdddscdssssdassadcssssssssssscsdddsddsssdds1",
+    "1sddssdssdcddsdddddddscssadssddddscssdssdddssdcdddsdddddadsd1",
+    "1dasaddasaddddasddsdddassddddsdasdssdddsssddadsdddddddddsddd1",
+    "1dsdddddssddddadsdadddddsadsssddsadddsdsdsddsdddsddadddddddd1",
+    "1ddddddsadssdddddsdddaddaddddsdsssasdssasdddddsdddddsddddadd1",
+    "1sdsdssssdcdsddssdsdsdcsssdddaassdcddsddsdaasdcddasddddadadd1",
+    "1ddadssssscdssssssssddcssddasssdsscdsdsasdsdddcsddsssddsddds1",
+    "1dsdsdddddcddddddasddacasddsdddssdcdddsssddddscdssssddddddds1",
+    "1dsdssddssdsdddddaddasddasddsdsdadddassddddsddsddddddsdsddds1",
+    "1ssssddadddsdsaadsdaddddaddssddaddssddssddsssddddddddasdddsd1",
+    "1dsasasssssddssaddsdssddssdddddddddsdddadsdddsssdsdddddsdddd1",
+    "1ddsdddssdcassssddsdddcsdasddsaadscdsddddsdsadcdddssdaddsadd1",
+    "1ssasdddadcsdddsssadddcsddddsddssdcssdsddsdssscssdsssdssdsdd1",
+    "1dasdssssscsdddsdsddddcddsdddadssacdsdsdsadddscdssssdddddsdd1",
+    "1dddddddddddsdddsdadddasssadddddsdsdssdsddssdasddddsdssssdss1",
+    "1sdddssdsssdaadaadddssdssssddddddddsddddsdsdsdddassddddssaad1",
+    "1sddadddssdsddddddsdsadadddsddssdsdsdsdssdddssdsaadsssddssdd1",
+    "1dddadsdsscsdddsssddsdcssdassddssdcdsddaddssddcsdadddddsdddd1",
+    "1ssdssddsscdssssasdddacdsassddsssscsssddsdssddcssssdssdsdddd1",
+    "1ddsddddsscdssdddssssdcdddssssaddscsdddaddsaddcdddddsdddddds1",
+    "1dddsdddddssssddssadddssdddsdddddsddsdsdaddaddsdsasdddssdadd1",
+    "1ddddddssdaddsddddasdaddaddsdddddddddddsdsddsdasdddsdsssasdd1",
+    "1ddsdsdsdddsddssdsdsddsdddsdddssdddsdsdddssdssdddsddsssddsdd1",
+    "1111111111111111111111111111111111111111111111111111111111111"
+  ],
+  "areaName": "Bonegate",
+  "timeLabel": "00:00",
+  "pickup": {
+    "id": "reagent.bone-chalk",
+    "name": "Bone Chalk",
+    "quantity": 1
+  },
+  "enemies": [
+    {
+      "id": "bonegate.ash-warden",
+      "name": "Ash Warden",
+      "hp": 45,
+      "maxHp": 45,
+      "spriteId": "bonegate.ash-warden",
+      "meleeReach": 1.5,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 17,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 4
+    },
+    {
+      "id": "bonegate.dust-scribe",
+      "name": "Dust Scribe",
+      "hp": 30,
+      "maxHp": 30,
+      "spriteId": "bonegate.dust-scribe",
+      "meleeReach": 1.3,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 13,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    },
+    {
+      "id": "bonegate.name-keeper",
+      "name": "Name Keeper",
+      "hp": 55,
+      "maxHp": 55,
+      "spriteId": "bonegate.name-keeper",
+      "meleeReach": 1.6,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 19,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 5
+    },
+    {
+      "id": "bonegate.gate-wight",
+      "name": "Gate Wight",
+      "hp": 38,
+      "maxHp": 38,
+      "spriteId": "bonegate.gate-wight",
+      "meleeReach": 1.4,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 15,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 2
+    }
+  ],
+  "sprites": [
+    {
+      "id": "bonegate.ash-warden",
+      "x": 16.5,
+      "y": 9.5
+    },
+    {
+      "id": "bonegate.dust-scribe",
+      "x": 38.5,
+      "y": 13.5
+    },
+    {
+      "id": "bonegate.name-keeper",
+      "x": 30.5,
+      "y": 14.5
+    },
+    {
+      "id": "bonegate.gate-wight",
+      "x": 24.5,
+      "y": 24.5
+    },
+    {
+      "id": "bonegate.ash-warden",
+      "x": 44.5,
+      "y": 21.5
+    },
+    {
+      "id": "bonegate.dust-scribe",
+      "x": 18.5,
+      "y": 30.5
+    },
+    {
+      "id": "bonegate.name-keeper",
+      "x": 40.5,
+      "y": 33.5
+    },
+    {
+      "id": "bonegate.gate-wight",
+      "x": 28.5,
+      "y": 39.5
+    },
+    {
+      "id": "reagent.bone-chalk",
+      "x": 3.5,
+      "y": 1.5
+    },
+    {
+      "id": "reagent.bone-chalk",
+      "x": 30.5,
+      "y": 14.5
+    },
+    {
+      "id": "prop.surname-gate",
+      "x": 10.5,
+      "y": 7.5
+    },
+    {
+      "id": "prop.surname-gate",
+      "x": 22.5,
+      "y": 13.5
+    },
+    {
+      "id": "prop.surname-gate",
+      "x": 34.5,
+      "y": 19.5
+    },
+    {
+      "id": "prop.surname-gate",
+      "x": 46.5,
+      "y": 25.5
+    },
+    {
+      "id": "prop.ossuary-wall",
+      "x": 28.5,
+      "y": 12.5
+    },
+    {
+      "id": "prop.ossuary-wall",
+      "x": 32.5,
+      "y": 16.5
+    },
+    {
+      "id": "prop.unnamed-gate",
+      "x": 52.5,
+      "y": 6.5
+    },
+    {
+      "id": "prop.wind-drift",
+      "x": 14.5,
+      "y": 8.5
+    },
+    {
+      "id": "prop.wind-drift",
+      "x": 36.5,
+      "y": 22.5
+    },
+    {
+      "id": "prop.wind-drift",
+      "x": 50.5,
+      "y": 31.5
+    }
+  ],
+  "monsters": [
+    {
+      "id": "bonegate.ash-warden",
+      "x": 16.5,
+      "y": 9.5
+    },
+    {
+      "id": "bonegate.dust-scribe",
+      "x": 38.5,
+      "y": 13.5
+    },
+    {
+      "id": "bonegate.name-keeper",
+      "x": 30.5,
+      "y": 14.5
+    }
+  ],
+  "containers": [
+    {
+      "id": "container.chest",
+      "x": 2.5,
+      "y": 1.5,
+      "loot": {
+        "id": "reagent.bone-chalk",
+        "quantity": 2
+      }
+    },
+    {
+      "id": "container.urn",
+      "x": 11.5,
+      "y": 4.5,
+      "loot": {
+        "id": "reagent.bone-chalk",
+        "quantity": 1
+      }
+    }
+  ],
+  "assets": {
+    "spritePrefix": "bonegate.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
+}
