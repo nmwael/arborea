@@ -174,6 +174,24 @@ opencode run --agent build --auto \
 
 Review the resulting commits afterwards. CI re-checks every push.
 
+### Choosing a runtime
+
+Every persona runs the same agent files (`.opencode/agents/*.md`) on NVIDIA NIM; only the harness differs. Launch any of them with
+`scripts/agent-run.sh <agent> "<brief>" --dir <worktree> [--runtime opencode|ai|pi|goose]`.
+
+| Runtime | Pick it when | Fail-over | Permissions | typescript MCP | Needs |
+| --- | --- | --- | --- | --- | --- |
+| `opencode` (default) | interactive work, the build/director flow, anything using the typescript MCP tools | restart once per run (wrapper) | built in | yes | `opencode` |
+| `ai` (AI SDK) | unattended runs that must survive 429s or loops; fastest in our trials | inside the run, conversation carried over | `tools.mjs` | yes | `NVIDIA_API_KEY` |
+| `pi` | you want Pi's own agent loop and tools | restart on the next model | `gate.mjs` extension | no (0.74.2) | `NVIDIA_API_KEY` |
+| `goose` | you want Goose's agent loop | restart on the next model | guarded MCP tool server | no | `goose` binary, `NVIDIA_API_KEY` |
+
+What we measured (one task each, so treat it as a hint, not a benchmark): a two-line bug fix took Pi 2 m 51 s, the AI SDK runner
+3 m 48 s and opencode about 24 minutes; a 9-file refactor took 16 m, 12 m and 18 m. Pi gave the most complete refactor. opencode gave
+the best fix design but ended with failing tests. Goose was added afterwards and has had a smoke test only. When a run ends
+`budget`, `stuck` or `failed`, read its report and re-brief the rest; never mark the unit done. Details: `docs/library/ai-runner.md`,
+`pi-runner.md`, `goose-runner.md`.
+
 ### The alternative runtime (AI SDK on NIM)
 
 For unattended persona runs that must survive a 429 or a looping model, run the persona with the AI SDK runner instead of
@@ -230,3 +248,11 @@ budget and the loop guard apply; fail-over restarts on the next healthy model. N
 - `.opencode/commands/`, `.opencode/skills/`: slash commands and on-demand skills
 - `scripts/`: `gate.sh`, `nim-models.mjs`, `work.sh`, hooks, and helpers
 - `docs/adr/`: why things are the way they are
+
+## 11. Adding or changing an island
+
+Islands are data (ADR 0026). To add one, create `src/content/islands/<id>.json` (copy `saltwatch.json`: map, enemies, sprites,
+pickup, containers, and an `assets` block naming its textures and sprite prefix), add its art under `public/`, and open the game
+with `?island=<id>`. No TypeScript changes: `src/content/islandValidator.ts` and `tests/content/islands.test.ts` check the shape
+and fail if island ids leak into generic code. Thornhollow and Emberfall currently point at Saltwatch textures until their own
+art exists.

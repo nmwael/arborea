@@ -26,9 +26,10 @@ Each ADR is a short, immutable record: once accepted, amend it only with a new A
 | [0018](0018-vitest-happy-dom-port.md) | Vitest + happy-dom unit layer for discrete game behavior, complementing Playwright-BDD | Accepted | 2026-12-23 |
 | [0019](0019-performance-metrics.md) | Frame-loop performance metrics recording | Accepted | 2026-12-24 |
 | [0021](0021-saltwatch-reference-island.md) | Saltwatch is the reference island; per-pixel filtered surfaces in the raycaster | Accepted | 2026-12-26 |
-| [0024](0024-pi-agent-runtime.md) | Pi coding agent as a third agent runtime, still on NVIDIA NIM | Accepted | 2026-12-27 |
-| [0025](0025-goose-agent-runtime.md) | Goose as a fourth agent runtime, still on NVIDIA NIM | Accepted | 2026-12-27 |
 | [0022](0022-day-night-cycle.md) | Day and night cycle: game clock, light state in every render path, distance fog | Accepted | 2026-12-26 |
 | [0023](0023-ai-sdk-agent-runner.md) | A second agent runtime on the Vercel AI SDK, still on NVIDIA NIM | Accepted | 2026-12-26 |
+| [0024](0024-pi-agent-runtime.md) | Pi coding agent as a third agent runtime, still on NVIDIA NIM | Accepted | 2026-12-27 |
+| [0025](0025-goose-agent-runtime.md) | Goose as a fourth agent runtime, still on NVIDIA NIM | Accepted | 2026-12-27 |
+| [0026](0026-islands-are-data.md) | Islands are data: one code path, per-island JSON with an assets block | Accepted | 2026-12-27 |
 
 Template: [0000-template.md](0000-template.md)
