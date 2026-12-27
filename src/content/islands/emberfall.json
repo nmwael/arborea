@@ -244,5 +244,10 @@
         "h": "textures/saltwatch-deep.png"
       }
     }
+  },
+  "state": {
+    "islandId": "emberfall",
+    "flags": {},
+    "unlocks": []
   }
 }

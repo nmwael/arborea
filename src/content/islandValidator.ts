@@ -167,4 +167,28 @@ export function validateIslandJson(raw: unknown): asserts raw is IslandJson {
       );
     }
   }
+
+  // GPL-11: every island JSON carries a state block for per-island
+  // progression and flags; lock it to the IslandJsonState shape.
+  if (raw.state === undefined) {
+    throw new Error("Island JSON must have a state block");
+  }
+  if (!isRecord(raw.state)) {
+    throw new Error("Island JSON state must be an object");
+  }
+  const state = raw.state;
+  if (typeof state.islandId !== "string" || state.islandId.length === 0) {
+    throw new Error("Island JSON state.islandId must be a non-empty string");
+  }
+  if (!isRecord(state.flags)) {
+    throw new Error("Island JSON state.flags must be an object");
+  }
+  for (const [flagName, value] of Object.entries(state.flags)) {
+    if (typeof value !== "boolean") {
+      throw new Error(`Island JSON state.flags.${flagName} must be a boolean`);
+    }
+  }
+  if (!Array.isArray(state.unlocks) || !state.unlocks.every(isString)) {
+    throw new Error("Island JSON state.unlocks must be a string[]");
+  }
 }

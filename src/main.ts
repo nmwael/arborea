@@ -11,6 +11,8 @@ import {
   type PartyMember,
   type EffectKind,
   portraitUrl,
+  resolveIslandId,
+  loadIsland,
 } from "./content/slice";
 import { isBlockedCell } from "./gameplay/cells";
 import { isWallAt, type PlayerPose, GRID_TILE, stepForward, stepBackward, stepStrafeLeft, stepStrafeRight, turnLeft, turnRight } from "./gameplay/movement";
@@ -61,6 +63,7 @@ export interface ArboreaSnapshot {
     ambience: boolean;
     score: ScoreName | IslandScoreName | null;
   };
+  island: string;
 }
 
 export interface PerfSnapshot {
@@ -77,7 +80,7 @@ export interface PerfSnapshot {
 
 declare global {
   interface Window {
-    __arborea?: { snapshot(): ArboreaSnapshot; metrics(): PerfSnapshot; advance(seconds: number): void };
+    __arborea?: { snapshot(): ArboreaSnapshot; metrics(): PerfSnapshot; advance(seconds: number): void; travel?: (islandId: string) => void; };
   }
 }
 
@@ -90,6 +93,7 @@ export interface GameAPI {
   setElapsed(seconds: number): void;
   tick(deltaSeconds?: number): void;
   render(): void;
+  travelTo(islandId: string): void;
 }
 
 export function createGame(container: HTMLElement): GameAPI {
@@ -110,8 +114,11 @@ export function createGame(container: HTMLElement): GameAPI {
   // default starting island. ?look=g/h/i select the starting island's looks.
   const island = new URLSearchParams(view.location.search ?? "").get("island");
   const look = new URLSearchParams(view.location.search ?? "").get("look");
-  const { config, map: sliceMap, sprites: islandSprites } = getIslandView(island, look);
-  const sprites: SpriteInstance[] = [...islandSprites];
+  let activeIslandId = resolveIslandId(island);
+  let { config, map: sliceMap, sprites: islandSprites } = getIslandView(island, look);
+  let sprites: SpriteInstance[] = [...islandSprites];
+  let areaName = config.areaName;
+  let PICKUP: PackItem = config.pickup;
   // Debug/screenshot aid: ?at=<x>,<y>[,<degrees>] starts the player there (only onto a floor cell).
   {
     const at = new URLSearchParams(view.location.search ?? "").get("at")?.split(",").map(Number);
@@ -122,7 +129,6 @@ export function createGame(container: HTMLElement): GameAPI {
       }
     }
   }
-  const areaName = config.areaName;
   // Day and night: the clock runs with play time; ?time=<hour> freezes it, and automated browsers (the BDD suite)
   // default to a frozen noon (see game/timeOfDay.ts).
   const clock = clockOptions(
@@ -135,46 +141,32 @@ export function createGame(container: HTMLElement): GameAPI {
 
   // Enemy combatants tracked for realtime damage, movement, and player attacks,
   // taken from the active island's data.
-  const enemies: {
-    id: string;
-    name: string;
-    hp: number;
-    maxHp: number;
-    alive: boolean;
-    meleeReach: number;
-    playerMeleeReach: number;
-    playerRangedReach: number;
-    damage: number;
-    damageIntervalSeconds: number;
-    moveIntervalSeconds: number;
-    x: number;
-    y: number;
-    nextDamageAt: number;
-    nextMoveAt: number;
-  }[] = config.enemies.map((def) => {
-    const sprite = sprites.find((s) => s.id === def.spriteId);
-    return {
-      id: def.id,
-      name: def.name,
-      hp: def.hp,
-      maxHp: def.maxHp,
-      alive: true,
-      meleeReach: def.meleeReach,
-      playerMeleeReach: def.playerMeleeReach,
-      playerRangedReach: def.playerRangedReach,
-      damage: def.damage,
-      damageIntervalSeconds: def.damageIntervalSeconds,
-      moveIntervalSeconds: def.moveIntervalSeconds,
-      x: sprite?.x ?? 0,
-      y: sprite?.y ?? 0,
-      nextDamageAt: 0,
-      nextMoveAt: 0,
-    };
-  });
+  const spawnEnemies = (cfg: typeof config, spriteList: SpriteInstance[]) => {
+    return cfg.enemies.map((def) => {
+      const sprite = spriteList.find((s) => s.id === def.spriteId);
+      return {
+        id: def.id,
+        name: def.name,
+        hp: def.hp,
+        maxHp: def.maxHp,
+        alive: true,
+        meleeReach: def.meleeReach,
+        playerMeleeReach: def.playerMeleeReach,
+        playerRangedReach: def.playerRangedReach,
+        damage: def.damage,
+        damageIntervalSeconds: def.damageIntervalSeconds,
+        moveIntervalSeconds: def.moveIntervalSeconds,
+        x: sprite?.x ?? 0,
+        y: sprite?.y ?? 0,
+        nextDamageAt: 0,
+        nextMoveAt: 0,
+      };
+    });
+  };
+
+  let enemies = spawnEnemies(config, sprites);
 
   // Per-island pickup reagent, taken from the active island's data.
-  const PICKUP: PackItem = config.pickup;
-
   const pack: PackItem[] = [];
   const discovered = new Set<string>();
 
@@ -1172,6 +1164,7 @@ export function createGame(container: HTMLElement): GameAPI {
       enemyDamageCount,
       elapsedSeconds,
       audio: audio.snapshot(),
+      island: activeIslandId,
     };
   }
 
@@ -1215,6 +1208,33 @@ export function createGame(container: HTMLElement): GameAPI {
     };
   }
 
+  // Travel to a different island by loading its JSON data, rebinding all
+  // per-island state, and resetting the player position.
+  function travelTo(islandId: string): void {
+    const nextId = resolveIslandId(islandId);
+    if (nextId === activeIslandId) return; // no-op
+    // Load the target island's config (map, enemies, sprites, pickup, assets).
+    const cfg = loadIsland(nextId);
+    // Rebinding let variables in place so the game loop picks up new data.
+    config = cfg;
+    sliceMap = cfg.map;
+    areaName = cfg.areaName;
+    PICKUP = cfg.pickup;
+    const islandSprites: SpriteInstance[] = [...cfg.sprites];
+    sprites = [...cfg.sprites];
+    enemies = spawnEnemies(cfg, islandSprites);
+    activeIslandId = nextId;
+    // Clear discovered cells and reset player to the verified start tile (1,1).
+    discovered.clear();
+    player = PLAYER_START;
+    // HUD and audio: update area name and play the island's score.
+    hud.setArea(areaName);
+    audio.playIslandScore(nextId as IslandScoreName);
+    // Re-load textures for the new island's assets.
+    void loadTextures();
+    dirty = true;
+  }
+
   // Backward-compatible debug API for existing Playwright BDD tests.
   // Fast-forward game logic in 50 ms steps (the loop's own delta cap) and
   // render once at the end; rendering every step is slow in headless Chrome.
@@ -1226,7 +1246,7 @@ export function createGame(container: HTMLElement): GameAPI {
     render(0.05);
   }
 
-  window.__arborea = { snapshot, metrics, advance };
+  window.__arborea = { snapshot, metrics, advance, travel: travelTo };
 
   // Drive the frame loop automatically so the game is in-running after
   // createGame() + start() (or on load) without requiring the player to press
@@ -1235,7 +1255,7 @@ export function createGame(container: HTMLElement): GameAPI {
   lastFrame = performance.now();
   rafId = requestAnimationFrame(loop);
 
-  return { start, dispose, snapshot, metrics, keydown, setElapsed, tick, render };
+  return { start, dispose, snapshot, metrics, keydown, setElapsed, tick, render, travelTo };
 
   function dispose(): void {
     if (rafId !== null) {

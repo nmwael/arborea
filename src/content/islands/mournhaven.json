@@ -293,5 +293,10 @@
         "h": "textures/saltwatch-deep.png"
       }
     }
+  },
+  "state": {
+    "islandId": "mournhaven",
+    "flags": {},
+    "unlocks": []
   }
 }

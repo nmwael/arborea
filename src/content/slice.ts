@@ -188,6 +188,15 @@ interface IslandJsonVariant {
   sprites: readonly IslandJsonSprite[];
 }
 
+// Per-island progression/state (GPL-11): mutable flags and unlock ids owned
+// by this island. Shipped empty in every island JSON (initial state); the
+// save system mutates flags/unlocks at runtime (SaveSlot.island, save.ts).
+export interface IslandJsonState {
+  islandId: string;
+  flags: Record<string, boolean>;
+  unlocks: string[];
+}
+
 export interface IslandJson {
   width: number;
   height: number;
@@ -208,6 +217,7 @@ export interface IslandJson {
   containers?: readonly IslandJsonContainer[];
   variants?: Record<string, IslandJsonVariant>;
   assets: IslandJsonAssets;
+  state: IslandJsonState;
 }
 
 interface SaltwatchJson extends IslandJson {
@@ -235,6 +245,37 @@ const mournhaven: IslandJson = mournhavenRaw;
 const highmarch: IslandJson = highmarchRaw;
 const lumenfall: IslandJson = lumenfallRaw;
 const briarwick: IslandJson = briarwickRaw;
+
+// All ten island JSON modules keyed by island id: the single source of truth
+// for per-island content. main.ts and hud.ts keep consuming the SLICE_*
+// exports above; island transitions go through loadIsland / getIslandConfig.
+const ISLAND_JSONS: Readonly<Record<string, IslandJson>> = {
+  saltwatch,
+  thornhollow,
+  emberfall,
+  stillmere,
+  bonegate,
+  glassharbor,
+  mournhaven,
+  highmarch,
+  lumenfall,
+  briarwick,
+};
+
+// Every island id the game knows about, saltwatch (the default) first.
+export const ISLAND_IDS: readonly string[] = Object.keys(ISLAND_JSONS);
+
+// Resolves an island id to a concrete island: unknown ids and null fall back
+// to Saltwatch, the default starting island.
+export function resolveIslandId(id: string | null): string {
+  return id !== null && id in ISLAND_JSONS ? id : "saltwatch";
+}
+
+// Loads the full per-island config for the given id (Saltwatch fallback for
+// unknown/null ids). The save system uses this seam for island transitions.
+export function loadIsland(id: string | null): IslandConfig {
+  return islandConfig(ISLAND_JSONS[resolveIslandId(id)]);
+}
 
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
@@ -382,6 +423,7 @@ export interface IslandConfig {
   timeLabel: string;
   assets: IslandJsonAssets;
   spritePrefix: string;
+  state: IslandJsonState;
 }
 
 function islandConfig(src: IslandJson): IslandConfig {
@@ -394,14 +436,14 @@ function islandConfig(src: IslandJson): IslandConfig {
     timeLabel: src.timeLabel,
     assets: src.assets,
     spritePrefix: src.assets.spritePrefix,
+    state: src.state,
   };
 }
 
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
 export function getIslandConfig(islandId: string | null): IslandConfig {
-  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : islandId === "glassharbor" ? glassharbor : islandId === "mournhaven" ? mournhaven : islandId === "highmarch" ? highmarch : islandId === "lumenfall" ? lumenfall : islandId === "briarwick" ? briarwick : saltwatch;
-  return islandConfig(src);
+  return loadIsland(islandId);
 }
 
 export interface IslandView {

@@ -303,5 +303,10 @@
         "h": "textures/saltwatch-deep.png"
       }
     }
+  },
+  "state": {
+    "islandId": "bonegate",
+    "flags": {},
+    "unlocks": []
   }
 }
