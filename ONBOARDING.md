@@ -186,6 +186,9 @@ Every persona runs the same agent files (`.opencode/agents/*.md`) on NVIDIA NIM;
 | `pi` | you want Pi's own agent loop and tools | restart on the next model | `gate.mjs` extension | no (0.74.2) | `NVIDIA_API_KEY` |
 | `goose` | you want Goose's agent loop | restart on the next model | guarded MCP tool server | no | `goose` binary, `NVIDIA_API_KEY` |
 
+The devcontainer installs all four (`.devcontainer/post-create.sh`: opencode and typescript-mcp globally, Pi and the AI SDK through
+`npm install`, Goose 1.64.0 into `/usr/local/bin`). `scripts/check-runtimes.sh` shows what is usable in your checkout and why not.
+
 What we measured (one task each, so treat it as a hint, not a benchmark): a two-line bug fix took Pi 2 m 51 s, the AI SDK runner
 3 m 48 s and opencode about 24 minutes; a 9-file refactor took 16 m, 12 m and 18 m. Pi gave the most complete refactor. opencode gave
 the best fix design but ended with failing tests. Goose was added afterwards and has had a smoke test only. When a run ends
