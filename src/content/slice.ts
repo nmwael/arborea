@@ -217,10 +217,12 @@ interface SaltwatchJson extends IslandJson {
 import saltwatchRaw from "./islands/saltwatch.json";
 import thornhollowRaw from "./islands/thornhollow.json";
 import emberfallRaw from "./islands/emberfall.json";
+import stillmereRaw from "./islands/stillmere.json";
 
 const saltwatch: SaltwatchJson = saltwatchRaw;
 const thornhollow: IslandJson = thornhollowRaw;
 const emberfall: IslandJson = emberfallRaw;
+const stillmere: IslandJson = stillmereRaw;
 
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
@@ -248,12 +250,19 @@ export const TIME_LABEL_EMBERFALL = emberfall.timeLabel;
 export const SLICE_MAP_EMBERFALL: readonly string[] = emberfall.map;
 export const SLICE_SPRITES_EMBERFALL: readonly SpriteInstance[] = emberfall.sprites;
 
+// Stillmere island.
+export const AREA_NAME_STILLMERE = stillmere.areaName;
+export const TIME_LABEL_STILLMERE = stillmere.timeLabel;
+export const SLICE_MAP_STILLMERE: readonly string[] = stillmere.map;
+export const SLICE_SPRITES_STILLMERE: readonly SpriteInstance[] = stillmere.sprites;
+
 // All enemy definitions across islands (saltwatch, then thornhollow, then
 // emberfall). main.ts filters by spriteId prefix per island.
 export const ENEMIES: readonly EnemyDef[] = [
   ...saltwatch.enemies,
   ...thornhollow.enemies,
   ...emberfall.enemies,
+  ...stillmere.enemies,
 ];
 
 export function getSliceMap(look: string | null): readonly string[] {
@@ -273,6 +282,11 @@ export function getThornhollowMap(): readonly string[] {
 // Returns the Emberfall island slice map (60 rows × 61 cols).
 export function getEmberfallMap(): readonly string[] {
   return emberfall.map;
+}
+
+// Returns the Stillmere island slice map (60 rows × 61 cols).
+export function getStillmereMap(): readonly string[] {
+  return stillmere.map;
 }
 
 export interface IslandConfig {
@@ -302,7 +316,7 @@ function islandConfig(src: IslandJson): IslandConfig {
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
 export function getIslandConfig(islandId: string | null): IslandConfig {
-  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : saltwatch;
+  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : saltwatch;
   return islandConfig(src);
 }
 

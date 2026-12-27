@@ -1,0 +1,307 @@
+{
+  "width": 61,
+  "height": 60,
+  "map": [
+    "1111111111111111111111111111111111111111111111111111111111111",
+    "1dddwWWoWoWWooWWWoWooWWWoWooWWooooWWooWWoWoWoWWoooooWooWWoWo1",
+    "1dddwWWoWoWWooWWWoWooWWWoWooWWooooWWooWWoWoWoWWoooooWooWWoWo1",
+    "1dddoWWoWoWWooWWWoWooWWWoWooWWooooWWooWWoWoWoWWoooooWooWWoWo1",
+    "1owooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1oWoWWooWWWWooWoWWWWoWoWWWWoWWoWWoWoWWWoWWWooooooWoWoWoooWoo1",
+    "1oWoWWooWWWWooWoWWWWoWoWWWWoWWoWWoWoWWWoWWWooooooWoWoWoooWoo1",
+    "1oWoWWooWWWWooWoWWWWoWoWWWWoWWwWWoWoWWWoWWWooooooWoWoWoooWoo1",
+    "1ooooooocccccccccccccccccccccccooooooooooooooooooooooooooooo1",
+    "1ooWoWWwcsssssssssssssdsssdssscWoowwowoowwowwooowowoWWoWooWo1",
+    "1ooWoWWocsdsssssssssssssssssdscWoocccccccccccccccccoWWoWooWo1",
+    "1ooWoWWwcssssssssssssssssssssscWowcssssssssssssgsscoWWoWooWo1",
+    "1ooooooocsgssssssssssssssssgsscooocssssssssssssssdcooooooooo1",
+    "1oWWoooocsssdssssdsssssgsssgsscWoocssssssssssssssscWoooooWWo1",
+    "1oWWooowcssssssssssssssssssssscWoocgsgssssddsssssscWoooooWWo1",
+    "1oWWoooocssssgssdssssssssssssscWoocssssssssssssssscWoooooWWo1",
+    "1oooooowcsssddsssssssssssssssscooocsdssssssssssssscooooooooo1",
+    "1oWooooocsssgssssssssssssssssscWoocssssssssssssssscWWWoWoooo1",
+    "1oWooooocssssssssdssgssssssssscWoocccccccccccccccccWWWoWoooo1",
+    "1oWoooowcsssssssssssdsssssdssscWoooowwwooowoowwwowoWWWoWoooo1",
+    "1oooooowcccccccccccccccccccccccsssssswoooooooooooooooooooooo1",
+    "1ooWWooWoosssssssssssdssdsssssssdsssgWooWoWoWoooooWooWWoWooo1",
+    "1ooWWooWoosssssssssssssssssssssssdsssWooWoWoWoooooWooWWoWooo1",
+    "1ooWWooWoosssssssssssssssssssssssssssWwoWwWoWoooooWowWWoWooo1",
+    "1oooooowcccccccccccccccssssssssssssscccccccccccccccccwoooooo1",
+    "1oWWooWwcssdgsgssssssscoWwoWWWooooWocsssssgssssssssscwooWoWo1",
+    "1oWWooWocsssssgssssssscoWooWWWooooWocsgssssssssssssscoooWoWo1",
+    "1oWWooWwcssssssssgdssscoWooWWWooooWwcdsssssgssssgssscwooWoWo1",
+    "1ooooooocssssssssdsssscwooooooooooowcssssdsgggsssssscooooooo1",
+    "1oooWoWwcssssssssssssscWoWWoooWWWooWcssdssddsssssssscWoooWWo1",
+    "1oooWoWocsssssssdssssscWoWWoooWWWooWcssssssssssssssscWoooWWo1",
+    "1oooWoWocgsssssssssssscWoWWoooWWWooWcssgsssssssssssscWoooWWo1",
+    "1oooooowcccccccccccccccoooooooooooowcccccccccccccccccwoooooo1",
+    "1ooooooWwWWwwWWwWoWwwoWoWoWooWoWoWWWWoWwooWWwWWoowWowooWoWoo1",
+    "1ooooooWoWWooWWoWoWoooWoWoWooWoWoWWWWoWoooWWoWWoooWooooWoWoo1",
+    "1ooooooWoWWooWWoWoWoooWoWwWwoWoWoWWWWoWwwoWWoWWoooWooooWoWoo1",
+    "1ooooooooooooooooooooocccccccccccccccccccccccwoooooooooooooo1",
+    "1oWooWooWWWooWWWWooooWcsssssssssssdssssssssscwWoWoWoWWooWoWo1",
+    "1oWooWooWWWooWWWWooooWcsssssssssssdsssssgssscwWoWoWoWWooWoWo1",
+    "1oWooWooWWWooWWWWooooWcsssdssssssssdsssgssdscoWoWoWoWWooWoWo1",
+    "1oooooooooooooooooooowcgsssssssssgssssdssssscwoooooooooooooo1",
+    "1oWoWWoWoooWWoooWWWoWWcssssssssssssssssssssscoWoooWooWWWWWWo1",
+    "1oWoWWoWoooWWoooWWWoWWcssssssssssssssssdsssscoWoooWooWWWWWWo1",
+    "1oWoWWoWoooWWoooWWWoWWcsssssssssssdssssssssscoWoooWooWWWWWWo1",
+    "1ooooooooooooooooooooocccccccccccccccccccccccooooooooooooooo1",
+    "1oWWoooWWWWoWWWWoWWWWWWWWWwWwWWowwWWWWWooowwoWooooWooWWWoWoo1",
+    "1oWWoooWWWWoWWWWoWWWWWWWWWoWoWWoooWWWWWooooooWooooWooWWWoWoo1",
+    "1oWWoooWWWWoWWWWoWWWWWWWWWoWoWWoooWWWWWooooooWooooWooWWWoWoo1",
+    "1ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1oooooWooWooooWWWoWoWooWWooWoWoWoooWoooWoWoWWooWooWoooooWoWo1",
+    "1oooooWooWooooWWWoWoWooWWooWoWoWoooWoooWoWoWWooWooWoooooWoWo1",
+    "1oooooWooWooooWWWoWoWooWWooWoWoWoooWoooWoWoWWooWooWoooooWoWo1",
+    "1ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1oWoWWoWWWoWoWoWWooWoWWWoWooWoWoWoooWWoWWWWWooooWWoWWoWWWWWo1",
+    "1oWoWWoWWWoWoWoWWooWoWWWoWooWoWoWoooWWoWWWWWooooWWoWWoWWWWWo1",
+    "1oWoWWoWWWoWoWoWWooWoWWWoWooWoWoWoooWWoWWWWWooooWWoWWoWWWWWo1",
+    "1ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1ooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo1",
+    "1111111111111111111111111111111111111111111111111111111111111"
+  ],
+  "areaName": "Stillmere",
+  "timeLabel": "00:00",
+  "pickup": {
+    "id": "reagent.drowned-ink",
+    "name": "Drowned Ink",
+    "quantity": 1
+  },
+  "enemies": [
+    {
+      "id": "stillmere.drowned-warden",
+      "name": "Drowned Warden",
+      "hp": 50,
+      "maxHp": 50,
+      "spriteId": "stillmere.drowned-warden",
+      "meleeReach": 1.6,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 18,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 4
+    },
+    {
+      "id": "stillmere.wet-psalmist",
+      "name": "Wet Psalmist",
+      "hp": 35,
+      "maxHp": 35,
+      "spriteId": "stillmere.wet-psalmist",
+      "meleeReach": 1.4,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 14,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    },
+    {
+      "id": "stillmere.late-reflection",
+      "name": "Late Reflection",
+      "hp": 22,
+      "maxHp": 22,
+      "spriteId": "stillmere.late-reflection",
+      "meleeReach": 1.3,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 10,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 2
+    },
+    {
+      "id": "stillmere.bell-ringer",
+      "name": "Bell Ringer",
+      "hp": 45,
+      "maxHp": 45,
+      "spriteId": "stillmere.bell-ringer",
+      "meleeReach": 1.5,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 16,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    }
+  ],
+  "sprites": [
+    {
+      "id": "stillmere.drowned-warden",
+      "x": 14.5,
+      "y": 13.5
+    },
+    {
+      "id": "stillmere.wet-psalmist",
+      "x": 42.5,
+      "y": 14.5
+    },
+    {
+      "id": "stillmere.late-reflection",
+      "x": 16.5,
+      "y": 28.5
+    },
+    {
+      "id": "stillmere.bell-ringer",
+      "x": 33.5,
+      "y": 40.5
+    },
+    {
+      "id": "stillmere.drowned-warden",
+      "x": 30.5,
+      "y": 8.5
+    },
+    {
+      "id": "stillmere.wet-psalmist",
+      "x": 12.5,
+      "y": 30.5
+    },
+    {
+      "id": "stillmere.late-reflection",
+      "x": 46.5,
+      "y": 26.5
+    },
+    {
+      "id": "stillmere.bell-ringer",
+      "x": 24.5,
+      "y": 18.5
+    },
+    {
+      "id": "reagent.drowned-ink",
+      "x": 3.5,
+      "y": 1.5
+    },
+    {
+      "id": "reagent.drowned-ink",
+      "x": 48.5,
+      "y": 28.5
+    },
+    {
+      "id": "prop.floating-pew",
+      "x": 12.5,
+      "y": 14.5
+    },
+    {
+      "id": "prop.floating-pew",
+      "x": 18.5,
+      "y": 15.5
+    },
+    {
+      "id": "prop.floating-pew",
+      "x": 40.5,
+      "y": 15.5
+    },
+    {
+      "id": "prop.floating-pew",
+      "x": 34.5,
+      "y": 17.5
+    },
+    {
+      "id": "prop.submerged-candle",
+      "x": 16.5,
+      "y": 12.5
+    },
+    {
+      "id": "prop.submerged-candle",
+      "x": 44.5,
+      "y": 16.5
+    },
+    {
+      "id": "prop.wet-psalm",
+      "x": 42.5,
+      "y": 28.5
+    },
+    {
+      "id": "prop.altar-stair",
+      "x": 20.5,
+      "y": 26.5
+    },
+    {
+      "id": "prop.bell-chain",
+      "x": 30.5,
+      "y": 38.5
+    },
+    {
+      "id": "prop.bell-chain",
+      "x": 36.5,
+      "y": 42.5
+    }
+  ],
+  "monsters": [
+    {
+      "id": "stillmere.drowned-warden",
+      "x": 14.5,
+      "y": 13.5
+    },
+    {
+      "id": "stillmere.wet-psalmist",
+      "x": 42.5,
+      "y": 14.5
+    },
+    {
+      "id": "stillmere.late-reflection",
+      "x": 16.5,
+      "y": 28.5
+    }
+  ],
+  "containers": [
+    {
+      "id": "container.chest",
+      "x": 2.5,
+      "y": 1.5,
+      "loot": {
+        "id": "reagent.drowned-ink",
+        "quantity": 2
+      }
+    },
+    {
+      "id": "container.urn",
+      "x": 11.5,
+      "y": 4.5,
+      "loot": {
+        "id": "reagent.drowned-ink",
+        "quantity": 1
+      }
+    }
+  ],
+  "assets": {
+    "spritePrefix": "stillmere.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
+}
