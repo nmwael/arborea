@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # agent-run.sh - launch an OpenCode persona on the healthiest NIM model.
 #
-#   scripts/agent-run.sh <agent> <brief|@file> [--dir <workdir>] [--log <file>] [--model <provider/model>] [--runtime opencode|ai|pi]
+#   scripts/agent-run.sh <agent> <brief|@file> [--dir <workdir>] [--log <file>] [--model <provider/model>] [--runtime opencode|ai|pi|goose]
 #
 # --runtime ai (or AGENT_RUNTIME=ai) runs the persona with scripts/ai-runner (AI SDK on NIM) instead of opencode: the
 # runner ranks healthy models itself, fails over between them inside the run, ends a spent step budget with a summary
@@ -9,6 +9,9 @@
 #
 # --runtime pi runs it with the Pi coding agent (scripts/pi-runner: Pi plus a permission/budget gate, fail-over between
 # runs; no typescript MCP). See docs/library/pi-runner.md.
+#
+# --runtime goose runs it with the Goose CLI (scripts/goose-runner: Goose plus a guarded tool server, fail-over between
+# runs; no typescript MCP). Needs the `goose` binary. See docs/library/goose-runner.md.
 #
 # 1. `nim-models.mjs --apply` re-pins every pinned persona to the first Healthy model of its preference list
 #    (live data from nimstats, cached 5 min). --model skips this and forces one model for this run.
@@ -47,6 +50,13 @@ if [ "$RUNTIME" = "pi" ]; then
   ( cd "$DIR" && node "$ROOT/scripts/pi-runner/run.mjs" --agent "$AGENT" --dir "$DIR" --log "$LOG.jsonl" ${FORCE:+--models "$FORCE"} "$BRIEF" ) > "$LOG" 2>&1
   rc=$?
   echo "agent-run: $AGENT (pi runtime) exit $rc, log $LOG, audit $LOG.jsonl" >&2
+  exit $rc
+fi
+
+if [ "$RUNTIME" = "goose" ]; then
+  ( cd "$DIR" && node "$ROOT/scripts/goose-runner/run.mjs" --agent "$AGENT" --dir "$DIR" --log "$LOG.jsonl" ${FORCE:+--models "$FORCE"} "$BRIEF" ) > "$LOG" 2>&1
+  rc=$?
+  echo "agent-run: $AGENT (goose runtime) exit $rc, log $LOG, audit $LOG.jsonl" >&2
   exit $rc
 fi
 

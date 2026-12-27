@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { evaluate } from "../ai-runner/perms.mjs";
 
-const ACTIONS = { read: "read", grep: "read", find: "read", ls: "read", edit: "edit", write: "edit", bash: "shell" };
+const ACTIONS = { read: "read", grep: "read", find: "read", ls: "read", glob: "read", edit: "edit", write: "edit", bash: "shell" };
 const SCRATCH = ["/tmp/opencode"];
 const LOOP_LIMIT = 4;
 

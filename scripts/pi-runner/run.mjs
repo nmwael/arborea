@@ -93,7 +93,7 @@ export function summarize(lines) {
   return r;
 }
 
-async function modelChain(agent, pinned) {
+export async function modelChain(agent, pinned) {
   let ranked = [];
   try {
     const { stdout } = await exec("node", [join(ROOT, "scripts", "nim-models.mjs"), "--json"], { timeout: 120_000, maxBuffer: 8 << 20 });

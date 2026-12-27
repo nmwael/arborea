@@ -189,6 +189,13 @@ system, so the wrapper adds one (the persona's rules, a working-directory fence,
 guard) and fails over to the next healthy model between runs. No typescript MCP server. Setup, flags and caveats:
 [docs/library/pi-runner.md](docs/library/pi-runner.md) (ADR 0024).
 
+### The Goose runtime (Goose CLI on NIM)
+
+A fourth option: `scripts/agent-run.sh <agent> "<brief>" --dir <worktree> --runtime goose` (needs the `goose` binary and
+`NVIDIA_API_KEY`). Goose runs with only our guarded tool server, so the persona's permissions, the directory fence, the step
+budget and the loop guard apply; fail-over restarts on the next healthy model. No typescript MCP. Install, flags and limits:
+[docs/library/goose-runner.md](docs/library/goose-runner.md) (ADR 0025).
+
 ## 8. Guardrails you can rely on
 
 - Every commit passes `scripts/gate.sh` in the pre-commit hook. BDD runs when
