@@ -221,6 +221,9 @@ import stillmereRaw from "./islands/stillmere.json";
 import bonegateRaw from "./islands/bonegate.json";
 import glassharborRaw from "./islands/glassharbor.json";
 import mournhavenRaw from "./islands/mournhaven.json";
+import highmarchRaw from "./islands/highmarch.json";
+import lumenfallRaw from "./islands/lumenfall.json";
+import briarwickRaw from "./islands/briarwick.json";
 
 const saltwatch: SaltwatchJson = saltwatchRaw;
 const thornhollow: IslandJson = thornhollowRaw;
@@ -229,6 +232,9 @@ const stillmere: IslandJson = stillmereRaw;
 const bonegate: IslandJson = bonegateRaw;
 const glassharbor: IslandJson = glassharborRaw;
 const mournhaven: IslandJson = mournhavenRaw;
+const highmarch: IslandJson = highmarchRaw;
+const lumenfall: IslandJson = lumenfallRaw;
+const briarwick: IslandJson = briarwickRaw;
 
 // Saltwatch — default island (game begins here).
 export const AREA_NAME = saltwatch.areaName;
@@ -280,6 +286,24 @@ export const TIME_LABEL_MOURNHAVEN = mournhaven.timeLabel;
 export const SLICE_MAP_MOURNHAVEN: readonly string[] = mournhaven.map;
 export const SLICE_SPRITES_MOURNHAVEN: readonly SpriteInstance[] = mournhaven.sprites;
 
+// Highmarch island.
+export const AREA_NAME_HIGHMARCH = highmarch.areaName;
+export const TIME_LABEL_HIGHMARCH = highmarch.timeLabel;
+export const SLICE_MAP_HIGHMARCH: readonly string[] = highmarch.map;
+export const SLICE_SPRITES_HIGHMARCH: readonly SpriteInstance[] = highmarch.sprites;
+
+// Lumenfall island.
+export const AREA_NAME_LUMENFALL = lumenfall.areaName;
+export const TIME_LABEL_LUMENFALL = lumenfall.timeLabel;
+export const SLICE_MAP_LUMENFALL: readonly string[] = lumenfall.map;
+export const SLICE_SPRITES_LUMENFALL: readonly SpriteInstance[] = lumenfall.sprites;
+
+// Briarwick island.
+export const AREA_NAME_BRIARWICK = briarwick.areaName;
+export const TIME_LABEL_BRIARWICK = briarwick.timeLabel;
+export const SLICE_MAP_BRIARWICK: readonly string[] = briarwick.map;
+export const SLICE_SPRITES_BRIARWICK: readonly SpriteInstance[] = briarwick.sprites;
+
 // All enemy definitions across islands (saltwatch, then thornhollow, then
 // emberfall). main.ts filters by spriteId prefix per island.
 export const ENEMIES: readonly EnemyDef[] = [
@@ -290,6 +314,9 @@ export const ENEMIES: readonly EnemyDef[] = [
   ...bonegate.enemies,
   ...glassharbor.enemies,
   ...mournhaven.enemies,
+  ...highmarch.enemies,
+  ...lumenfall.enemies,
+  ...briarwick.enemies,
 ];
 
 export function getSliceMap(look: string | null): readonly string[] {
@@ -331,6 +358,21 @@ export function getMournhavenMap(): readonly string[] {
   return mournhaven.map;
 }
 
+// Returns the Highmarch island slice map (60 rows × 61 cols).
+export function getHighmarchMap(): readonly string[] {
+  return highmarch.map;
+}
+
+// Returns the Lumenfall island slice map (60 rows × 61 cols).
+export function getLumenfallMap(): readonly string[] {
+  return lumenfall.map;
+}
+
+// Returns the Briarwick island slice map (60 rows × 61 cols).
+export function getBriarwickMap(): readonly string[] {
+  return briarwick.map;
+}
+
 export interface IslandConfig {
   map: readonly string[];
   enemies: readonly EnemyDef[];
@@ -358,7 +400,7 @@ function islandConfig(src: IslandJson): IslandConfig {
 // Returns the full per-island config for a given island id. Unknown ids fall
 // back to Saltwatch (the default starting island).
 export function getIslandConfig(islandId: string | null): IslandConfig {
-  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : islandId === "glassharbor" ? glassharbor : islandId === "mournhaven" ? mournhaven : saltwatch;
+  const src = islandId === "thornhollow" ? thornhollow : islandId === "emberfall" ? emberfall : islandId === "stillmere" ? stillmere : islandId === "bonegate" ? bonegate : islandId === "glassharbor" ? glassharbor : islandId === "mournhaven" ? mournhaven : islandId === "highmarch" ? highmarch : islandId === "lumenfall" ? lumenfall : islandId === "briarwick" ? briarwick : saltwatch;
   return islandConfig(src);
 }
 

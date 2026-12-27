@@ -1,0 +1,297 @@
+{
+  "width": 61,
+  "height": 60,
+  "map": [
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cdddddddgdggdggdggddddgddddgggdddgdddggdddgdgggdgddgddgddgggc",
+    "cddddgdgddggdgdadggdddggdgggggddggddggdddgagdggdggdgddggggdgc",
+    "cdddgddgdddgdggdddddgggggdgddggggddddddgdgddaddddggdgggdgaggc",
+    "cdggagdgcccccddccdccccccaccccdcccccccccccccdcccccccccdgdggadc",
+    "cggggdddgdccdcgcgdcccddcgggcdddcddddcgcdccgdddgddddcdgdddgddc",
+    "cdgdggdgggddggggdddddgdgdddgddggddgdgggdadddgggddgdddgdgdddgc",
+    "cgddggggdgdgdggddggdgggddddgggdgddggdggdggaddgggdggggddddgggc",
+    "cdgggddgddddgdadggagdgdgdggggggaddggddgdgddddggdggdgggggdgggc",
+    "cgggdgdddddgggdgdgdgddgggggggdgdddggdaggdddgddgdgdagggggaddgc",
+    "cddgggddccccccccgccccccccccgcccgccgccccccccccdddddaccgggddggc",
+    "cgdgaggddccadddddcdadcdcddddddcdcaddddcdddddadddddadddggadddc",
+    "cddgddddgdggdadgggdggggdgdgddgdddgggddggggdddddddgdgggdgdgddc",
+    "cgddgddggggdgdggddgggddgggggggddggdggdggggdggdddddddggddgddgc",
+    "cgdddaddddggdggdgddggdddgddddggdgggdgddaagddddgdddddgddgddddc",
+    "cgdddgdddgddddddgdgdggdddgggdddgdgdggdgggdddddggdddadggddgdgc",
+    "cggggggdacccccgccdccccdcgccccccccgcccccdgcdcdcdddddccagggdggc",
+    "cddgggddcddccgddddddcdcccddcddggdgdddddcgddddddddddgdggdggddc",
+    "cgdddddgggaddddddddaddaddddddddddaddddddddddddaadddgdgdgggdgc",
+    "cddddgggddadgagdggggddadadgdagdddddgddggadgddddgdddgdggdgggdc",
+    "cddgggdgdgdggggaggggddddggdgdggdgadgdgdggggdddddddddggdagggdc",
+    "cddggdggddagdgdgaddagdgdggdggdgddgggdddgdggddgdddddddgdgdggdc",
+    "cdgdagddcdcccccccccccccccdcccccccccccccgcccccddddccccdddggdgc",
+    "cgddgddgggddcdddgcddgdcddgcdgcdgcdddggdddccdddddadcacggdgdgdc",
+    "cggdggdaddgddggaddddgggggggggggggggggggggggddaddgdddddggdddgc",
+    "cgddgdggddddddddadddddadddddddadddddddddaddddadddaddgdgdgdgdc",
+    "cddggdgddddgdddddgddgggggggggggggggggggggdggdgdddadddggddgggc",
+    "cdggagagddgdadggdgadgggggggggggggggggggggagddgdddaddggddgdggc",
+    "cgdggagdcdgcccccccccgggggggggggggggggggggccgsssssssssddgggggc",
+    "cgggdggdddgdgddccdcgggggggggggggggggggggggddsdddddddsddddgddc",
+    "cggggddgggddgdggdggdgggggggggggggggggggggggdsdddddddsggdggddc",
+    "cgggdggdgggdgdgggggggggggggggggggggggggggddgsdddddddsgdgggddc",
+    "cdddgggdddddddddaddddaddadddddddddddaddddadasdddddddsgdgdgdgc",
+    "cgdaddgdggdaggddgdggggggggggggggggggggggggddsdddddddsgdddgggc",
+    "cdddgdagcccdcccdccgcgggggggggggggggggggggcccsdddddddsggddggdc",
+    "cggdddgddddccdgdddgcgggggggggggggggggggggcccsaddddddsgdgdddgc",
+    "cgggdggdgddagggggdddgggggggggggggggggggggggdsssssssssdgdgggdc",
+    "cgddgdggggggggdgdggddgdgggddgdggdgddgdgggdgdadddddgggdddggddc",
+    "cdgdgdgddddddggggdddgggggdgdgggddgdggdgdgdggdgaddgdgddgggdgdc",
+    "cggddggddgaddddadddddddddddddddddaddddddddddddadddddadddddggc",
+    "cgdgdggddcccsssssssssssccdcccccccdccccccccdcccdcdddccdgddddgc",
+    "cgggdggdcgggsdddddddadscccggdcddadccddcdccccdddddddgdggdgdddc",
+    "cggdddggddggsdddddddddsgggggdgdddgaagaddgddggdddddddgggdggdgc",
+    "cgdggdggagddsdddddddddsgggdgggadgdgddgdddgggddddgdaddadgddgdc",
+    "cdgggdggggdgsdddddddddsggddggaggddggggggggdgddaddddgdddggdddc",
+    "cdddaggggggdsdddddddddsgdgddgddddgddgdggdgaddddddddggdgdadggc",
+    "cggdgggdccccsdddaaddddscccccccccccccccccccccddadddaccgddgdddc",
+    "cddggddgcddcsdddddddddsdcddddcgdddggdccdcddddddddddggdddgggdc",
+    "cddgdddggggdsssssssssssddgdddggggdddgdddgggggddddadggdddgdddc",
+    "cgdddddddgddddgddgggdddgddggddaddggaddgdggdddddddddggdgggdddc",
+    "cgdddggdddgdgddgddddggdddddgddddddggdgdddddgdggdggadadgdggddc",
+    "cgdggdggggdaggdgdgggdggggdgggggggaggagddgdgdgddggdgggdggggddc",
+    "cdgggdggcccccdcccccgcccccggccgcccccgcdcccgcccccgcccccddddgdgc",
+    "cdggggdgaadddddddcdccddddccddcddddccdcccdccddcdddccdddggggggc",
+    "cddgadggdggggdgdgdggggadgdggddggdgdggddggdggddddgdggdddgggddc",
+    "cgggggdggdggdddddddgdggddgggdddddddgdggdddgdggdgdddggggdddddc",
+    "cgddggdddggddgdggdgddgdgdagagggdgdddgggggddggdgaggdgddddggggc",
+    "cdgggdgdgddggddggdddgggddddgdgdgdddgggdggggdggggdddggdggddgdc",
+    "cggggdgdgggggddgdgddggdggggddgddgdgggdggggdddgddgggggdddddgdc",
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "areaName": "Briarwick",
+  "timeLabel": "00:00",
+  "pickup": {
+    "id": "reagent.dewpetal",
+    "name": "Dewpetal",
+    "quantity": 1
+  },
+  "enemies": [
+    {
+      "id": "briarwick.hedge-warden",
+      "name": "Hedge Warden",
+      "hp": 38,
+      "maxHp": 38,
+      "spriteId": "briarwick.hedge-warden",
+      "meleeReach": 1.4,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 15,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 4
+    },
+    {
+      "id": "briarwick.forager-scrapper",
+      "name": "Forager Scrapper",
+      "hp": 30,
+      "maxHp": 30,
+      "spriteId": "briarwick.forager-scrapper",
+      "meleeReach": 1.2,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 12,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    },
+    {
+      "id": "briarwick.wick-buyer",
+      "name": "Wick Buyer",
+      "hp": 40,
+      "maxHp": 40,
+      "spriteId": "briarwick.wick-buyer",
+      "meleeReach": 1.3,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 16,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 5
+    },
+    {
+      "id": "briarwick.thorn-stalker",
+      "name": "Thorn Stalker",
+      "hp": 34,
+      "maxHp": 34,
+      "spriteId": "briarwick.thorn-stalker",
+      "meleeReach": 1.5,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 17,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 2
+    }
+  ],
+  "sprites": [
+    {
+      "id": "briarwick.hedge-warden",
+      "x": 20.5,
+      "y": 30.5
+    },
+    {
+      "id": "briarwick.forager-scrapper",
+      "x": 48.5,
+      "y": 20.5
+    },
+    {
+      "id": "briarwick.wick-buyer",
+      "x": 48.5,
+      "y": 32.5
+    },
+    {
+      "id": "briarwick.thorn-stalker",
+      "x": 52.5,
+      "y": 40.5
+    },
+    {
+      "id": "briarwick.hedge-warden",
+      "x": 14.5,
+      "y": 16.5
+    },
+    {
+      "id": "briarwick.forager-scrapper",
+      "x": 30.5,
+      "y": 42.5
+    },
+    {
+      "id": "briarwick.wick-buyer",
+      "x": 38.5,
+      "y": 18.5
+    },
+    {
+      "id": "briarwick.thorn-stalker",
+      "x": 26.5,
+      "y": 24.5
+    },
+    {
+      "id": "reagent.dewpetal",
+      "x": 3.5,
+      "y": 1.5
+    },
+    {
+      "id": "reagent.dewpetal",
+      "x": 30.5,
+      "y": 30.5
+    },
+    {
+      "id": "prop.hedge-gate",
+      "x": 8.5,
+      "y": 8.5
+    },
+    {
+      "id": "prop.hedge-gate",
+      "x": 8.5,
+      "y": 44.5
+    },
+    {
+      "id": "prop.inn-door",
+      "x": 14.5,
+      "y": 40.5
+    },
+    {
+      "id": "prop.shop-counter",
+      "x": 48.5,
+      "y": 32.5
+    },
+    {
+      "id": "prop.buyers-tally",
+      "x": 50.5,
+      "y": 34.5
+    },
+    {
+      "id": "prop.wick-green-bench",
+      "x": 30.5,
+      "y": 30.5
+    },
+    {
+      "id": "prop.wick-green-bench",
+      "x": 32.5,
+      "y": 30.5
+    },
+    {
+      "id": "prop.forage-basket",
+      "x": 46.5,
+      "y": 22.5
+    }
+  ],
+  "monsters": [
+    {
+      "id": "briarwick.hedge-warden",
+      "x": 20.5,
+      "y": 30.5
+    },
+    {
+      "id": "briarwick.forager-scrapper",
+      "x": 48.5,
+      "y": 20.5
+    },
+    {
+      "id": "briarwick.wick-buyer",
+      "x": 48.5,
+      "y": 32.5
+    }
+  ],
+  "containers": [
+    {
+      "id": "container.chest",
+      "x": 2.5,
+      "y": 1.5,
+      "loot": {
+        "id": "reagent.dewpetal",
+        "quantity": 2
+      }
+    },
+    {
+      "id": "container.urn",
+      "x": 11.5,
+      "y": 4.5,
+      "loot": {
+        "id": "reagent.dewpetal",
+        "quantity": 1
+      }
+    }
+  ],
+  "assets": {
+    "spritePrefix": "briarwick.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
+}

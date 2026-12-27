@@ -1,0 +1,302 @@
+{
+  "width": 61,
+  "height": 60,
+  "map": [
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "cdddddsddddssddddsssddddsdssdssddsssdddddddddddsdddsdddddsdsc",
+    "cddddssddsdddsddssddssdddssaddddadssddsddssddddddssddddddsddc",
+    "cddddddddddddssddsdsddsdsddsdsdsddddsdddssdsdsssdsddssdddddsc",
+    "cssdssddsdddddddadddddddddadadddddddadaddddddaddddssddddddssc",
+    "cddsasddddddsddaddsdddsdsddddsssdddddssddaddsssddsssdsdssdddc",
+    "csdddaadddsddddsdsddddssddsddssddsdsdssddadddsdddddddccdacdsc",
+    "cdsdddddddsdddsddsdsdssdsdsdsdddddddddssdddddddsdssdssddsdssc",
+    "cssscccccccssdsddsddasddssddsddddsdsdddsdddddddddsdaddsdsdddc",
+    "cssscaddddcdddddddddddddddddadddddddddddaadadddddadssssdadddc",
+    "cdsdcdddddcddddddsddasdsdssadddsdsdsssadsddssdsddssdddssdddsc",
+    "cdddcdaddacdsddddsdddssdsadasassaddddasdddssdddsddssddsaddddc",
+    "csdscccccccdsdsdsdsdddssdsdaasddaddddssddddsdssdddssdddccdcsc",
+    "cdsssddssdddddaddsssddaddsdddddssddddsddsddsdsdsdssdssddsddsc",
+    "cddsssdsadssdddddddaddddddddadddddddddddddddddddddddsddsssddc",
+    "cssdsddddssssdddddsdddddddsddaddssdsdddsdddassdddddsdddsdddsc",
+    "csddssdsddddddsddddddssdsssasdddssddddadsdddsdsddddddddsdssdc",
+    "cdasssddssddsdsdssddddddddsdssasdsdddddddddsddddddddssddddssc",
+    "csddddddadsddaddsdsddscccccccccccccccccdddsassdddddddcdcdcadc",
+    "cdsssddddsdsddddddadddcddaddadddddddddcddddddddddddssddddsdsc",
+    "cssddddaddssddddddddddcsddddssdddsddsscdddsdddsddddddsdssdddc",
+    "csasdsdsassdddsaddddddcsddsdssddssddsscssddssdsdddssddddsdddc",
+    "cdsdasdsssdsdadssdsadscdsdsdddasddassscsdddsdsdsdsdddddddddsc",
+    "cdddcccccccsddssdsdsddcdddsdssdddsasadcdsasdddsadddsaddddsddc",
+    "cssscdddddcsdddddddddacddadddddaddddadcdddddddddddsddddcdccsc",
+    "cdsscdddddcsddddsssdddcssssdssdddsdssscdddsdasdaddsdssddsdddc",
+    "cdddcdddddcssddsddssddcdsdsdsssdsddssdcdsddssdsddssssdddssdsc",
+    "cddscccccccdddddsdsdddcsssddssdsssadsacdddssssssdddsddsdsdsdc",
+    "csddsddssdsdsdddaddsdscdsasddddssdddddcddddsddssdddddsdsdddsc",
+    "cdasdsdddddaddddddddddcddddddddaddddadcadddddddddddssdsdddddc",
+    "cdddssdsddddddsdssdsdscssssdddssssdssscsddsddsssdssddadddcadc",
+    "csssssdddsdsdddsddsdddcdsdaddddsssdsdscsddssddssdsdadsddsdssc",
+    "cssddddssdddsdsssdsdddcccccccccccccccccssddaddssdsssdddadddsc",
+    "csdsdddsddsssdsssddsdassdssddsssdddsddssadadsddddasddsdaddsdc",
+    "csdddsddddssddddddddddddaddddddddddddddddddddddadsssssssssssc",
+    "csassddssddaddssdsdddsssddsddsdsdddddsddsdsdddddddadddsdssssc",
+    "csssdsddsdsddddddsdsdaddsadassdsaddsddsssdsdddddddddddcddddsc",
+    "csdddddasssssdsddddsddsdddddsddsdddsdssssdsddddaddddadssdsssc",
+    "csddcccccccddddddsadddsdadddsddsdsddddsasdsddddddddadassssssc",
+    "csadcdddddcddddddddddddddddddddddddddddddddddddaddddddsddasdc",
+    "csadcdddddcddasdddddddsddddddddssdddsddssdsdadddddddddsddsddc",
+    "cdsdcaddadcssdsdddssdsssddsddddaddddasssdasdddddddddddssasadc",
+    "cdsdcccccccdsddddsdsadsaddddsddddddasadssdssssssassssccddaddc",
+    "csdsdddssdsdddddaddsdsdsdsddddsasdddsssdsddddsdddddssdddssddc",
+    "cddsddddssssdddddaddddddddddddddadddddddaddddddddddsdddddsssc",
+    "cddsdddsdssasddddsdsdsddddddsdsadsddsdssdaaasddsdsdasssddssdc",
+    "cssddddasdsdddssddddddsdddsdssddsddssdssaddssdsddsdssddddssdc",
+    "csdddsadsdsadddddssddddddsaddssddddaddsdddddssssdddsddsdsssdc",
+    "cdddddddsdddddddssdsdddssdsddddsssdddddssdsddsssddddddddacddc",
+    "cdddsdddassddddadadddddddaddddaddddddddddddddddddddddddssdddc",
+    "cdddssddddddsddddsssdsddddddasdaddddaaddsadsdsdsddddssddssdsc",
+    "cddsddddsdsssdsdddsaddddddddsdaassdddddssdsddsaddsasdssdassdc",
+    "cssddsddsddsdddddsssdsddddsdddsdddddadsssdsddaddddddddssdddsc",
+    "cdsddddsssssdddssdssddddsdddddaadsaadddssddsddadddsdssdssddsc",
+    "cdsssdddsdddddaddddddadddddddddddadddadaddaddddddddddssdddssc",
+    "csdddddssssdsdadssdddddddsadssssssdsssddsddddssadsdsassssddsc",
+    "cdddsssdsssssadsdsssssdddaadsdsdsdddsdsddssddssdddsssddddddsc",
+    "cdsdsddssdsdssddddsddsdsadddsdsddsdsdssdsddssddddssdddssdddsc",
+    "cddddsddddsddssdssdsssddddddsssddsdddsssddddddsssssdsdsssdddc",
+    "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  ],
+  "areaName": "Highmarch",
+  "timeLabel": "00:00",
+  "pickup": {
+    "id": "reagent.red-iron-filings",
+    "name": "Red Iron Filings",
+    "quantity": 1
+  },
+  "enemies": [
+    {
+      "id": "highmarch.armory-guard",
+      "name": "Armory Guard",
+      "hp": 45,
+      "maxHp": 45,
+      "spriteId": "highmarch.armory-guard",
+      "meleeReach": 1.5,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 17,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 4
+    },
+    {
+      "id": "highmarch.street-pickpocket",
+      "name": "Street Pickpocket",
+      "hp": 25,
+      "maxHp": 25,
+      "spriteId": "highmarch.street-pickpocket",
+      "meleeReach": 1.2,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 11,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 2
+    },
+    {
+      "id": "highmarch.foundry-smith",
+      "name": "Foundry Smith",
+      "hp": 55,
+      "maxHp": 55,
+      "spriteId": "highmarch.foundry-smith",
+      "meleeReach": 1.6,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 19,
+      "damageIntervalSeconds": 4,
+      "moveIntervalSeconds": 5
+    },
+    {
+      "id": "highmarch.ledger-clerk",
+      "name": "Ledger Clerk",
+      "hp": 32,
+      "maxHp": 32,
+      "spriteId": "highmarch.ledger-clerk",
+      "meleeReach": 1.3,
+      "playerMeleeReach": 1.5,
+      "playerRangedReach": 6,
+      "damage": 14,
+      "damageIntervalSeconds": 3,
+      "moveIntervalSeconds": 3
+    }
+  ],
+  "sprites": [
+    {
+      "id": "highmarch.armory-guard",
+      "x": 14.5,
+      "y": 11.5
+    },
+    {
+      "id": "highmarch.street-pickpocket",
+      "x": 30.5,
+      "y": 20.5
+    },
+    {
+      "id": "highmarch.foundry-smith",
+      "x": 30.5,
+      "y": 25.5
+    },
+    {
+      "id": "highmarch.ledger-clerk",
+      "x": 48.5,
+      "y": 38.5
+    },
+    {
+      "id": "highmarch.armory-guard",
+      "x": 8.5,
+      "y": 41.5
+    },
+    {
+      "id": "highmarch.street-pickpocket",
+      "x": 44.5,
+      "y": 12.5
+    },
+    {
+      "id": "highmarch.foundry-smith",
+      "x": 26.5,
+      "y": 20.5
+    },
+    {
+      "id": "highmarch.ledger-clerk",
+      "x": 18.5,
+      "y": 34.5
+    },
+    {
+      "id": "reagent.red-iron-filings",
+      "x": 3.5,
+      "y": 1.5
+    },
+    {
+      "id": "reagent.red-iron-filings",
+      "x": 31.5,
+      "y": 25.5
+    },
+    {
+      "id": "prop.iron-gate",
+      "x": 7.5,
+      "y": 10.5
+    },
+    {
+      "id": "prop.iron-gate",
+      "x": 7.5,
+      "y": 25.5
+    },
+    {
+      "id": "prop.iron-gate",
+      "x": 7.5,
+      "y": 40.5
+    },
+    {
+      "id": "prop.foundry-bellows",
+      "x": 28.5,
+      "y": 24.5
+    },
+    {
+      "id": "prop.foundry-bellows",
+      "x": 34.5,
+      "y": 30.5
+    },
+    {
+      "id": "prop.ledger-desk",
+      "x": 48.5,
+      "y": 38.5
+    },
+    {
+      "id": "prop.guild-seal",
+      "x": 50.5,
+      "y": 40.5
+    },
+    {
+      "id": "prop.balcony-rail",
+      "x": 54.5,
+      "y": 10.5
+    },
+    {
+      "id": "prop.balcony-rail",
+      "x": 54.5,
+      "y": 30.5
+    }
+  ],
+  "monsters": [
+    {
+      "id": "highmarch.armory-guard",
+      "x": 14.5,
+      "y": 11.5
+    },
+    {
+      "id": "highmarch.street-pickpocket",
+      "x": 30.5,
+      "y": 20.5
+    },
+    {
+      "id": "highmarch.foundry-smith",
+      "x": 30.5,
+      "y": 25.5
+    }
+  ],
+  "containers": [
+    {
+      "id": "container.chest",
+      "x": 2.5,
+      "y": 1.5,
+      "loot": {
+        "id": "reagent.red-iron-filings",
+        "quantity": 2
+      }
+    },
+    {
+      "id": "container.urn",
+      "x": 11.5,
+      "y": 4.5,
+      "loot": {
+        "id": "reagent.red-iron-filings",
+        "quantity": 1
+      }
+    }
+  ],
+  "assets": {
+    "spritePrefix": "highmarch.",
+    "textures": {
+      "wall": "textures/saltwatch-wall.png",
+      "floor": "textures/saltwatch-floor.png",
+      "sky": "textures/saltwatch-sky.png",
+      "wallVariants": [
+        "textures/saltwatch-wall-0.png",
+        "textures/saltwatch-wall-1.png",
+        "textures/saltwatch-wall-2.png",
+        "textures/saltwatch-wall-3.png"
+      ],
+      "floorVariants": [
+        "textures/saltwatch-floor-0.png",
+        "textures/saltwatch-floor-1.png",
+        "textures/saltwatch-floor-2.png",
+        "textures/saltwatch-floor-3.png"
+      ],
+      "floorWetVariants": [
+        "textures/saltwatch-floor-wet-0.png",
+        "textures/saltwatch-floor-wet-1.png",
+        "textures/saltwatch-floor-wet-2.png",
+        "textures/saltwatch-floor-wet-3.png"
+      ],
+      "wallTiles": {
+        "c": "textures/saltwatch-wall-cliff.png",
+        "f": "textures/saltwatch-wall-forest.png",
+        "h": "textures/saltwatch-wall-horizon.png"
+      },
+      "floorTiles": {
+        "g": "textures/saltwatch-ground-grass.png",
+        "d": "textures/saltwatch-dirt.png",
+        "s": "textures/saltwatch-stone.png",
+        "a": "textures/saltwatch-ground-sand.png",
+        "b": "textures/saltwatch-shore-sand.png",
+        "w": "textures/saltwatch-shore-water.png",
+        "o": "textures/saltwatch-shallow.png",
+        "h": "textures/saltwatch-deep.png"
+      }
+    }
+  }
+}
