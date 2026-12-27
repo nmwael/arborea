@@ -40,6 +40,26 @@ function fullPartyWithFillers(): PartyMember[] {
   return party;
 }
 
+// A party that holds every roster id: slots 1-4 filled through
+// recruitCompanion until the party is full, then every remaining companion
+// appended directly. A 5-slot party can only hold 4 companions, so the state
+// "every known companion is recruited" (the only state where
+// nextAvailableCompanion returns null) is reachable synthetically only;
+// nextAvailableCompanion reads characterId from each member, so appended
+// members count as recruited.
+function partyWithWholeRoster(): PartyMember[] {
+  const party = freshParty();
+  for (const characterId of Object.keys(COMPANIONS)) {
+    if (recruitCompanion(characterId, party) === null) break;
+  }
+  for (const def of Object.values(COMPANIONS)) {
+    if (!party.some((member) => member.characterId === def.characterId)) {
+      party.push(expectedMember(def));
+    }
+  }
+  return party;
+}
+
 function expectedMember(def: (typeof COMPANIONS)[string]): PartyMember {
   return {
     characterId: def.characterId,
@@ -53,9 +73,30 @@ function expectedMember(def: (typeof COMPANIONS)[string]): PartyMember {
   };
 }
 
-describe("COMPANIONS registry (Saltwatch companions)", () => {
-  it("exposes exactly the four Saltwatch companions", () => {
-    expect(Object.keys(COMPANIONS)).toEqual(companionIds);
+describe("COMPANIONS registry (full roster)", () => {
+  it("exposes the full 40-companion roster, including the four Saltwatch companions", () => {
+    const ids = Object.keys(COMPANIONS);
+    // CNT-07: 4 Saltwatch companions + 36 wild-island companions.
+    expect(ids).toHaveLength(40);
+    for (const id of companionIds) {
+      expect(ids, id).toContain(id);
+    }
+    // Saltwatch remains exactly the starting four; the rest are wild-island.
+    const saltwatchIds = ids.filter((id) => id.startsWith("saltwatch."));
+    expect(saltwatchIds).toEqual([...companionIds]);
+    expect(ids.length - saltwatchIds.length).toBe(36);
+    // Every entry is well formed and keyed by its own characterId.
+    for (const [key, def] of Object.entries(COMPANIONS)) {
+      expect(def.characterId, key).toBe(key);
+      expect(def.name.length, key).toBeGreaterThan(0);
+      expect(def.hp, key).toBeGreaterThan(0);
+      expect(def.maxHp, key).toBe(def.hp);
+      expect(def.portraitSpriteId.length, key).toBeGreaterThan(0);
+    }
+    // Every companion id resolves to a public portrait (slice.ts PORTRAIT_URLS).
+    for (const id of ids) {
+      expect(companionPortraitUrl(id), id).toBeDefined();
+    }
   });
 
   it("brannoc-tull: Brannoc Tull, 100/100 hp", () => {
@@ -214,13 +255,27 @@ describe("nextAvailableCompanion", () => {
     expect(nextAvailableCompanion(party)).toBe("saltwatch.edda-vane");
   });
 
-  it("returns null when every known companion is already recruited", () => {
+  it("walks past the full Saltwatch four into the wild-island roster", () => {
     const party = freshParty();
     for (const characterId of companionIds) {
       recruitCompanion(characterId, party);
     }
-    expect(nextAvailableCompanion(party)).toBeNull();
+    // The party is full, but the 40-strong roster is not: the next available
+    // is a known, unrecruited wild-island companion.
     expect(firstEmptySlot(party)).toBe(-1);
+    const next = nextAvailableCompanion(party);
+    expect(next).not.toBeNull();
+    const recruited = new Set(party.map((member) => member.characterId));
+    expect(recruited.has(next as string)).toBe(false);
+    expect((next as string) in COMPANIONS).toBe(true);
+  });
+
+  it("returns null when every known companion is already recruited", () => {
+    // A 5-slot party cannot hold all 40 companions, so the party is filled
+    // through recruitCompanion and then completed with the whole roster.
+    const party = partyWithWholeRoster();
+    expect(firstEmptySlot(party)).toBe(-1);
+    expect(nextAvailableCompanion(party)).toBeNull();
   });
 });
 
