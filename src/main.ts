@@ -249,6 +249,11 @@ export function createGame(container: HTMLElement): GameAPI {
   // decays over a short display window.
   let resonanceCastEffect: SpriteInstance | null = null;
   let resonanceHitEffect: { id: string; x: number; y: number; ttl: number } | null = null;
+  // Combat animation state keyed by sprite id. A mob flashes its "attack"
+  // anim when it strikes the player and its "hurt" anim when struck, each
+  // for a short display window. The renderer resolves these per-frame via
+  // SpriteInstance.anim; entries expire and drop out once their TTL passes.
+  const spriteAnims = new Map<string, { anim: "attack" | "hurt"; ttl: number }>();
 
   const movementKeys = new Set(["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"]);
 
@@ -404,6 +409,8 @@ export function createGame(container: HTMLElement): GameAPI {
           enemy.hp = Math.max(0, enemy.hp - damage);
           audio.play("combat:hit");
           say(`You strike the ${enemy.name} for ${damage}.`);
+          spriteAnims.set(enemy.id, { anim: "hurt", ttl: 0.4 });
+          dirty = true;
           hud.setEnemy({
             id: enemy.id,
             name: enemy.name,
@@ -417,6 +424,7 @@ export function createGame(container: HTMLElement): GameAPI {
             enemy.alive = false;
             const index = sprites.findIndex((s) => s.id === enemy.id);
             if (index >= 0) sprites.splice(index, 1);
+            spriteAnims.delete(enemy.id);
             dirty = true;
             say(`The ${enemy.name} falls.`);
           }
@@ -440,6 +448,8 @@ export function createGame(container: HTMLElement): GameAPI {
           enemy.hp = Math.max(0, enemy.hp - damage);
           audio.play("combat:swing");
           say(`You shoot the ${enemy.name} for ${damage}.`);
+          spriteAnims.set(enemy.id, { anim: "hurt", ttl: 0.4 });
+          dirty = true;
           hud.setEnemy({
             id: enemy.id,
             name: enemy.name,
@@ -453,6 +463,7 @@ export function createGame(container: HTMLElement): GameAPI {
             enemy.alive = false;
             const index = sprites.findIndex((s) => s.id === enemy.id);
             if (index >= 0) sprites.splice(index, 1);
+            spriteAnims.delete(enemy.id);
             dirty = true;
             say(`The ${enemy.name} falls.`);
           }
@@ -768,6 +779,20 @@ export function createGame(container: HTMLElement): GameAPI {
       dirty = true;
     }
 
+    // Decay per-sprite combat anims; drop expired entries so billboards revert
+    // to their idle frame once the attack/hurt flash is done.
+    if (spriteAnims.size > 0) {
+      let animDirty = false;
+      for (const [id, state] of spriteAnims) {
+        state.ttl -= deltaSeconds;
+        if (state.ttl <= 0) {
+          spriteAnims.delete(id);
+          animDirty = true;
+        }
+      }
+      if (animDirty) dirty = true;
+    }
+
     if (overlay !== null) return;
     // Movement is now discrete and driven by keydown presses (one tile or one
     // turn per press). The frame loop only drives the realtime enemy damage
@@ -817,6 +842,7 @@ export function createGame(container: HTMLElement): GameAPI {
           enemy.nextDamageAt = now + enemy.damageIntervalSeconds;
           member.hp = Math.max(0, member.hp - enemy.damage);
           enemyDamageCount += 1;
+          spriteAnims.set(enemy.id, { anim: "attack", ttl: 0.4 });
           dirty = true;
           const effect: EffectKind = member.hp <= 0 ? "fallen" : "damage";
           member.effect = effect;
@@ -874,6 +900,13 @@ export function createGame(container: HTMLElement): GameAPI {
     // Active resonance effects are painted as billboards alongside the map
     // sprites: the cast effect sticks to the player, the hit effect flashes
     // at the target until its TTL expires.
+    // Apply active combat anims to billboards so a mob flashes its attack
+    // or hurt frame while the TTL window is open.
+    for (const sprite of sprites) {
+      const state = spriteAnims.get(sprite.id);
+      if (state) sprite.anim = state.anim;
+      else sprite.anim = undefined;
+    }
     const effectSprites: SpriteInstance[] = [];
     if (resonanceCastEffect) effectSprites.push(resonanceCastEffect);
     if (resonanceHitEffect) effectSprites.push(resonanceHitEffect);
