@@ -17,6 +17,7 @@ import { homedir, tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { catalog, loadExtras } from "../ai-runner/extras.mjs";
 import { parseAgentFile, parseJsonc, rulesFor } from "../ai-runner/perms.mjs";
 import { chatSystem, classify, modelChain, parseArgs } from "../pi-runner/run.mjs";
 
@@ -26,7 +27,7 @@ const NIM_HOST = (process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.c
 const STALL_MS = Number(process.env.GOOSE_STALL_MS ?? 240_000);
 
 /** The `--with-extension` value that starts our guarded tool server. */
-export const gooseExt = (rules, root, steps) => `arborea:node ${join(ROOT, "scripts", "goose-runner", "tools-mcp.mjs")} --rules ${rules} --root ${root} --steps ${steps}`;
+export const gooseExt = (rules, root, steps) => `arborea:node ${join(ROOT, "scripts", "goose-runner", "tools-mcp.mjs")} --rules ${rules} --root ${root} --steps ${steps} --opencode ${join(ROOT, ".opencode")}`;
 
 /** argv for an interactive `goose session` that has only our guarded tools. */
 export const gooseChatArgs = ({ ext, system }) => ["session", "--no-profile", "--with-extension", ext, "--system", system, "--max-turns", "200"];
@@ -144,8 +145,8 @@ async function main() {
     if (opts.log) writeFileSync(opts.log, "");
     writeFileSync(join(work, "rules.json"), JSON.stringify(rules));
     const system =
-      `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Use only the arborea tools: read, glob, grep, edit, write, bash. ` +
-      `You never run git add/commit/push. You have a budget of ${steps} tool calls; when it is spent further calls are refused and you must write a final report.`;
+      `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Use only the arborea tools: read, glob, grep, edit, write, bash, skill, command. ` +
+      `You never run git add/commit/push. You have a budget of ${steps} tool calls; when it is spent further calls are refused and you must write a final report.${catalog(loadExtras(join(ROOT, ".opencode")))}`;
 
     const env = { ...process.env, GOOSE_PATH_ROOT: join(work, "goose"), GOOSE_PROVIDER: "openai", GOOSE_MODE: "auto", GOOSE_TELEMETRY_OFF: "1", OPENAI_HOST: NIM_HOST, OPENAI_BASE_PATH: "v1/chat/completions", OPENAI_API_KEY: process.env.NVIDIA_API_KEY };
     if (opts.chat) {

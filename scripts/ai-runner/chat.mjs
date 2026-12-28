@@ -6,7 +6,7 @@
 //
 // Same persona file, permission rules, cwd fence and typescript MCP as `run.mjs`; the step budget applies per turn,
 // the loop guard per repeated call. A failing model (429, timeout) is swapped for the next healthy one mid-session.
-// Commands: /models  /model <id>  /reset  /exit.   Needs NVIDIA_API_KEY and a terminal.
+// Chat commands: /models  /model <id>  /reset  /exit; the project's own slash commands (/feedback, /gate, ...) and skills work too.   Needs NVIDIA_API_KEY and a terminal.
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -15,6 +15,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, stepCountIs } from "ai";
+import { catalog, expandCommand, loadExtras } from "./extras.mjs";
 import { classify, repairToolCall } from "./loop.mjs";
 import { parseAgentFile, parseJsonc, rulesFor } from "./perms.mjs";
 import { makeTools } from "./tools.mjs";
@@ -96,9 +97,10 @@ async function main() {
   if (models.length === 0) return void console.error("ai-runner chat: no model to run on") ?? 2;
 
   const mcp = opts.mcp ? await startMcp(config, rules) : { tools: {}, close: async () => undefined };
-  const tools = { ...makeTools({ cwd: opts.dir, rules }), ...mcp.tools };
+  const extras = loadExtras(join(ROOT, ".opencode"));
+  const tools = { ...makeTools({ cwd: opts.dir, rules, extras }), ...mcp.tools };
   const provider = createOpenAICompatible({ name: "nim", baseURL: NIM_URL, apiKey: process.env.NVIDIA_API_KEY });
-  const system = `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Tools: ${Object.keys(tools).join(", ")}. You never run git add/commit/push. This is an interactive session: answer the user, use tools when needed, keep replies short.`;
+  const system = `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Tools: ${Object.keys(tools).join(", ")}. You never run git add/commit/push. This is an interactive session: answer the user, use tools when needed, keep replies short.${catalog(extras)}`;
   const markDown = (id) => exec("node", [join(ROOT, "scripts", "nim-models.mjs"), "--down", `nvidia/${id}`], { timeout: 60_000 });
 
   let messages = [];
@@ -119,7 +121,9 @@ async function main() {
         line = "";
         continue;
       }
-      messages.push({ role: "user", content: line });
+      const expanded = expandCommand(extras.commands, line);
+      if (expanded) console.error(`  (${line.split(/\s/)[0]} expanded)`);
+      messages.push({ role: "user", content: expanded ?? line });
       line = "";
       try {
         const turn = await takeTurn({ messages, models, start: current, system, tools, steps: opts.steps, createModel: (id) => provider.chatModel(id), markDown });

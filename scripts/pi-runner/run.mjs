@@ -107,12 +107,15 @@ export async function modelChain(agent, pinned) {
   return [...new Set([...(first && (ranked.length === 0 || ranked.includes(first)) ? [first] : []), ...ranked])].slice(0, 4);
 }
 
+/** Pi reads opencode's skills and slash commands natively: SKILL.md folders and $ARGUMENTS templates in the same files. */
+export const extraFlags = () => ["--skill", join(ROOT, ".opencode", "skills"), "--prompt-template", join(ROOT, ".opencode", "commands")];
+
 /** The persona's system text for an interactive session: the one-shot budget sentence is replaced. */
-export const chatSystem = (text) => text.replace(/You have a budget of .*$/s, "This is an interactive session: answer the user and use tools when needed.");
+export const chatSystem = (text) => text.replace(/You have a budget of [^.]*\./, "This is an interactive session: answer the user and use tools when needed.");
 
 /** Pi's argv for an interactive session: the gate extension, NIM models (Ctrl+P cycles them), the persona prompt, an optional first message. */
 export function piChatArgs({ models, tools, system, brief }) {
-  return ["--no-session", "--offline", "--no-extensions", "-e", join(ROOT, "scripts", "pi-runner", "gate.mjs"), "--no-skills", "--no-prompt-templates",
+  return ["--no-session", "--offline", "--no-extensions", "-e", join(ROOT, "scripts", "pi-runner", "gate.mjs"), "--no-skills", "--no-prompt-templates", ...extraFlags(),
     "--provider", "nim", "--model", models[0], "--models", models.map((m) => `nim/${m}`).join(","), "--tools", tools.join(","), "--system-prompt", system, ...(brief ? [brief] : [])];
 }
 
@@ -226,7 +229,7 @@ async function main() {
       result = await runPi({
         cwd: opts.dir,
         env: { ...process.env, PI_GATE_RULES: join(work, "rules.json"), PI_GATE_ROOT: opts.dir, PI_GATE_STEPS: String(Math.max(1, steps - used)), PI_CODING_AGENT_DIR: agentDir },
-        args: ["--mode", "json", "--no-session", "--offline", "--no-extensions", "-e", join(ROOT, "scripts", "pi-runner", "gate.mjs"), "--no-skills", "--no-prompt-templates",
+        args: ["--mode", "json", "--no-session", "--offline", "--no-extensions", "-e", join(ROOT, "scripts", "pi-runner", "gate.mjs"), "--no-skills", "--no-prompt-templates", ...extraFlags(),
           "--provider", "nim", "--model", id, "--tools", tools.join(","), "--system-prompt", join(work, "system.md"), prompt],
         onLine: (line) => {
           try {

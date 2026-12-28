@@ -11,10 +11,11 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { z } from "zod";
 import { createGate } from "../pi-runner/gate.mjs";
+import { loadExtras } from "../ai-runner/extras.mjs";
 import { makeTools } from "../ai-runner/tools.mjs";
 
-export function buildServer({ rules, root, steps }) {
-  const tools = makeTools({ cwd: root, rules });
+export function buildServer({ rules, root, steps, opencodeDir }) {
+  const tools = makeTools({ cwd: root, rules, extras: opencodeDir ? loadExtras(opencodeDir) : undefined });
   const gate = createGate({ rules, root, steps });
   const list = Object.entries(tools).map(([name, t]) => ({
     name,
@@ -60,6 +61,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     rules: JSON.parse(readFileSync(argOf("--rules"), "utf8")),
     root: resolve(argOf("--root") ?? process.cwd()),
     steps: Number(argOf("--steps") ?? 60),
+    opencodeDir: argOf("--opencode"),
   });
   const rl = createInterface({ input: process.stdin });
   let chain = Promise.resolve();

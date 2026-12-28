@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { evaluate } from "../ai-runner/perms.mjs";
 
-const ACTIONS = { read: "read", grep: "read", find: "read", ls: "read", glob: "read", edit: "edit", write: "edit", bash: "shell" };
+const ACTIONS = { read: "read", grep: "read", find: "read", ls: "read", glob: "read", edit: "edit", write: "edit", bash: "shell", skill: "skill", command: "skill" };
 const SCRATCH = ["/tmp/opencode"];
 const LOOP_LIMIT = 4;
 
@@ -42,6 +42,7 @@ export function createGate({ rules, root, steps, loopLimit = LOOP_LIMIT }) {
     }
     let resource;
     if (action === "shell") resource = String(input?.command ?? "").trim();
+    else if (action === "skill") resource = String(input?.name ?? "*");
     else {
       resource = resourceOf(input?.path ?? input?.file_path ?? input?.pattern ?? ".");
       if (resource === null) return { block: true, reason: `DENIED: "${input?.path}" is outside the working directory.` };

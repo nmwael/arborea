@@ -1,9 +1,18 @@
 // The interactive modes: the ai chat turn (history + fail-over) and the --chat flag of the pi/goose runners.
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it } from "vitest";
 
 // @ts-expect-error plain .mjs
 import { parseChatArgs, slashCommand, takeTurn } from "../../scripts/ai-runner/chat.mjs";
+// @ts-expect-error plain .mjs
+import { catalog, expandCommand, findSkill, loadExtras } from "../../scripts/ai-runner/extras.mjs";
+// @ts-expect-error plain .mjs
+import { makeTools } from "../../scripts/ai-runner/tools.mjs";
+// @ts-expect-error plain .mjs
+import { createGate } from "../../scripts/pi-runner/gate.mjs";
 // @ts-expect-error plain .mjs
 import { chatSystem, parseArgs, piChatArgs } from "../../scripts/pi-runner/run.mjs";
 // @ts-expect-error plain .mjs
@@ -62,9 +71,46 @@ describe("chat helpers", () => {
     expect(args.at(-1)).toBe("hi");
     expect(args).not.toContain("json");
     expect(piChatArgs({ models: ["a"], tools: [], system: "/s.md", brief: "" }).at(-1)).toBe("/s.md");
-    const g = gooseChatArgs({ ext: gooseExt("/r.json", "/w", 100000), system: "sys" });
+    const g = gooseChatArgs({ ext: gooseExt("/r.json", "/w", 100000).replace(/ --opencode \S+$/, " --opencode /o"), system: "sys" });
     expect(g.slice(0, 3)).toEqual(["session", "--no-profile", "--with-extension"]);
-    expect(g[3]).toMatch(/^arborea:node .*tools-mcp\.mjs --rules \/r\.json --root \/w --steps 100000$/);
+    expect(g[3]).toMatch(/^arborea:node .*tools-mcp\.mjs --rules \/r\.json --root \/w --steps 100000 --opencode \/o$/);
     expect(chatSystem("Persona.\n\nYou have a budget of 60 tool calls; stop.")).toBe("Persona.\n\nThis is an interactive session: answer the user and use tools when needed.");
+  });
+});
+
+describe("opencode commands and skills in the other runtimes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "extras-"));
+  mkdirSync(join(dir, "commands"), { recursive: true });
+  mkdirSync(join(dir, "skills", "adr"), { recursive: true });
+  writeFileSync(join(dir, "commands", "feedback.md"), "---\ndescription: Shape feedback\n---\n\nFeedback: $ARGUMENTS\n\nLoad the skill.\n");
+  writeFileSync(join(dir, "skills", "adr", "SKILL.md"), "---\nname: ADR\ndescription: Write an ADR\n---\n\n# Steps\n1. Do it.\n");
+  const extras = loadExtras(dir);
+
+  it("loads commands and skills from the opencode folders", () => {
+    expect(extras.commands.feedback.description).toBe("Shape feedback");
+    expect(extras.skills.adr.title).toBe("ADR");
+    expect(findSkill(extras.skills, "ADR")?.id).toBe("adr");
+    expect(catalog(extras)).toContain("/feedback: Shape feedback");
+  });
+
+  it("expands a slash command with its arguments and ignores unknown ones", () => {
+    expect(expandCommand(extras.commands, "/feedback the sky is dull")).toContain("Feedback: the sky is dull");
+    expect(expandCommand(extras.commands, "/nope x")).toBeNull();
+    expect(expandCommand(extras.commands, "plain text")).toBeNull();
+  });
+
+  it("offers skill and command tools only when extras are given, and honours permission rules", async () => {
+    expect(makeTools({ cwd: dir, rules: [] }).skill).toBeUndefined();
+    const allow = makeTools({ cwd: dir, rules: [], extras });
+    expect(await allow.skill.execute({ name: "adr" })).toContain("1. Do it.");
+    expect(await allow.command.execute({ name: "feedback", arguments: "x" })).toContain("Feedback: x");
+    expect(await allow.skill.execute({ name: "zzz" })).toContain("Available: adr");
+    const deny = makeTools({ cwd: dir, rules: [{ action: "skill", resource: "adr", effect: "deny" }], extras });
+    expect(await deny.skill.execute({ name: "adr" })).toContain("DENIED");
+  });
+
+  it("the pi/goose gate lets skill and command through unless a rule denies it", () => {
+    expect(createGate({ rules: [], root: dir, steps: 9 })("skill", { name: "adr" })).toBeNull();
+    expect(createGate({ rules: [{ action: "skill", resource: "gate", effect: "deny" }], root: dir, steps: 9 })("command", { name: "gate" })).toMatchObject({ block: true });
   });
 });

@@ -6,6 +6,7 @@ import { globSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node
 import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { tool } from "ai";
 import { z } from "zod";
+import { expandCommand, findSkill } from "./extras.mjs";
 import { evaluate } from "./perms.mjs";
 
 const MAX_OUTPUT = 24_000;
@@ -13,7 +14,7 @@ const SKIP_DIRS = ["node_modules", ".git", "dist", "coverage", "playwright-repor
 
 const clip = (s, max = MAX_OUTPUT) => (s.length > max ? `${s.slice(0, max)}\n... [${s.length - max} more characters cut]` : s);
 
-export function makeTools({ cwd, rules, scratch = ["/tmp/opencode"], shellTimeoutMs = 120_000, shell = "bash" }) {
+export function makeTools({ cwd, rules, extras, scratch = ["/tmp/opencode"], shellTimeoutMs = 120_000, shell = "bash" }) {
   const root = resolve(cwd);
 
   /** Resolve a path inside the working directory (or a scratch directory); null when it escapes. */
@@ -137,6 +138,25 @@ export function makeTools({ cwd, rules, scratch = ["/tmp/opencode"], shellTimeou
           return `${head}${clip(out.text.trim() || "(no output)")}\nexit ${out.code}`;
         }),
     }),
+    ...(extras
+      ? {
+          skill: tool({
+            description: "Load a skill (a playbook from .opencode/skills) by name and return its full text. Load the matching skill before doing the work it covers.",
+            inputSchema: z.object({ name: z.string() }),
+            execute: ({ name }) =>
+              guarded("skill", name, () => {
+                const sk = findSkill(extras.skills, name);
+                return sk ? `# ${sk.title}\n\n${sk.body}` : `No skill named "${name}". Available: ${Object.keys(extras.skills).join(", ")}`;
+              }),
+          }),
+          command: tool({
+            description: "Expand one of the project's slash commands (like /feedback or /gate) into its instructions, then follow them.",
+            inputSchema: z.object({ name: z.string(), arguments: z.string().optional() }),
+            execute: ({ name, arguments: args }) =>
+              guarded("skill", name, () => expandCommand(extras.commands, `/${name.replace(/^\//, "")} ${args ?? ""}`) ?? `No command /${name}. Available: ${Object.keys(extras.commands).map((c) => `/${c}`).join(", ")}`),
+          }),
+        }
+      : {}),
   };
 }
 

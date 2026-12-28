@@ -14,6 +14,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { catalog, loadExtras } from "./extras.mjs";
 import { runAgent } from "./loop.mjs";
 import { evaluate, parseAgentFile, parseJsonc, rulesFor } from "./perms.mjs";
 import { makeTools } from "./tools.mjs";
@@ -119,7 +120,8 @@ async function main() {
   if (opts.log) writeFileSync(opts.log, "");
 
   const mcp = opts.mcp ? await startMcp(config, rules) : { tools: {}, close: async () => undefined };
-  const tools = { ...makeTools({ cwd: opts.dir, rules }), ...mcp.tools };
+  const extras = loadExtras(join(ROOT, ".opencode"));
+  const tools = { ...makeTools({ cwd: opts.dir, rules, extras }), ...mcp.tools };
   if (opts.dryRun) {
     console.log(`agent ${opts.agent} (${agentFile})\nmodels ${models.join(", ")}\nsteps ${steps}\nrules ${rules.length}\ntools ${Object.keys(tools).join(", ")}`);
     await mcp.close();
@@ -128,7 +130,7 @@ async function main() {
   const provider = createOpenAICompatible({ name: "nim", baseURL: NIM_URL, apiKey: process.env.NVIDIA_API_KEY });
   const system =
     `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Tools: ${Object.keys(tools).join(", ")}. ` +
-    `You never run git add/commit/push. You have a budget of ${steps} tool-calling steps; when it runs low you will be asked for a final report.`;
+    `You never run git add/commit/push. You have a budget of ${steps} tool-calling steps; when it runs low you will be asked for a final report.${catalog(extras)}`;
 
   const result = await runAgent({
     system,

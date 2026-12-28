@@ -205,6 +205,22 @@ All four read the same `.opencode/agents/<agent>.md` (default `developer`), so t
 `--agent`, `--dir <worktree>`, `--model <nim id>`. They need a real terminal (`docker exec -it ... npm run chat -- pi` from the host) and
 `NVIDIA_API_KEY`. In chat there is no step budget (the loop guard and permissions still apply); `ai` chat has `/models`, `/model <id>`, `/reset`, `/exit`.
 
+**What carries over from opencode** (all read from the same files in `.opencode/`, nothing is duplicated):
+
+| opencode feature | opencode | ai | pi | goose |
+|---|---|---|---|---|
+| Persona prompt, `steps`, path permissions | yes | yes | yes | yes |
+| Global rules (no `git commit`, etc.) | yes | yes | yes | yes |
+| Slash commands (`.opencode/commands`: `/feedback`, `/gate`, `/idea`, ...) | yes | yes (chat expands them; `command` tool in one-shot) | yes (native prompt templates) | via the `command` tool (the model is told to call it) |
+| Skills (`.opencode/skills`) | yes | `skill` tool | native `--skill` | `skill` tool |
+| typescript MCP (code intelligence) | yes | yes | no | no |
+| Subagents (`build` delegating to personas) | yes | no | no | no |
+| `ask` permission prompts | yes | treated as deny | treated as deny | treated as deny |
+| Todo tool, TUI niceties | yes | no | Pi has its own | Goose has its own |
+
+So `/feedback`, the skills and the persona rules behave the same everywhere; what you lose outside opencode is the `build` director that
+delegates to other personas (run the persona you want with `--agent`) and the typescript MCP in Pi and Goose.
+
 What we measured (one task each, so treat it as a hint, not a benchmark): a two-line bug fix took Pi 2 m 51 s, the AI SDK runner
 3 m 48 s and opencode about 24 minutes; a 9-file refactor took 16 m, 12 m and 18 m. Pi gave the most complete refactor. opencode gave
 the best fix design but ended with failing tests. Goose was added afterwards and has had a smoke test only. When a run ends
