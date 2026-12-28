@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- ACE-Step cover mode: `/v1/audio/generate` accepts `reference_audio_base64` (plus `cover_strength`, `bpm`, `keyscale`, `timesignature`, `lyrics`) and re-renders a plain synth render of a score as a produced track that keeps its melody; `scripts/generate_audio.py --reference` does it from the command line.
 - Music engine choice on the GPU server: `vgi.ps1` gets an interactive menu and `vgi.ps1 music musicgen|musicgen-medium|ace-step`. ACE-Step 1.5 turbo makes stereo 48 kHz music up to 240 s (optional `lyrics`) and fits a 12 GB card; `docs/assets/vgi-openapi.json` is refreshed and the `gpu-inference` skill notes the longer limit. Engine setup and the one-time model conversion are documented in arborea-gpu's README.
 - Wiki at `https://nmwael.github.io/arborea/wiki/` — game guide, how-it’s-made, spells & Resonance magic, progression (island milestones, seven roadmap stages, combat, herbalism), islands, creatures, companions (with full class descriptions), and items; built from `docs/wiki/` with `scripts/build-wiki.mjs` and shipped alongside the game in the same Pages deploy.
 - Island selection via `?island=thornhollow`: the game loads the Thornhollow slice map, sprites, and `thornhollow.*` enemies instead of Saltwatch, with a Briar Resin pickup and a Thornhollow HUD area label; default (`?island=` Saltwatch behavior) unchanged.

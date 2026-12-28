@@ -84,7 +84,7 @@ For a new asset, add a job to the script (same pattern) rather than running a on
 | `POST /v1/effects/generate` | Attack/impact/fire/heal effect: glow on black keyed to alpha, animated frames | `gpu-api.py effect` |
 | `POST /v1/images/postprocess` | Re-crop, downscale or re-palette an existing image (CPU, fast) | `gpu-api.py postprocess` |
 | `POST /v1/palettes/extract` | Build an N-colour palette (up to 256) from approved art, keeping locked colours | `gpu-api.py palette` |
-| `POST /v1/audio/generate` | `engine: music` (MusicGen ≤30 s, or ACE-Step 1.5 turbo ≤240 s with optional `lyrics`, chosen on the server with `vgi.ps1 music`) or `sfx` (Stable Audio Open, ≤47 s) | `gpu-api.py audio` / `gpu-api.py sfx` |
+| `POST /v1/audio/generate` | `engine: music` (MusicGen ≤30 s, or ACE-Step 1.5 turbo ≤240 s with optional `lyrics`, chosen on the server with `vgi.ps1 music`; cover mode: pass `reference_audio_base64`, e.g. a synth render of a `src/audio/scores.ts` cue, with `--reference`/`--keyscale`/`--bpm` on `generate_audio.py`) or `sfx` (Stable Audio Open, ≤47 s) | `gpu-api.py audio` / `gpu-api.py sfx` |
 | `POST /v1/audio/postprocess` | Loop, resample or 8-bit an existing clip (CPU) | `curl` (no client command yet) |
 | `POST /v1/images/generate` | Raw SDXL image, no retro post: concept art only, **never game sprites or textures** | `gpu-api.py image` |
 
