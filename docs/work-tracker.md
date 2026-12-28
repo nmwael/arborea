@@ -53,6 +53,12 @@ removes them from this list.
 - 2026-12-28 lockpicking and trapped chests — a mini-game or risk/reward when opening chests in dungeons (by human)
 - 2026-12-28 per-island weather — Saltwatch volcanic ash, Thornhollow briar pollen, Emberfall embers, with visual and movement effects (by human)
 - 2026-12-28 research and develop more puzzle and escape room riddles / puzzles (by human)
+- 2026-12-28 square dance real-time combat — enemies and player strafe around each other on the grid in real time; positioning, timing, and reach decide the fight (by human)
+- 2026-12-28 night brings different enemies — some monsters only spawn after dark; night is more dangerous and changes what is safe to explore (by human)
+- 2026-12-28 tile-grid symbol puzzle — align symbols on a tile grid to open a door or disable a trap (by human)
+- 2026-12-28 mirrored room — actions in one chamber affect a mirrored counterpart elsewhere; solve by coordinating both sides (by human)
+- 2026-12-28 shifting maze — a dungeon area that rearranges itself; navigate by spatial reasoning and landmarks (by human)
+- 2026-12-28 time-gated NPC schedules — shops close at night, companions have routines, certain encounters only happen at specific times (by human)
 
 ---
 
