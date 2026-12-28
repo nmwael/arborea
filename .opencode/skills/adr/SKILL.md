@@ -1,5 +1,5 @@
 ---
-name: ADR
+name: adr
 description: Write or update an Architecture Decision Record in docs/adr. Use when a significant technical or product choice is made, revised, or superseded.
 ---
 

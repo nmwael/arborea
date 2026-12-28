@@ -1,5 +1,5 @@
 ---
-name: Web Audio
+name: web-audio
 description: Add original procedural Web Audio SFX, ambience, and music with autoplay-safe unlocking and volume control. Use for any audio work.
 ---
 

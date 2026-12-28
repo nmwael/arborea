@@ -1,5 +1,5 @@
 ---
-name: QA persona
+name: qa-persona
 description: Adopt the Arborea QA engineer role for Gherkin stories, BDD step definitions, builds, unit tests, Playwright smoke tests, console checks, and severity-ordered bug reports. Use before declaring a change done.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: Game UI UX
+name: game-ui-ux
 description: Design the HUD, menus, party panel, and accessibility rules for Arborea. Use for any UI, overlay, typography, focus, or readability work.
 ---
 

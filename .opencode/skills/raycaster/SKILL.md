@@ -1,5 +1,5 @@
 ---
-name: Raycaster
+name: raycaster
 description: Implement and debug the first-person grid dungeon raycaster in Canvas 2D. Use for rendering, lighting, sprites, resize, or raycasting bugs.
 ---
 

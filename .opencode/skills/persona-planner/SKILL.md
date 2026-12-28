@@ -1,5 +1,5 @@
 ---
-name: Planner persona
+name: planner-persona
 description: Adopt the Arborea planner role to design stage-by-stage game development roadmaps. Each stage pairs visible (visual) milestones with technical milestones so progression is demonstrable in the browser and in the codebase. Use when the project needs a roadmap, release planning, or stage sequencing.
 ---
 

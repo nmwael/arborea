@@ -1,5 +1,5 @@
 ---
-name: Feedback shaping
+name: feedback-shaping
 description: Turn vague or subjective feedback ("the HUD should feel fuller", "combat feels floaty", "it's too dark") into concrete, checkable work by showing the current state, asking a few numbered questions with visible options, and optionally comparing variants. Use for /feedback, and in /groom or /idea whenever an idea describes a feeling rather than a change.
 ---
 

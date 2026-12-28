@@ -1,5 +1,5 @@
 ---
-name: GPU Textures
+name: gpu-textures
 description: Generate seamless Arborea wall, floor, water, ground, sky and forest/cliff textures on the local GPU, as variant sets so a corridor does not look like one repeated strip. Use for any tile or outdoor face request.
 ---
 

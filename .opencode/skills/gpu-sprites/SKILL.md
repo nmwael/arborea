@@ -1,5 +1,5 @@
 ---
-name: GPU Sprites
+name: gpu-sprites
 description: Generate cut-out Arborea mob, NPC, creature and prop sprites with idle, attack and hurt frames on the local GPU, install the picked variant and rebuild the atlas. Use for any monster, non-hostile creature, tree, bush, rock or decoration billboard.
 ---
 

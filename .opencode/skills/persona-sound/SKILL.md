@@ -1,5 +1,5 @@
 ---
-name: Sound persona
+name: sound-persona
 description: Adopt the Arborea sound designer role for procedural Web Audio SFX, ambience, music, mute, and volume. Use for any audio work.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: Session handoff
+name: session-handoff
 description: "Keep the agent session light: write or update a rolling HANDOFF.md capturing mission, state, decisions, and next steps, then suggest clearing (/new) or compacting. Use proactively when the session grows long, after finishing a committed work cluster, when switching to an unrelated task, or when the user says wrap up, hand off, summarize, pause, clear, or start fresh. Also use when resuming work: read HANDOFF.md first."
 ---
 

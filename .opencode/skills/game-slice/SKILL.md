@@ -1,5 +1,5 @@
 ---
-name: Game slice
+name: game-slice
 description: Scope a game request into the smallest playable browser-testable slice. Use when a feature request is broad, vague, or risky.
 ---
 

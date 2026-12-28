@@ -1,5 +1,5 @@
 ---
-name: Playtest
+name: playtest
 description: Run a repeatable browser smoke test with Playwright. Use after changes to movement, rendering, UI, audio, or the dev server.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: Work triage
+name: work-triage
 description: Route work units to the path-scoped persona subagents and the cheaper Tier 2 NIM agents. Use when a request contains multiple units, when deciding whether a cheap pinned model can take part of the work, before fanning out lore or docs batches, or when grooming a backlog. Planning, review, and commits stay with the build agent.
 ---
 

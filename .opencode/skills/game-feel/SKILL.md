@@ -1,5 +1,5 @@
 ---
-name: Game feel
+name: game-feel
 description: Add bounded game juice such as hit-stop, trauma shake, easing, squash and stretch, and knockback. Use when an action feels flat or unresponsive.
 ---
 

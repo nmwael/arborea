@@ -1,5 +1,5 @@
 ---
-name: Director persona
+name: director-persona
 description: Adopt the Arborea director role to scope work, choose personas, integrate exported APIs, verify builds, and maintain docs. Use for planning, ambiguous requests, or cross-area changes.
 ---
 

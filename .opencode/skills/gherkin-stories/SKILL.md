@@ -1,5 +1,5 @@
 ---
-name: Gherkin stories
+name: gherkin-stories
 description: Write and review Gherkin feature files and Playwright-BDD steps for Arborea. Use when authoring scenarios, naming steps, or keeping specs player-readable.
 ---
 

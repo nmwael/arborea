@@ -66,6 +66,7 @@ removes them from this list.
 | CMB-06 | Saltwatch mobs & enemy definitions (wretch, drowned, tide-husk, brine-crawler) | Combat | done | ai | `src/content/slice.ts` |
 | CMB-08 | Shoreline rendering fixes — anti-aliased water/land edges (no jagged pixels), wet-sand → foam → water transition bands, irregular non-repeating acantilado coastline shapes | Combat | done | ai | `src/render/raycaster.ts`, `src/render/sprites.ts`, `public/textures/saltwatch-shore-*` · Done when: coastline edges are smooth not jagged; shore water/sand/foam bands render smoothly; coastline is irregular not straight; `tests/render/` green |
 | CMB-07 | Per-character inventory & stats data model — separate pack per character (distinct from party shared pack), equipped weapon/torso/cloak, equipped spells, Resonance + regen rate per character | Combat | done | ai | `src/gameplay/`, `src/systems/` · Done when: each companion has a personal pack + equipped slots + stats; data shape defined and covered by unit tests; party shared pack still works for shared consumables |
+| CMB-09 | Resonance magic system (spells, cast bars, quick slots Q/E/R) | Combat | done | ai | spells, cast bars, quick slots Q/E/R; builds on CMB-07 data model|
 
 ## Gameplay (src/gameplay/, src/systems/, src/main.ts)
 

@@ -1,5 +1,5 @@
 ---
-name: Web search
+name: web-search
 description: "Look up facts outside the repo (library and browser APIs, retro-game and raycasting techniques, accessibility guidance, tool errors, licences) with scripts/web-search.sh, a lynx + DuckDuckGo search that needs no API key. Use before guessing at anything the repo does not answer."
 ---
 

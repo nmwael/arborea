@@ -1,5 +1,5 @@
 ---
-name: Changelog
+name: changelog
 description: Maintain CHANGELOG.md using Keep a Changelog and SemVer. Use after user-visible, tooling, dependency, or fixed-bug changes.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: BDD TDD workflow
+name: bdd-tdd-workflow
 description: Drive Arborea work from Gherkin stories and failing tests. Use when adding or changing player-visible behavior, renderer logic, or fixing a bug.
 ---
 

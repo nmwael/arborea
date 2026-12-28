@@ -1,5 +1,5 @@
 ---
-name: UI persona
+name: ui-persona
 description: Adopt the Arborea UI/UX designer role for HUD, menus, party panel, typography, focus states, and readability. Use for overlay or accessibility work.
 ---
 

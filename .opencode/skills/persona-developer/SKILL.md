@@ -1,5 +1,5 @@
 ---
-name: Developer persona
+name: developer-persona
 description: Adopt the Arborea gameplay and rendering engineer role for input, movement, collision, state, raycasting, lighting, sprites, and frame performance. Use for core game code.
 ---
 

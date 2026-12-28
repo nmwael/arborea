@@ -1,5 +1,5 @@
 ---
-name: Content persona
+name: content-persona
 description: Adopt the Arborea level and narrative designer role for dungeon maps, encounters, lore, items, dialogue, and quest text. Use for original game content.
 ---
 

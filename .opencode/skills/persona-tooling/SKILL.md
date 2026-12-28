@@ -1,5 +1,5 @@
 ---
-name: Tooling persona
+name: tooling-persona
 description: Adopt the Arborea build engineer role for the Zed devcontainer, scripts, TypeScript/Vite config, and OpenCode configuration. Use for reproducible-environment changes.
 ---
 

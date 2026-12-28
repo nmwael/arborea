@@ -1,5 +1,5 @@
 ---
-name: GPU Items and Effects
+name: gpu-items-and-effects
 description: Generate Arborea weapon, armour, equipment, consumable and spell icons and animated attack, impact, fire and heal effects on the local GPU. Use for inventory icons, equipment art and combat visual effects.
 ---
 
