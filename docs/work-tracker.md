@@ -40,6 +40,12 @@ removes them from this list.
 - 2026-12-28 do real music using the AI GPU composer endpoint (by human)
 - 2026-12-28 more devtools, could also be helpful for playwright testing (by human)
 - 2026-12-28 character formation management (by human)
+- 2026-12-28 a foggy marsh island with reed hazards that slow movement (by human)
+- 2026-12-28 shops and inns on Highmarch with buy/sell flows (by human)
+- 2026-12-28 distinct ambient bed per island (marsh, volcanic, pine forest) (by human)
+- 2026-12-28 dev command to teleport to any island for Playwright testing (by human)
+- 2026-12-28 debug overlay showing grid coordinates and collision boxes (by human)
+- 2026-12-28 dev map viewer (by human)
 
 ---
 
