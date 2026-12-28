@@ -36,6 +36,7 @@ worked on directly: `/groom` turns ideas into tracker items below, then
 removes them from this list.
 
 - Saltwater textures — seamless water texture generation via GPU API (outside scope this session; do not build)
+- 2026-12-28 get textures from minecraft opensource mods (by human)
 
 ---
 
