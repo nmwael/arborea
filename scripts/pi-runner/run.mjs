@@ -3,7 +3,8 @@
 // to `opencode run`, next to scripts/ai-runner.
 //
 //   node scripts/pi-runner/run.mjs --agent <name> [--dir <workdir>] [--log <file.jsonl>] [--models a,b,c]
-//        [--steps N] [--dry-run] <brief | @file>
+//        [--steps N] [--dry-run] [--chat] <brief | @file>
+//   --chat: Pi's interactive UI instead of a one-shot run (the brief, if any, is the first message; Ctrl+P cycles models).
 //
 // Pi brings its own agent loop, tools and TUI; what it lacks is opencode's guard rails, so this wrapper adds them:
 // the persona prompt (--system-prompt), an isolated agent dir with a NIM provider in models.json, gate.mjs (permission
@@ -44,6 +45,7 @@ export function parseArgs(argv) {
     else if (a === "--models") o.models = argv[++i].split(",").map((s) => nimId(s.trim())).filter(Boolean);
     else if (a === "--steps") o.steps = Number(argv[++i]);
     else if (a === "--dry-run") o.dryRun = true;
+    else if (a === "--chat") o.chat = true;
     else rest.push(a);
   }
   o.brief = rest.join(" ");
@@ -105,6 +107,15 @@ export async function modelChain(agent, pinned) {
   return [...new Set([...(first && (ranked.length === 0 || ranked.includes(first)) ? [first] : []), ...ranked])].slice(0, 4);
 }
 
+/** The persona's system text for an interactive session: the one-shot budget sentence is replaced. */
+export const chatSystem = (text) => text.replace(/You have a budget of .*$/s, "This is an interactive session: answer the user and use tools when needed.");
+
+/** Pi's argv for an interactive session: the gate extension, NIM models (Ctrl+P cycles them), the persona prompt, an optional first message. */
+export function piChatArgs({ models, tools, system, brief }) {
+  return ["--no-session", "--offline", "--no-extensions", "-e", join(ROOT, "scripts", "pi-runner", "gate.mjs"), "--no-skills", "--no-prompt-templates",
+    "--provider", "nim", "--model", models[0], "--models", models.map((m) => `nim/${m}`).join(","), "--tools", tools.join(","), "--system-prompt", system, ...(brief ? [brief] : [])];
+}
+
 function piCommand() {
   const bin = join(ROOT, "node_modules", ".bin", process.platform === "win32" ? "pi.cmd" : "pi");
   return existsSync(bin) ? bin : "pi";
@@ -156,7 +167,7 @@ function runPi({ args, env, cwd, onLine }) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.dryRun && !opts.brief) opts.brief = "(dry run)";
-  if (!opts.agent || !opts.brief) {
+  if (!opts.agent || (!opts.brief && !opts.chat)) {
     console.error("usage: run.mjs --agent <name> [--dir D] [--log F] [--models a,b] [--steps N] [--dry-run] <brief|@file>");
     return 2;
   }
@@ -197,6 +208,14 @@ async function main() {
     const { mkdirSync } = await import("node:fs");
     mkdirSync(agentDir, { recursive: true });
     writeFileSync(join(agentDir, "models.json"), JSON.stringify(modelsJson(models), null, 2));
+
+    if (opts.chat) {
+      const { spawnSync } = await import("node:child_process");
+      writeFileSync(join(work, "system.md"), chatSystem(readFileSync(join(work, "system.md"), "utf8")));
+      const r = spawnSync(piCommand(), piChatArgs({ models, tools, system: join(work, "system.md"), brief: opts.brief }),
+        { cwd: opts.dir, stdio: "inherit", env: { ...process.env, PI_GATE_RULES: join(work, "rules.json"), PI_GATE_ROOT: opts.dir, PI_GATE_STEPS: "100000", PI_CODING_AGENT_DIR: agentDir } });
+      return r.status ?? 2;
+    }
 
     let prompt = opts.brief;
     let result = null;

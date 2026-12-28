@@ -18,7 +18,8 @@
     "snap": "node scripts/snap.mjs",
     "agent:ai": "node scripts/ai-runner/run.mjs",
     "agent:pi": "node scripts/pi-runner/run.mjs",
-    "agent:goose": "node scripts/goose-runner/run.mjs"
+    "agent:goose": "node scripts/goose-runner/run.mjs",
+    "chat": "bash scripts/agent-chat.sh"
   },
   "devDependencies": {
     "@ai-sdk/mcp": "^2.0.122",

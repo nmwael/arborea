@@ -3,7 +3,8 @@
 // opencode, scripts/ai-runner and scripts/pi-runner.
 //
 //   node scripts/goose-runner/run.mjs --agent <name> [--dir <workdir>] [--log <file.jsonl>] [--models a,b,c]
-//        [--steps N] [--dry-run] <brief | @file>
+//        [--steps N] [--dry-run] [--chat] <brief | @file>
+//   --chat: Goose's interactive `goose session` (same guarded tools, no step budget) instead of a one-shot run.
 //
 // `goose run --no-profile --no-session` with ONE extension: tools-mcp.mjs, a stdio MCP server that exposes the guarded
 // coding tools (persona permission rules, cwd fence, tool-call budget, loop guard). Goose's own developer tools are not
@@ -17,12 +18,18 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { parseAgentFile, parseJsonc, rulesFor } from "../ai-runner/perms.mjs";
-import { classify, modelChain, parseArgs } from "../pi-runner/run.mjs";
+import { chatSystem, classify, modelChain, parseArgs } from "../pi-runner/run.mjs";
 
 const exec = promisify(execFile);
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const NIM_HOST = (process.env.NVIDIA_BASE_URL ?? "https://integrate.api.nvidia.com/v1").replace(/\/v1\/?$/, "");
 const STALL_MS = Number(process.env.GOOSE_STALL_MS ?? 240_000);
+
+/** The `--with-extension` value that starts our guarded tool server. */
+export const gooseExt = (rules, root, steps) => `arborea:node ${join(ROOT, "scripts", "goose-runner", "tools-mcp.mjs")} --rules ${rules} --root ${root} --steps ${steps}`;
+
+/** argv for an interactive `goose session` that has only our guarded tools. */
+export const gooseChatArgs = ({ ext, system }) => ["session", "--no-profile", "--with-extension", ext, "--system", system, "--max-turns", "200"];
 
 export function gooseCommand() {
   if (process.env.GOOSE_BIN) return process.env.GOOSE_BIN;
@@ -103,7 +110,7 @@ function runGoose({ args, env, cwd, onLine }) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.dryRun && !opts.brief) opts.brief = "(dry run)";
-  if (!opts.agent || !opts.brief) {
+  if (!opts.agent || (!opts.brief && !opts.chat)) {
     console.error("usage: run.mjs --agent <name> [--dir D] [--log F] [--models a,b] [--steps N] [--dry-run] <brief|@file>");
     return 2;
   }
@@ -140,13 +147,20 @@ async function main() {
       `${body}\n\n---\nRuntime notes: you work in ${opts.dir} (all paths are relative to it). Use only the arborea tools: read, glob, grep, edit, write, bash. ` +
       `You never run git add/commit/push. You have a budget of ${steps} tool calls; when it is spent further calls are refused and you must write a final report.`;
 
+    const env = { ...process.env, GOOSE_PATH_ROOT: join(work, "goose"), GOOSE_PROVIDER: "openai", GOOSE_MODE: "auto", GOOSE_TELEMETRY_OFF: "1", OPENAI_HOST: NIM_HOST, OPENAI_BASE_PATH: "v1/chat/completions", OPENAI_API_KEY: process.env.NVIDIA_API_KEY };
+    if (opts.chat) {
+      const { spawnSync } = await import("node:child_process");
+      const r = spawnSync(gooseCommand(), gooseChatArgs({ ext: `${gooseExt(join(work, "rules.json"), opts.dir, 100000)}`, system: chatSystem(system) }), { cwd: opts.dir, stdio: "inherit", env: { ...env, GOOSE_MODEL: models[0] } });
+      return r.status ?? 2;
+    }
+
     let prompt = opts.brief;
     let result = null;
     let used = 0;
     for (const [i, id] of models.entries()) {
       log({ type: "attempt", model: id, attempt: i + 1 });
       console.error(`[${opts.agent}] goose on ${id} (attempt ${i + 1}/${models.length})`);
-      const ext = `arborea:node ${join(ROOT, "scripts", "goose-runner", "tools-mcp.mjs")} --rules ${join(work, "rules.json")} --root ${opts.dir} --steps ${Math.max(1, steps - used)}`;
+      const ext = gooseExt(join(work, "rules.json"), opts.dir, Math.max(1, steps - used));
       result = await runGoose({
         cwd: opts.dir,
         env: {
@@ -155,6 +169,7 @@ async function main() {
           GOOSE_PROVIDER: "openai",
           GOOSE_MODEL: id,
           GOOSE_MODE: "auto",
+          GOOSE_TELEMETRY_OFF: "1",
           OPENAI_HOST: NIM_HOST,
           OPENAI_BASE_PATH: "v1/chat/completions",
           OPENAI_API_KEY: process.env.NVIDIA_API_KEY,

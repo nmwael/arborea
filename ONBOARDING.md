@@ -188,6 +188,22 @@ Every persona runs the same agent files (`.opencode/agents/*.md`) on NVIDIA NIM;
 
 The devcontainer installs all four (`.devcontainer/post-create.sh`: opencode and typescript-mcp globally, Pi and the AI SDK through
 `npm install`, Goose 1.64.0 into `/usr/local/bin`). `scripts/check-runtimes.sh` shows what is usable in your checkout and why not.
+`postCreateCommand` does that once; `postStartCommand` runs `scripts/ensure-runtimes.sh` on every start and repairs whatever is missing
+(Goose, the npm packages), so a runtime that went away with a rebuilt image comes back by itself.
+
+**Working inside a runtime** (not only one-shot briefs): in a terminal in the devcontainer,
+
+```bash
+npm run chat -- opencode                 # the opencode TUI, starting on the developer persona (Tab switches persona)
+npm run chat -- ai                       # AI SDK chat: persona tools + typescript MCP, model fail-over mid-session
+npm run chat -- pi --agent integrator    # Pi's own TUI behind the permission gate (Ctrl+P cycles healthy models)
+npm run chat -- goose                    # `goose session` with only the guarded tool server
+npm run chat -- pi "first message"       # optional first message (not for goose)
+```
+
+All four read the same `.opencode/agents/<agent>.md` (default `developer`), so the path permissions hold in every one. Options:
+`--agent`, `--dir <worktree>`, `--model <nim id>`. They need a real terminal (`docker exec -it ... npm run chat -- pi` from the host) and
+`NVIDIA_API_KEY`. In chat there is no step budget (the loop guard and permissions still apply); `ai` chat has `/models`, `/model <id>`, `/reset`, `/exit`.
 
 What we measured (one task each, so treat it as a hint, not a benchmark): a two-line bug fix took Pi 2 m 51 s, the AI SDK runner
 3 m 48 s and opencode about 24 minutes; a 9-file refactor took 16 m, 12 m and 18 m. Pi gave the most complete refactor. opencode gave

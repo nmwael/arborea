@@ -46,7 +46,7 @@ function parseArgs(argv) {
 }
 
 /** Healthy models for the agent's profile, best first, the agent's pin moved to the front. */
-async function modelChain(agent, pinned) {
+export async function modelChain(agent, pinned) {
   let ranked = [];
   try {
     const { stdout } = await exec("node", [join(ROOT, "scripts", "nim-models.mjs"), "--json"], { timeout: 120_000, maxBuffer: 8 << 20 });
@@ -60,7 +60,7 @@ async function modelChain(agent, pinned) {
   return chain.slice(0, 4);
 }
 
-async function startMcp(config, rules) {
+export async function startMcp(config, rules) {
   const tools = {};
   const closers = [];
   const servers = config?.mcp?.servers ?? {};
