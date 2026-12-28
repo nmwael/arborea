@@ -36,7 +36,6 @@ worked on directly: `/groom` turns ideas into tracker items below, then
 removes them from this list.
 
 - Saltwater textures — seamless water texture generation via GPU API (outside scope this session; do not build)
-- Saltwater lore — island/biome lore for saltwater regions (outside scope this session; do not build)
 
 ---
 
@@ -100,6 +99,7 @@ removes them from this list.
 | ISL-09 | Lumenfall city slice — night market, canals | Islands | done | ai | `docs/lore/islands.md#lumenfall` |
 | ISL-10 | Briarwick town slice — forage, market | Islands | done | ai | `docs/lore/islands.md#briarwick` |
 | ISL-11 | Archipelago map and routes | Islands | done | ai | `docs/lore/archipelago-map.md` |
+| ISL-12 | Saltwater island/biome lore | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
 
 ## Audio (src/audio/, public/audio/)
 
