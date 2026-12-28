@@ -39,6 +39,7 @@ removes them from this list.
 - 2026-12-28 get textures from minecraft opensource mods (by human)
 - 2026-12-28 do real music using the AI GPU composer endpoint (by human)
 - 2026-12-28 more devtools, could also be helpful for playwright testing (by human)
+- 2026-12-28 character formation management (by human)
 
 ---
 
