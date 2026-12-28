@@ -52,6 +52,7 @@ removes them from this list.
 - 2026-12-28 rest and recover — safe resting spots that heal the party but advance the day/night clock and may trigger wandering encounters (by human)
 - 2026-12-28 lockpicking and trapped chests — a mini-game or risk/reward when opening chests in dungeons (by human)
 - 2026-12-28 per-island weather — Saltwatch volcanic ash, Thornhollow briar pollen, Emberfall embers, with visual and movement effects (by human)
+- 2026-12-28 research and develop more puzzle and escape room riddles / puzzles (by human)
 
 ---
 
