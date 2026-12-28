@@ -46,6 +46,12 @@ removes them from this list.
 - 2026-12-28 dev command to teleport to any island for Playwright testing (by human)
 - 2026-12-28 debug overlay showing grid coordinates and collision boxes (by human)
 - 2026-12-28 dev map viewer (by human)
+- 2026-12-28 minimap with fog of war — a corner minimap that reveals explored tiles and marks nearby creatures, graying out the unseen (by human)
+- 2026-12-28 shared party experience — companions gain XP together when any member acts; party screen shows everyone's stats and gear side by side (by human)
+- 2026-12-28 puzzle doors and pressure plates — grid puzzles that block progress until solved with levers, weighted plates, and key items (by human)
+- 2026-12-28 rest and recover — safe resting spots that heal the party but advance the day/night clock and may trigger wandering encounters (by human)
+- 2026-12-28 lockpicking and trapped chests — a mini-game or risk/reward when opening chests in dungeons (by human)
+- 2026-12-28 per-island weather — Saltwatch volcanic ash, Thornhollow briar pollen, Emberfall embers, with visual and movement effects (by human)
 
 ---
 
