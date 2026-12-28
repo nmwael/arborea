@@ -108,19 +108,6 @@
       "damage": 18,
       "damageIntervalSeconds": 4,
       "moveIntervalSeconds": 4
-    },
-    {
-      "id": "thornhollow.briar-guardian",
-      "name": "Briar Guardian",
-      "hp": 22,
-      "maxHp": 22,
-      "spriteId": "thornhollow.briar-guardian",
-      "meleeReach": 1.3,
-      "playerMeleeReach": 1.5,
-      "playerRangedReach": 6,
-      "damage": 10,
-      "damageIntervalSeconds": 4,
-      "moveIntervalSeconds": 2
     }
   ],
   "sprites": [
@@ -148,11 +135,6 @@
       "id": "thornhollow.anaga-witch",
       "x": 28.5,
       "y": 27.5
-    },
-    {
-      "id": "thornhollow.briar-guardian",
-      "x": 10.5,
-      "y": 45.5
     },
     {
       "id": "reagent.briar-resin",
