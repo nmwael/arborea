@@ -73,10 +73,32 @@ jobs:
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
 
       - name: Run agent container
+        id: run-agent
         run: |
           INSTRUCTIONS=$(cat /tmp/instructions.txt)
           NVIDIA_API_KEY=${NVIDIA_API_KEY}
           scripts/agent-run.sh build "$INSTRUCTIONS" --runtime ai
+
+      - name: Upload agent logs as artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && 'agent-run-logs-workflow-dispatch' || format('agent-run-logs-{0}', github.event.issue.number) }}
+          path: |
+            /tmp/agent-build.log
+            /tmp/agent-build.log.jsonl
+
+      - name: Post result comment on issue
+        if: always() && github.event_name == 'issues'
+        run: |
+          ISSUE_NUMBER="${{ steps.details.outputs.issue_number }}"
+          if [ "${{ steps.run-agent.outcome }}" = "success" ]; then
+            RESULT="succeeded"
+          else
+            RESULT="failed"
+          fi
+          COMMENT="**Agent run for issue #${ISSUE_NUMBER}**\nThe agent run **${RESULT}**.\nLogs are available as workflow artifacts: [run page](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          gh issue comment "$ISSUE_NUMBER" --body "$COMMENT"
 
       - name: Create agent-run branch
         env:
