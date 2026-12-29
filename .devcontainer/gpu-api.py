@@ -221,6 +221,14 @@ def add_audio_args(p: argparse.ArgumentParser, default_duration: float) -> None:
     p.add_argument("--model")
     p.add_argument("--negative", default=None)
     p.add_argument("--steps", type=int, help="sfx diffusion steps (default 100)")
+    m = p.add_argument_group("ACE-Step music only (server music engine = ace-step; ignored by sfx)")
+    m.add_argument("--lyrics", help="sung lyrics, [verse]/[chorus] tags on their own lines; omit for instrumental")
+    m.add_argument("--vocal-language", help="language code of the lyrics, e.g. da, de, ja (server default en)")
+    m.add_argument("--bpm", type=int)
+    m.add_argument("--keyscale", help='e.g. "D minor"')
+    m.add_argument("--timesignature", choices=["2", "3", "4", "6"])
+    m.add_argument("--reference", help="cover mode: wav/ogg/flac to re-render in the prompt's style (e.g. a synth render of a score)")
+    m.add_argument("--cover-strength", type=float, help="cover mode 0..1, higher stays closer (default 0.7)")
     g = p.add_argument_group("post (merged over the Amiga standard: 8-bit, 22050 Hz, -1 dBFS, wav)")
     g.add_argument("--loop", action="store_true", help="seamless loop (equal-power crossfade)")
     g.add_argument("--format", choices=["wav", "ogg"])
@@ -237,9 +245,13 @@ def build_audio(args, engine: str) -> dict:
     payload: dict = {"prompt": args.prompt, "engine": engine, "duration": args.duration,
                      "return_base64": True, "return_master": bool(args.master_out)}
     for key, val in (("seed", args.seed), ("model", args.model), ("negative_prompt", args.negative),
-                     ("steps", args.steps)):
+                     ("steps", args.steps), ("lyrics", args.lyrics), ("vocal_language", args.vocal_language),
+                     ("bpm", args.bpm), ("keyscale", args.keyscale), ("timesignature", args.timesignature),
+                     ("cover_strength", args.cover_strength)):
         if val is not None:
             payload[key] = val
+    if args.reference:
+        payload["reference_audio_base64"] = base64.b64encode(Path(args.reference).read_bytes()).decode("ascii")
     if args.raw:
         payload["post"] = None
         return payload
@@ -411,7 +423,7 @@ def main() -> int:
     pal.add_argument("--name", default="Arborea extended")
     pal.add_argument("--out", required=True, help=".gpl output path")
 
-    aud = sub.add_parser("audio", help="POST /v1/audio/generate engine=music (MusicGen, max 30 s)")
+    aud = sub.add_parser("audio", help="POST /v1/audio/generate engine=music (MusicGen max 30 s; ACE-Step max 240 s, vocals, cover mode)")
     add_audio_args(aud, 8.0)
     sfx = sub.add_parser("sfx", help="POST /v1/audio/generate engine=sfx (Stable Audio Open, max 47 s)")
     add_audio_args(sfx, 3.0)
