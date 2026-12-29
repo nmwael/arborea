@@ -1,0 +1,16 @@
+FROM mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
+
+# Install system packages used by the agent runner.
+# Buildx-friendly: combined apt-get into single layer; no secrets baked in.
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    git \
+    gh \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install the OpenCode CLI globally so it's available on PATH in the image.
+RUN npm install -g @opencode/cli@2.6.6
+
+USER root

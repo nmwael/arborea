@@ -201,6 +201,7 @@ is only for companion faces, never for mobs or props.
 | TOL-06 | Web search + devcontainer CLI (lynx, @devcontainers/cli) | Tooling | done | ai | `scripts/web-search.sh`, `.devcontainer/Dockerfile` |
 | TOL-07 | Test coverage wired into verification gate (`test:coverage` script, gate unit step runs `vitest run --coverage`, thresholds in vitest.config.ts) | Tooling | done | ai | `package.json`, `scripts/gate.sh`, `vitest.config.ts` |
 | TOL-08 | Devcontainer image CI — build & push prebuilt image to ghcr.io so devcontainers pull instead of building locally | Tooling | done | ai | `.devcontainer/Dockerfile`, `.devcontainer/devcontainer.json`, `.devcontainer/.dockerignore`, `.github/workflows/devcontainer.yml`, `CHANGELOG.md` |
+| TOL-09 | Disposable agent container — gh issue triggers OpenCode CLI agent in a throwaway container; agent commits to a branch and a PR is opened for review | Tooling | done | ai | `.devcontainer/Dockerfile.agent`, `.github/workflows/agent-image.yml`, `.github/workflows/agent-run.yml`, `CHANGELOG.md` |
 
 ---
 
