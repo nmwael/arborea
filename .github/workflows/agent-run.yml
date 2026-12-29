@@ -53,17 +53,8 @@ jobs:
           # Generate slug from title: lowercase, replace non-alphanumeric with hyphens, collapse duplicates
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
 
-          # Instructions: issue title + body
-          if [ -n "$ISSUE_BODY" ]; then
-            INSTRUCTIONS="${ISSUE_TITLE}
-
-${ISSUE_BODY}"
-          else
-            INSTRUCTIONS="$ISSUE_TITLE"
-          fi
-
-          # Write instructions to a temp file to avoid multiline output issues
-          echo "$INSTRUCTIONS" > /tmp/instructions.txt
+          # Write instructions to a temp file
+          printf '%s\n\n%s\n' "${ISSUE_TITLE}" "${ISSUE_BODY}" > /tmp/instructions.txt
           echo "instructions_path=/tmp/instructions.txt" >> $GITHUB_OUTPUT
 
           echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
