@@ -90,6 +90,9 @@ jobs:
 
       - name: Post result comment on issue
         if: always() && github.event_name != 'workflow_dispatch'
+        env:
+          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           ISSUE_NUMBER="${{ steps.details.outputs.issue_number }}"
           if [ "${{ steps.run-agent.outcome }}" = "success" ]; then
