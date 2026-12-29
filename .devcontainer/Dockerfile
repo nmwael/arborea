@@ -1,6 +1,7 @@
 FROM mcr.microsoft.com/devcontainers/typescript-node:1-22-bookworm
 
 # Runtime/system libraries used by Chromium when running Playwright browser tests.
+# Buildx-friendly: combined apt-get into single layer; no secrets baked in.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends \
      ca-certificates \
@@ -26,7 +27,7 @@ RUN apt-get update \
      libxkbcommon0 \
      libxrandr2 \
      gh \
-      lynx \
-  && rm -rf /var/lib/apt/lists/*
-RUN npm install -g @devcontainers/cli
+     lynx \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm install -g @devcontainers/cli
 USER root

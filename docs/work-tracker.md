@@ -200,6 +200,7 @@ is only for companion faces, never for mobs or props.
 | TOL-05 | Numbered menu + asset generation request scripts | Tooling | done | ai | `scripts/menu.sh`, `scripts/request-asset-gen.sh` |
 | TOL-06 | Web search + devcontainer CLI (lynx, @devcontainers/cli) | Tooling | done | ai | `scripts/web-search.sh`, `.devcontainer/Dockerfile` |
 | TOL-07 | Test coverage wired into verification gate (`test:coverage` script, gate unit step runs `vitest run --coverage`, thresholds in vitest.config.ts) | Tooling | done | ai | `package.json`, `scripts/gate.sh`, `vitest.config.ts` |
+| TOL-08 | Devcontainer image CI — build & push prebuilt image to ghcr.io so devcontainers pull instead of building locally | Tooling | done | ai | `.devcontainer/Dockerfile`, `.devcontainer/devcontainer.json`, `.devcontainer/.dockerignore`, `.github/workflows/devcontainer.yml`, `CHANGELOG.md` |
 
 ---
 

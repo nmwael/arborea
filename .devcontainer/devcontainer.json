@@ -1,8 +1,6 @@
 {
   "name": "Arborea - Ishar 2-inspired browser game",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  "image": "ghcr.io/nmwael/arborea-devcontainer:latest",
   "workspaceFolder": "/workspaces/arborea",
   "remoteUser": "root",
   "runArgs": ["--add-host=host.docker.internal:host-gateway"],

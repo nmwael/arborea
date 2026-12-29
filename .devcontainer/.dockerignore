@@ -1,0 +1,10 @@
+.git
+node_modules
+dist
+public
+art
+docs
+tests
+e2e
+*.md
+package-lock.json

@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - GPU asset recipes: `scripts/asset-recipes.py` holds the exact arborea-gpu command per mob, prop and texture (`list`, `run`, `install`); `/asset-gen` and `request-asset-gen.sh` accept these jobs; `gpu-api.py` refuses portrait/raw-image output for sprites and textures. Contract in `docs/assets/gpu-assets.md` (ADR 0017).
 - Vitest + happy-dom unit layer: discrete BDD scenarios (movement, collision, combat, pack, audio, HUD, title) ported to `tests/game.test.ts` via a `createGame(container)` factory in `src/main.ts`; Playwright-BDD retained for real-time/canvas scenarios (ADR 0018).
 - Real-time combat: attack enemies with `Enter` (or the Attack command), enemies deal damage back on a real-time tick, and defeated enemies are removed from the scene.
+- GitHub Actions workflow: devcontainer image CI builds and pushes prebuilt devcontainer image to ghcr.io (`.github/workflows/devcontainer.yml`) so devcontainers pull instead of building locally.
 - Party damage feedback: taking damage flashes the active portrait red and drops the HP bar; falling to 0 health marks the member "Fallen" (never by colour alone).
 - Full five-slot party strip (slot 1 active; empty slots shown until companions join).
 - Pack item use: click a pack item to consume it (Saltglass restores health).
