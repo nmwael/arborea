@@ -11,13 +11,28 @@ permissions:
   pull-requests: write
   issues: read
 
+env:
+  ALLOWED_ACTORS: nmwael
+
 jobs:
   run-agent:
     runs-on: ubuntu-latest
     if: |
-      (github.event_name == 'issues' && join(github.event.issue.labels|map(.name), ',') | contains('agent:run')) ||
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent'))
+      contains(',${{ env.ALLOWED_ACTORS }},', ',' + github.event.sender.login + ',') &&
+      ((github.event_name == 'issues' && join(github.event.issue.labels|map(.name), ',') | contains('agent:run')) ||
+       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent')))
     steps:
+      - name: Authorize actor
+        run: |
+          ACTOR="${{ github.event.sender.login }}"
+          ALLOWED="${{ env.ALLOWED_ACTORS }}"
+          if printf ',%s,' "$ALLOWED" | grep -q ",${ACTOR},"; then
+            echo "Actor $ACTOR is authorized"
+            exit 0
+          else
+            echo "Actor $ACTOR is NOT authorized. Allowed: $ALLOWED"
+            exit 1
+          fi
       - name: Checkout (sha256 repository)
         env:
           TOKEN: ${{ github.token }}
