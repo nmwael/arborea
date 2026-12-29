@@ -1,0 +1,60 @@
+name: "OpenCode"
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: read
+  id-token: write
+
+env:
+  ALLOWED_ACTORS: nmwael
+
+jobs:
+  run-opencode:
+    if: |
+      contains(',${{ env.ALLOWED_ACTORS }},', ',' + github.event.sender.login + ',') &&
+      (contains(github.event.comment.body, '/opencode') || contains(github.event.comment.body, '/oc'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Run OpenCode
+        uses: anomalyco/opencode/github@latest
+        with:
+          agent: build
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Create opencode branch
+        run: git checkout -b "opencode/run-$(date +%s)"
+        env:
+          GITHUB_ENV: BRANCH=opencode/run-$(date +%s)
+
+      - name: Add and commit changes
+        run: git add -A && git commit -m "chore: OpenCode agent run [skip ci]" || true
+
+      - name: Push branch
+        run: git push origin "${{ env.BRANCH }}"
+
+      - name: Create PR for review
+        run: |
+          gh pr create --base main --head "${{ env.BRANCH }}" \
+            --title "OpenCode: changes from comment" \
+            --body "This PR was created automatically by OpenCode integration.
+
+Please review the agent's changes before merging."
