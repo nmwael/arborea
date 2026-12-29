@@ -1,6 +1,7 @@
 name: "Run agent from issue"
 
 on:
+  workflow_dispatch: {}
   issues:
     types: [opened, reopened, labeled]
   issue_comment:
@@ -18,9 +19,8 @@ jobs:
   run-agent:
     runs-on: ubuntu-latest
     if: |
-      contains(',${{ env.ALLOWED_ACTORS }},', ',' + github.event.sender.login + ',') &&
-      ((github.event_name == 'issues' && join(github.event.issue.labels|map(.name), ',') | contains('agent:run')) ||
-       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent')))
+      (github.event_name == 'issues' && github.event.label?.name == 'agent:run') ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent'))
     steps:
       - name: Authorize actor
         run: |
