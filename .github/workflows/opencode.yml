@@ -41,12 +41,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Create opencode branch
-        run: git checkout -b "opencode/run-$(date +%s)"
-        env:
-          GITHUB_ENV: BRANCH=opencode/run-$(date +%s)
+        run: |
+          BRANCH="opencode/run-$(date +%s)"
+          git checkout -b "$BRANCH"
+          echo "BRANCH=$BRANCH" >> $GITHUB_ENV
 
       - name: Add and commit changes
-        run: git add -A && git commit -m "chore: OpenCode agent run [skip ci]" || true
+        run: |
+          git add -A
+          git commit -m "chore: OpenCode agent run [skip ci]" || true
 
       - name: Push branch
         run: git push origin "${{ env.BRANCH }}"
@@ -55,6 +58,4 @@ jobs:
         run: |
           gh pr create --base main --head "${{ env.BRANCH }}" \
             --title "OpenCode: changes from comment" \
-            --body "This PR was created automatically by OpenCode integration.
-
-Please review the agent's changes before merging."
+            --body "This PR was created automatically by OpenCode integration. Please review the agent's changes before merging."
