@@ -114,7 +114,7 @@ jobs:
       - name: Add and commit changes
         run: |
           git add -A
-          git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" || true
+          git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" -m "ref #${{ steps.details.outputs.issue_number }}" || true
 
       - name: Push branch
         run: |
