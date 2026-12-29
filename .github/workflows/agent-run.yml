@@ -71,7 +71,7 @@ ${ISSUE_BODY}"
           echo "slug=$SLUG" >> $GITHUB_OUTPUT
 
       - name: Log into ghcr.io
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
