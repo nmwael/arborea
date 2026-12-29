@@ -1,0 +1,80 @@
+name: "Agent triage"
+
+on:
+  issues:
+    types: [opened, reopened, labeled]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+env:
+  ALLOWED_ACTORS: nmwael
+
+jobs:
+  triage:
+    if: contains(',${{ env.ALLOWED_ACTORS }},', ',' + github.event.sender.login + ',')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Set issue details
+        id: details
+        run: |
+          ISSUE_NUMBER=${{ github.event.issue.number }}
+          ISSUE_TITLE="${{ github.event.issue.title }}"
+          ISSUE_BODY="${{ github.event.issue.body || '' }}"
+
+          # Generate slug from title: lowercase, replace non-alphanumeric with hyphens, collapse duplicates
+          SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
+
+          # Write triage instructions + issue content to temp file
+          {
+            echo "You are a triage agent. Read the issue below and determine if it needs GPU resources."
+            echo ""
+            echo "If the task involves image generation, texture generation, model training, audio generation, or any GPU-intensive work, apply the label 'needs-gpu' (for on-prem GPU workers)."
+            echo ""
+            echo "If the task is code-only, documentation, CI/CD, or other non-GPU work, apply the label 'no-gpu' (for cloud workers)."
+            echo ""
+            echo 'Use gh label add <issue-number> <label-name> to apply the label. If the label already exists, that's fine - don't error.'
+            echo ""
+            echo --- ISSUE TITLE ---
+            echo "$ISSUE_TITLE"
+            echo ""
+            echo --- ISSUE BODY ---
+            echo "$ISSUE_BODY"
+          } > /tmp/instructions.txt
+          echo "instructions_path=/tmp/instructions.txt" >> $GITHUB_OUTPUT
+
+          echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
+          echo "issue_title=$ISSUE_TITLE" >> $GITHUB_OUTPUT
+          echo "slug=$SLUG" >> $GITHUB_OUTPUT
+
+      - name: Log into ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Pull agent runner image
+        run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
+
+      - name: Run agent container
+        id: run-agent
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          INSTRUCTIONS=$(cat /tmp/instructions.txt)
+          scripts/agent-run.sh build "$INSTRUCTIONS" --runtime ai
