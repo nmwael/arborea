@@ -74,9 +74,10 @@ jobs:
 
       - name: Run agent container
         id: run-agent
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           INSTRUCTIONS=$(cat /tmp/instructions.txt)
-          NVIDIA_API_KEY=${NVIDIA_API_KEY}
           scripts/agent-run.sh build "$INSTRUCTIONS" --runtime ai
 
       - name: Upload agent logs as artifacts
