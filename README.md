@@ -16,7 +16,7 @@ Licence: [MIT](LICENSE).
 
 The container runs as `root` so `npm install` can write to Windows bind mounts without `chmod`/`mkdir` permission errors.
 
-If you change `.devcontainer/devcontainer.json`, Zed will not rebuild automatically. Remove the old container and reopen the project in the container.
+If you change `.devcontainer/devcontainer.json`, Zed will not rebuild automatically. The image now references `ghcr.io/nmwael/arborea-devcontainer:latest`, so changes to the image require pushing to trigger `.github/workflows/devcontainer.yml` (not just removing the local container). Remove the old container and reopen the project in the container.
 
 ## Provider credentials
 
@@ -104,12 +104,22 @@ The packed sprite sheet is `public/sprites/atlas.png`.
 ## Stack
 
 - Vite + TypeScript
-- Canvas 2D raycaster with billboard sprites and a per-column z-buffer
+- PixiJS raycaster using PIXI.Container billboard sprites with PIXI.Texture frames and app.render() loop
 - DOM/CSS HUD overlays with keyboard-first controls
 - Vitest for unit tests
 - Playwright + Playwright-BDD for Gherkin browser scenarios
 
 The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system packages there. VS Code customizations are also included for compatibility.
+
+## CI/CD workflows
+
+| Workflow | Trigger | Action |
+|---|---|---|
+| `.github/workflows/ci.yml` | Every push to main and PR | Runs unit (+ Vitest), BDD (+ Playwright), and build gates |
+| `.github/workflows/devcontainer.yml` | Push to main/tags `v*` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-devcontainer:latest` + `sha-<sha>`; devcontainer now pulls from ghcr.io instead of building locally |
+| `.github/workflows/agent-image.yml` | Push to `.devcontainer/Dockerfile.agent` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-agent-runner:latest` + `sha-<sha>` |
+| `.github/workflows/agent-run.yml` | Label `agent:run` or comment `/run-agent` | Runs OpenCode agent in a throwaway container; commits to `agent-run/issue-<number>-<slug>`, opens PR for review (actor-gated via `ALLOWED_ACTORS`) |
+| `.github/workflows/opencode.yml` | `/opencode` or `/oc` mention on issues and PR comments | Runs OpenCode agent (`build`), commits to `opencode/run-<timestamp>`, opens PR for review (actor-gated) |
 
 ## Working with the AI pipeline
 
