@@ -120,6 +120,92 @@ The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system
 | `.github/workflows/agent-image.yml` | Push to `.devcontainer/Dockerfile.agent` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-agent-runner:latest` + `sha-<sha>` |
 | `.github/workflows/agent-run.yml` | Label `agent:run` or comment `/run-agent` | Runs OpenCode agent in a throwaway container; commits to `agent-run/issue-<number>-<slug>`, opens PR for review (actor-gated via `ALLOWED_ACTORS`) |
 | `.github/workflows/opencode.yml` | `/opencode` or `/oc` mention on issues and PR comments | Runs OpenCode agent (`build`), commits to `opencode/run-<timestamp>`, opens PR for review (actor-gated) |
+| `.github/workflows/agent-review.yml` | Pull request review events | Auto-reviewers run, comments posted, and merge approvals checked (actor-gated via `ALLOWED_ACTORS`) |
+| `.github/workflows/agent-triage.yml` | Label `agent:triage` or comment `/triage` | Routes PR to appropriate lanes; GPU lane triggered for asset-generation requests |
+## CI/CD workflows
+
+### Mermaid diagrams
+
+```mermaid
+flowchart TD
+    subgraph CI Gate
+        A[push to main/PR] --> B[ci.yml]
+        B --> C[Vitest unit tests]
+        B --> D[Playwright BDD]
+        B --> E[build gate]
+        C --> F[pass?]
+        D --> F
+        E --> F
+        F -- yes --> G[merge allowed]
+        F -- no --> H[block]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph Devcontainer Image CI
+        A[push to main/tags v*] --> B[devcontainer.yml]
+        B --> C[build image]
+        C --> D[push ghcr.io/nmwael/arborea-devcontainer:latest]
+        C --> E[push sha-<sha>]
+        D --> F[container pulls from ghcr.io]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph Agent Runner Image CI
+        A[push / workflow_dispatch] --> B[agent-image.yml]
+        B --> C[build image]
+        C --> D[push ghcr.io/nmwael/arborea-agent-runner:latest]
+        C --> E[push sha-<sha>]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph Disposable Agent Container
+        A[issue comment /label agent:run] --> B[agent-run.yml]
+        B --> C[throwaway container]
+        C --> D[commit to agent-run/issue-<number>-<slug>]
+        D --> E[open PR for review]
+        E --> F[actor-gated via ALLOWED_ACTORS]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph OpenCode Native Integration
+        A[/opencode or /oc mention] --> B[build agent]
+        B --> C[runs OpenCode agent]
+        C --> D[commits to opencode/run-<timestamp>]
+        D --> E[opens PR for review]
+        E --> F[actor-gated via ALLOWED_ACTORS]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph Agent Triage (GPU Lane)
+        A[label agent:triage] --> B[agent-triage.yml]
+        B --> C{GPU request?}
+        C -- yes --> D[GPU lane triggered]
+        C -- no --> E[regular lane]
+        D --> F[route to asset generation]
+    end
+```
+
+```mermaid
+flowchart TD
+    subgraph Agent PR Review (Auto-review & Merge)
+        A[PR opened/updated] --> B[agent-review.yml]
+        B --> C[auto-reviewers run]
+        C --> D[comments posted]
+        D --> E[merge approvals checked]
+        E --> F[actor-gated via ALLOWED_ACTORS]
+        F --> G[merge or block]
+    end
+```
 
 ## Working with the AI pipeline
 
