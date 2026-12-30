@@ -130,7 +130,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git push origin "agent-run/issue-${{ steps.details.outputs.issue_number }}-${{ steps.details.outputs.slug }}"
+          git push --force origin "agent-run/issue-${{ steps.details.outputs.issue_number }}-${{ steps.details.outputs.slug }}"
 
       - name: Create PR for review
         env:
