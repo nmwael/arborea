@@ -7,10 +7,9 @@ on:
     types: [submitted]
   workflow_dispatch:
     inputs:
-      pr-number:
+      PR_NUMBER:
         description: 'PR number to review'
         required: false
-        default: ''
 
 permissions:
   contents: read
@@ -19,6 +18,7 @@ permissions:
 
 env:
   ALLOWED_ACTORS: nmwael
+  PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.PR_NUMBER }}
   MAX_ITERATIONS: 3
 
 jobs:
@@ -56,8 +56,8 @@ jobs:
         run: |
           if [ -n "${{ github.event.pull_request.number }}" ]; then
             echo "PR_NUMBER=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
-          elif [ -n "${{ github.event.inputs['pr-number'] }}" ]; then
-            echo "PR_NUMBER=${{ github.event.inputs['pr-number'] }}" >> $GITHUB_OUTPUT
+          elif [ -n "${{ github.event.inputs.PR_NUMBER }}" ]; then
+            echo "PR_NUMBER=${{ github.event.inputs.PR_NUMBER }}" >> $GITHUB_OUTPUT
           else
             echo "PR_NUMBER=0" >> $GITHUB_OUTPUT
           fi
@@ -66,7 +66,7 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ steps.set-pr-number.outputs.PR_NUMBER }}
+          PR_NUMBER: ${{ env.PR_NUMBER }}
           MAX_ITERATIONS: ${{ env.MAX_ITERATIONS }}
         run: |
           #!/bin/bash
@@ -86,7 +86,7 @@ jobs:
             if echo "$REVIEW_OUTPUT" | grep -qi "request_changes"; then
               if [ $iteration -eq $MAX_ITERATIONS ]; then
                 echo "Max iterations reached. Posting request_changes comment."
-                gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nMax iterations ($MAX_ITERATIONS) reached. Review requested changes but could not auto-fix."
+                gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nMax iterations ($MAX_ITERATIONS) reached. Review requested changes but could not auto-fix." || true
                 exit 1
               fi
               echo "Requesting changes. Fixing issues..."
@@ -106,5 +106,5 @@ jobs:
           done
 
           if [ $merged -eq 0 ]; then
-            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nReview completed after max iterations without approval."
+            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nReview completed after max iterations without approval." || true
           fi
