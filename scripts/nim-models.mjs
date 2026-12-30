@@ -195,7 +195,7 @@ const fleetRes = await cached("nim-fleet.md", FLEET_TTL_MS, fetchFleet);
 const modelsRes = await cached("opencode-models.txt", MODELS_TTL_MS, listOpencodeModels);
 const { meta, rows: fleetRows } = parseFleet(fleetRes.data);
 const ocIds = modelsRes.data.split("\n").filter(Boolean);
-const idFor = (name) => ocIds.find((id) => id.split("/").pop() === name) ?? name;
+const idFor = (name) => ocIds.find((id) => id.split("/").pop() === name) ?? `nvidia/nvidia/${name}`;
 
 const rows = fleetRows
   .filter((r) => r.name && !NON_CHAT.test(r.name))
