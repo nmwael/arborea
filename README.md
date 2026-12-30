@@ -33,8 +33,12 @@ Set them on your host before opening the container, then recreate the container 
 - `W` / `S` or `↑` / `↓` — walk forward / back
 - `A` / `D` — strafe
 - `←` / `→` — turn
-- `Space` / `Enter` — interact
+- `Space` — interact
+- `Enter` — attack
+- `R` — ranged attack
+- `Q` — cast Resonance bolt
 - `F` — first aid
+- `J` — recruit the next available companion
 - `M` — map overlay (`Esc` closes)
 - `I` — pack overlay (`Esc` closes)
 - `1`–`5` — select party slot

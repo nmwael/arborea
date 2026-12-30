@@ -17,8 +17,12 @@ It runs entirely in the browser (Vite + TypeScript + PixiJS, procedural Web Audi
 | `W` / `S` or `↑` / `↓` | Walk forward / back |
 | `A` / `D` | Strafe left / right |
 | `←` / `→` | Turn left / right |
-| `Space` / `Enter` | Interact / attack |
+| `Space` | Interact |
+| `Enter` | Attack |
+| `R` | Ranged attack |
+| `Q` | Cast Resonance bolt |
 | `F` | First aid |
+| `J` | Recruit the next available companion |
 | `M` | Map overlay (`Esc` closes) |
 | `I` | Pack overlay (`Esc` closes) |
 | `1`–`5` | Select party slot |
