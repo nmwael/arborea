@@ -1,7 +1,7 @@
 ---
 description: UI/UX engineer. Builds HUD, menus, party panel, overlays, styles, and accessibility inside src/ui, src/styles, index.html. Delegated by build with a BRIEF.
 mode: subagent
-model: nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b
+model: nvidia/nvidia/nemotron-3.5-lightning-30b-a3b
 steps: 80
 permissions:
   - action: edit
