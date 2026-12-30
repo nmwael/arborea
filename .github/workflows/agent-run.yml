@@ -114,12 +114,21 @@ jobs:
           git checkout -b "agent-run/issue-${ISSUE_NUMBER}-${SLUG}"
 
       - name: Add and commit changes
+        env:
+          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
+          GIT_AUTHOR_NAME: "Arborea Agent"
+          GIT_AUTHOR_EMAIL: "arborea-agent@users.noreply.github.com"
+          GIT_COMMITTER_NAME: "Arborea Agent"
+          GIT_COMMITTER_EMAIL: "arborea-agent@users.noreply.github.com"
         run: |
           git add -A
           git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" -m "ref #${{ steps.details.outputs.issue_number }}" || true
 
       - name: Push branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
+          git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
           git push origin "agent-run/issue-${{ steps.details.outputs.issue_number }}-${{ steps.details.outputs.slug }}"
 
       - name: Create PR for review
