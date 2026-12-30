@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       PR_NUMBER:
-        description: 'PR number to review'
+        description: "PR number to review"
         required: false
 
 permissions:
@@ -56,27 +56,21 @@ jobs:
           PR_NUMBER: ${{ env.PR_NUMBER }}
         run: |
           set -o pipefail
-          REVIEW_OUTPUT=$(scripts/agent-run.sh qa "Review PR #$PR_NUMBER diff for correctness, tests, patterns, and security. YOU MUST END YOUR RESPONSE WITH EXACTLY ONE OF: 'approve' OR 'request_changes'. If code is correct, end with 'approve'. If changes needed, end with 'request_changes'. Post review with 'gh pr review $PR_NUMBER --approve' or 'gh pr review $PR_NUMBER --request_changes'." --runtime ai 2>&1)
+          CONTAINER_ID=$(docker run -d --rm ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          REVIEW_OUTPUT=$(docker exec $CONTAINER_ID scripts/agent-run.sh qa "Review PR #$PR_NUMBER diff for correctness, tests, patterns, and security. YOU MUST END YOUR RESPONSE WITH EXACTLY ONE OF: 'approve' OR 'request_changes'. If code is correct, end with 'approve'. If changes needed, end with 'request_changes'. Post review with 'gh pr review $PR_NUMBER --approve' or 'gh pr review $PR_NUMBER --request_changes'." --runtime ai 2>&1)
+          docker cp $CONTAINER_ID:/tmp/agent-qa.log /tmp/agent-qa.log
+          docker cp $CONTAINER_ID:/tmp/agent-qa.log.jsonl /tmp/agent-qa.log.jsonl
+          docker stop $CONTAINER_ID
           echo "result=$REVIEW_OUTPUT" >> $GITHUB_OUTPUT
           echo "$REVIEW_OUTPUT"
-      - name: Copy agent logs from Docker container
-        if: always()
-        run: |
-          set -o pipefail
-          CONTAINER_ID=$(docker ps -q --filter "ancestor=ghcr.io/nmwael/arborea-agent-runner:latest" --filter "status=exited" --latest)
-          if [ -n "$CONTAINER_ID" ]; then
-            docker cp "${CONTAINER_ID}:/tmp/agent-qa.log" "${GITHUB_WORKSPACE}/agent-qa.log"
-            docker cp "${CONTAINER_ID}:/tmp/agent-qa.log.jsonl" "${GITHUB_WORKSPACE}/agent-qa.log.jsonl"
-          fi
-
       - name: Upload agent log artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-qa-log-${{ github.run_id }}
           path: |
-            ${GITHUB_WORKSPACE}/agent-qa.log
-            ${GITHUB_WORKSPACE}/agent-qa.log.jsonl
+            /tmp/agent-qa.log
+            /tmp/agent-qa.log.jsonl
           if-no-files-found: warn
 
       - name: Post result comment
@@ -108,6 +102,8 @@ jobs:
       - name: Merge if approved and CI green
         if: success() && contains(steps.run-agent.outputs.result, 'approve')
         run: gh pr merge --auto --squash ${{ github.event.pull_request.head.sha }}
+      - name: Push branch
+        run: git push --force origin "agent-run/issue-${PR_NUMBER}-arborea"
 
       - name: Post max iterations comment
         if: failure()
