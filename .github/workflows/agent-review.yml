@@ -60,6 +60,16 @@ jobs:
           echo "result=$REVIEW_OUTPUT" >> $GITHUB_OUTPUT
           echo "$REVIEW_OUTPUT"
 
+      - name: Upload agent log artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-qa-log-${{ github.run_id }}
+          path: |
+            /tmp/agent-qa.log
+            /tmp/agent-qa.log.jsonl
+          if-no-files-found: warn
+
       - name: Post result comment
         if: always()
         env:
