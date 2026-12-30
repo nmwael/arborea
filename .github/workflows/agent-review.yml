@@ -56,7 +56,7 @@ jobs:
           PR_NUMBER: ${{ env.PR_NUMBER }}
         run: |
           set -o pipefail
-          REVIEW_OUTPUT=$(scripts/agent-run.sh qa "Review PR #${{ env.PR_NUMBER }} diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback using gh pr review $PR_NUMBER." --runtime ai 2>&1)
+          REVIEW_OUTPUT=$(scripts/agent-run.sh qa "Review PR #$PR_NUMBER diff for correctness, tests, patterns, and security. YOU MUST END YOUR RESPONSE WITH EXACTLY ONE OF: 'approve' OR 'request_changes'. If code is correct, end with 'approve'. If changes needed, end with 'request_changes'. Post review with 'gh pr review $PR_NUMBER --approve' or 'gh pr review $PR_NUMBER --request_changes'." --runtime ai 2>&1)
           echo "result=$REVIEW_OUTPUT" >> $GITHUB_OUTPUT
           echo "$REVIEW_OUTPUT"
 
