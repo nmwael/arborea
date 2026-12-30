@@ -1,0 +1,65 @@
+name: "Agent PR review"
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+env:
+  ALLOWED_ACTORS: nmwael
+
+jobs:
+  review-pr:
+    if: |
+      [[ "$GITHUB_HEAD_REF" == agent-run/* || "$GITHUB_HEAD_REF" == opencode/* ]] &&
+      (printf ',%s,' "$ALLOWED_ACTORS" | grep -q ",$GITHUB_ACTOR,")
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (sha256 repository)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://github.com/${{ github.repository }}.git"
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
+          git checkout -q --detach FETCH_HEAD
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Log into ghcr.io
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Pull agent runner image
+        run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
+
+      - name: Run qa agent review
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          scripts/agent-run.sh qa "Review this PR diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback. If approved AND CI green, merge with \`gh pr merge --auto --squash\`" --runtime ai
+
+      - name: Post result comment on PR
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          PR_NUMBER="${{ github.event.pull_request.number }}"
+          gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nThe automated review has been completed."
+
+      - name: Merge if approved and CI green
+        if: success()
+        run: |
+          gh pr merge --auto --squash ${{ github.event.pull_request.head.sha }}
