@@ -34,28 +34,26 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
           git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
           git checkout -q --detach FETCH_HEAD
-
       - name: Install dependencies
         run: npm ci
-
       - name: Log into ghcr.io
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-
       - name: Pull agent runner image
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
-
       - name: Review PR with QA agent
+        id: run-agent
+        run: |
+          set -o pipefail
+          RESULT=$(scripts/agent-run.sh qa "Review PR #${{ env.PR_NUMBER }} diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback using gh pr review $PR_NUMBER." --runtime ai)
+          echo "result=$RESULT" >> $GITHUB_OUTPUT
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ env.PR_NUMBER }}
-        run: |
-          scripts/agent-run.sh qa "Review PR #$PR_NUMBER diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback using gh pr review $PR_NUMBER." --runtime ai
-
       - name: Post result comment
         if: always()
         env:
@@ -63,5 +61,14 @@ jobs:
           PR_NUMBER: ${{ env.PR_NUMBER }}
         run: |
           if [ -n "$PR_NUMBER" ]; then
-            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nReview complete. Check the review above for details." || true
+            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nReview complete. Check the review above for details."
           fi
+      - name: Request changes if needed
+        if: steps.run-agent.outputs.result == 'request_changes'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ env.PR_NUMBER }}
+        run: gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nChanges requested. Please address the feedback and push new commits. The workflow will re-run automatically."
+      - name: Merge if approved and CI green
+        if: success() && contains(steps.run-agent.outputs.result, 'approve')
+        run: gh pr merge --auto --squash ${{ github.event.pull_request.head.sha }}
