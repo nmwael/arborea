@@ -186,7 +186,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph Agent Triage (GPU Lane)
+    subgraph "Agent Triage (GPU Lane)"
         A[label agent:triage] --> B[agent-triage.yml]
         B --> C{GPU request?}
         C -- yes --> D[GPU lane triggered]
@@ -197,7 +197,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph Agent PR Review (Auto-review & Merge)
+    subgraph "Agent PR Review (Auto-review & Merge)"
         A[PR opened/updated] --> B[agent-review.yml]
         B --> C[auto-reviewers run]
         C --> D[comments posted]
