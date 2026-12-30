@@ -18,8 +18,8 @@ env:
 jobs:
   review-pr:
     if: |
-      [[ "$GITHUB_HEAD_REF" == agent-run/* || "$GITHUB_HEAD_REF" == opencode/* ]] &&
-      (printf ',%s,' "$ALLOWED_ACTORS" | grep -q ",$GITHUB_ACTOR,")
+      (github.event_name == 'pull_request' && (github.event.pull_request.head.ref.startsWith('agent-run/') || github.event.pull_request.head.ref.startsWith('opencode/'))) ||
+      (github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout (sha256 repository)
