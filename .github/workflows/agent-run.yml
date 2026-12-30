@@ -43,6 +43,8 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
           git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
           git checkout -q --detach FETCH_HEAD
+      - name: Install dependencies
+        run: npm ci
 
       - name: Set issue details
         id: details
