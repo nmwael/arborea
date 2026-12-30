@@ -6,6 +6,11 @@ on:
   pull_request_review:
     types: [submitted]
   workflow_dispatch:
+    inputs:
+      pr-number:
+        description: 'PR number to review'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 
 env:
   ALLOWED_ACTORS: nmwael
+  MAX_ITERATIONS: 3
 
 jobs:
   review-pr:
@@ -43,22 +49,62 @@ jobs:
       - name: Pull agent runner image
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
 
-      - name: Run qa agent review
+      - name: Set PR number
+        id: set-pr-number
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "${{ github.event.pull_request.number }}" ]; then
+            echo "PR_NUMBER=${{ github.event.pull_request.number }}" >> $GITHUB_OUTPUT
+          elif [ -n "${{ github.event.inputs['pr-number'] }}" ]; then
+            echo "PR_NUMBER=${{ github.event.inputs['pr-number'] }}" >> $GITHUB_OUTPUT
+          else
+            echo "PR_NUMBER=0" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run QA review and iterate
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.set-pr-number.outputs.PR_NUMBER }}
+          MAX_ITERATIONS: ${{ env.MAX_ITERATIONS }}
         run: |
-          scripts/agent-run.sh qa "Review this PR diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback. If approved AND CI green, merge with \`gh pr merge --auto --squash\`" --runtime ai
+          #!/bin/bash
+          set -e
 
-      - name: Post result comment on PR
-        if: always()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          PR_NUMBER="${{ github.event.pull_request.number }}"
-          gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nThe automated review has been completed."
+          iteration=1
+          merged=0
 
-      - name: Merge if approved and CI green
-        if: success()
-        run: |
-          gh pr merge --auto --squash ${{ github.event.pull_request.head.sha }}
+          while [ $iteration -le $MAX_ITERATIONS ] && [ $merged -eq 0 ]; do
+            echo "=== Iteration $iteration of $MAX_ITERATIONS ==="
+
+            # Run qa agent review
+            REVIEW_OUTPUT=$(scripts/agent-run.sh qa "Review this PR diff for correctness, tests, patterns, and security. Post 'approve' or 'request_changes' review with specific feedback." --runtime ai 2>&1)
+
+            echo "Review output: $REVIEW_OUTPUT"
+
+            if echo "$REVIEW_OUTPUT" | grep -qi "request_changes"; then
+              if [ $iteration -eq $MAX_ITERATIONS ]; then
+                echo "Max iterations reached. Posting request_changes comment."
+                gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nMax iterations ($MAX_ITERATIONS) reached. Review requested changes but could not auto-fix."
+                exit 1
+              fi
+              echo "Requesting changes. Fixing issues..."
+              scripts/agent-run.sh fix "Fix the issues mentioned in the review for iteration $iteration" --runtime ai
+              iteration=$((iteration + 1))
+              continue
+            elif echo "$REVIEW_OUTPUT" | grep -qi "approve"; then
+              echo "PR approved. Attempting merge..."
+              gh pr merge --auto --squash "$PR_NUMBER"
+              merged=1
+              gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nPR approved and merged."
+            else
+              echo "Unknown review result, treating as request_changes"
+              iteration=$((iteration + 1))
+              continue
+            fi
+          done
+
+          if [ $merged -eq 0 ]; then
+            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**\nReview completed after max iterations without approval."
+          fi
