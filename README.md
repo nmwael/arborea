@@ -215,9 +215,13 @@ Run `opencode` inside the container. The default `build` agent is a thin delegat
 
 ## Decisions and history
 
+<!-- mock-reqchanges-check -->
+
 - Architecture decisions: `docs/adr/` (start with `docs/adr/README.md`).
 - Island scene descriptions: `docs/lore/islands.md`.
 - High-level world map plan and chart: `docs/lore/archipelago-map.md`.
 - Recruitable character roster research: `docs/research/recruitable-characters.md`.
 - Early alpha release plan (GitHub Pages): `docs/plans/early-alpha-release.md`.
 - Change history: `CHANGELOG.md`.
+
+<!-- mock-reqchanges-check -->
