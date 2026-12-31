@@ -15,6 +15,11 @@ Owner values: `human` | `ai` | `unclaimed`
   item to `planned` when it is ready to build (clear "done when").
 - **AI picks up work:** only take items with owner `unclaimed` or `ai`. Never take
   an item owned by `human` unless the human explicitly releases it.
+- **GitHub issues + backlog→active gating:** tracker items are mirrored as GitHub
+  issues (labels `agent:run` + `status:backlog|active|done|blocked`). The AI worker
+  only implements an issue once it is moved from `backlog` to `active` — i.e. the
+  `status:active` label is present together with `agent:run`. A `status:backlog`
+  issue is never touched by the AI.
 - **Claim an item:** run `scripts/work.sh claim <id> human` (or `ai`) and commit.
 - **Session start:** agents read `HANDOFF.md`, then this file, starting with
   "Next session" below.
@@ -121,7 +126,7 @@ removes them from this list.
 | ISL-09 | Lumenfall city slice — night market, canals | Islands | done | ai | `docs/lore/islands.md#lumenfall` |
 | ISL-10 | Briarwick town slice — forage, market | Islands | done | ai | `docs/lore/islands.md#briarwick` |
 | ISL-11 | Archipelago map and routes | Islands | done | ai | `docs/lore/archipelago-map.md` |
-| ISL-12 | Saltwater island/biome lore | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
+| ISL-12 | Saltwater island/biome lore | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · GitHub issue: #58 · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
 
 ## Audio (src/audio/, public/audio/)
 
@@ -143,7 +148,7 @@ removes them from this list.
 | CNT-05 | Wire companion recruitment ("j" key) into main.ts — recruit next available companion into first empty party slot, show portrait, confirm/deny audio | Content | done | ai | `src/main.ts`, `src/gameplay/recruitment.ts`, `src/ui/hud.ts` |
 | CNT-06 | Item & stat definitions per class — starting equipment (weapon/torso/cloak), starting spells, stat bands per class to feed the character sheet | Content | done | content | `src/content/` · Done when: each class has defined starting equipment, spells, and stat bands; data loads into the character sheet; island Validator / islands.test.ts still green |
 | CNT-07 | Base monsters and NPCs on Canarian lore — original names and content from Spanish regional lore per content-originality (borrow mood, not names/story/assets); monster and companion definitions for wild islands | Content | done | ai | `docs/lore/characters/*/`, `src/content/lore/` · Done when: monster/NPC definitions use original Canarian-inspired names; content-originality check passes; data loads into island JSONs |
-| CNT-08 | Original dungeon puzzle and riddle designs (tile-grid symbol alignment, pressure plates, mirrored chamber) — setup, rules, hints, solutions and rewards in Arborea tone; from Ideas inbox item "research and develop more puzzle and escape room riddles / puzzles" | Content | planned | ai | `docs/lore/dungeon-puzzles.md` · Done when: three original, self-contained puzzle designs are written with rules, hints, solutions and rewards; content-originality check passes (no Ishar 2 names/text); no runtime code changes; CI gate green · TOL-10 live loop test |
+| CNT-08 | Original dungeon puzzle and riddle designs (tile-grid symbol alignment, pressure plates, mirrored chamber) — setup, rules, hints, solutions and rewards in Arborea tone; from Ideas inbox item "research and develop more puzzle and escape room riddles / puzzles" | Content | planned | ai | `docs/lore/dungeon-puzzles.md` · GitHub issue: #59 · Done when: three original, self-contained puzzle designs are written with rules, hints, solutions and rewards; content-originality check passes (no Ishar 2 names/text); no runtime code changes; CI gate green · TOL-10 live loop test |
 
 ## Economy (src/ui/, src/gameplay/, src/systems/, src/content/)
 
@@ -202,7 +207,7 @@ is only for companion faces, never for mobs or props.
 | TOL-07 | Test coverage wired into verification gate (`test:coverage` script, gate unit step runs `vitest run --coverage`, thresholds in vitest.config.ts) | Tooling | done | ai | `package.json`, `scripts/gate.sh`, `vitest.config.ts` |
 | TOL-08 | Devcontainer image CI — build & push prebuilt image to ghcr.io so devcontainers pull instead of building locally | Tooling | done | ai | `.devcontainer/Dockerfile`, `.devcontainer/devcontainer.json`, `.devcontainer/.dockerignore`, `.github/workflows/devcontainer.yml`, `CHANGELOG.md` |
 | TOL-09 | Disposable agent container — gh issue triggers OpenCode CLI agent in a throwaway container; agent commits to a branch and a PR is opened for review | Tooling | done | ai | `.devcontainer/Dockerfile.agent`, `.github/workflows/agent-image.yml`, `.github/workflows/agent-run.yml`, `CHANGELOG.md` |
-| TOL-10 | Live end-to-end test run of the issue→agent→PR→review→fix/merge loop using one real groomed idea from the Ideas inbox (after `/groom` promotes a small, well-scoped item): open a GitHub issue referencing its ID, verify the container build agent implements it, the review agent either approves and merges (deleting the branch) or requests changes and spawns a fix agent until merged with green CI, and close the tracker item when the PR lands | Tooling | planned | ai | `.github/workflows/agent-run.yml`, `.github/workflows/agent-review.yml` · Done when: a real groomed tracker item is delivered by the automated loop with green CI, merged PR, deleted head branch, closed GitHub issue, and closed tracker item |
+| TOL-10 | Live end-to-end test run of the issue→agent→PR→review→fix/merge loop using one real groomed idea from the Ideas inbox (after `/groom` promotes a small, well-scoped item): open a GitHub issue referencing its ID, verify the container build agent implements it, the review agent either approves and merges (deleting the branch) or requests changes and spawns a fix agent until merged with green CI, and close the tracker item when the PR lands | Tooling | planned | ai | `.github/workflows/agent-run.yml`, `.github/workflows/agent-review.yml` · GitHub issue: #60 · Done when: a real groomed tracker item is delivered by the automated loop with green CI, merged PR, deleted head branch, closed GitHub issue, and closed tracker item |
 
 ---
 

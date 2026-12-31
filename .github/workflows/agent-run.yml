@@ -41,6 +41,22 @@ jobs:
             exit 1
           fi
 
+      - name: Check issue is active (backlog→active gating)
+        if: github.event.issue.number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # AI worker only works on items moved from backlog to active.
+          # Require the status:active label; status:backlog means "do not touch".
+          HAS_ACTIVE=$(gh issue view "$ISSUE_NUMBER" --json labels --jq '[.labels[].name] | contains(["status:active"])' 2>/dev/null || echo "false")
+          if [ "$HAS_ACTIVE" != "true" ]; then
+            echo "Issue #$ISSUE_NUMBER is not active (missing status:active label). AI worker will not touch backlog items."
+            echo "To activate, add the status:active label (and ensure agent:run is present)."
+            exit 0
+          fi
+          echo "Issue #$ISSUE_NUMBER is active; proceeding."
+
       - name: Checkout (sha256 repository)
         env:
           TOKEN: ${{ github.token }}
