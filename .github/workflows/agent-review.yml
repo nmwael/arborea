@@ -1,4 +1,4 @@
-# name: "Agent PR review"
+name: "Agent PR review"
 
 on:
   pull_request:
