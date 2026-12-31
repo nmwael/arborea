@@ -58,8 +58,19 @@ jobs:
           # Generate slug from title: lowercase, replace non-alphanumeric with hyphens, collapse duplicates
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
 
-          # Write instructions to a temp file
-          printf '%s\n\n%s\n' "$ISSUE_TITLE" "$ISSUE_BODY" > /tmp/instructions.txt
+          # Create a proper BRIEF for the build agent from the issue
+          cat > /tmp/instructions.txt <<BRIEF_EOF
+BRIEF
+- Unit: $ISSUE_TITLE
+- Tracker: none
+- Files: (determined by build agent based on request)
+- Contract: Implement the requested change per issue description
+- Done when: npm run build passes, changes are committed
+- Report: files touched, exported API, integration notes, risks
+
+Issue details:
+$ISSUE_BODY
+BRIEF_EOF
           echo "instructions_path=/tmp/instructions.txt" >> $GITHUB_OUTPUT
 
           echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
@@ -105,7 +116,7 @@ jobs:
           else
             RESULT="failed"
           fi
-          COMMENT="**Agent run for issue #${ISSUE_NUMBER}**\nThe agent run **${RESULT}**.\nLogs are available as workflow artifacts: [run page](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})"
+          COMMENT=$'**Agent run for issue #${ISSUE_NUMBER}**\nThe agent run **${RESULT}**.\nLogs are available as workflow artifacts: [run page](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
           gh issue comment "$ISSUE_NUMBER" --body "$COMMENT"
 
       - name: Create agent-run branch
