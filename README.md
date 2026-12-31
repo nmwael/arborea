@@ -6,18 +6,6 @@ Development container and starter project for a browser dungeon crawler inspired
 
 Licence: [MIT](LICENSE).
 
-## Open in Zed
-
-1. Install Docker (or Podman; set `use_podman` in Zed settings if you use Podman).
-2. Open this folder in Zed.
-3. Accept the **Open in Container** prompt, or use the command palette:
-   **Project: Open Remote** → **Connect Dev Container**.
-4. The container installs npm dependencies, Chromium for Playwright, and the OpenCode CLI (`@opencode/cli` 2.6.6). Run `opencode` from the integrated terminal.
-
-The container runs as `root` so `npm install` can write to Windows bind mounts without `chmod`/`mkdir` permission errors.
-
-If you change `.devcontainer/devcontainer.json`, Zed will not rebuild automatically. The image now references `ghcr.io/nmwael/arborea-devcontainer:latest`, so changes to the image require pushing to trigger `.github/workflows/devcontainer.yml` (not just removing the local container). Remove the old container and reopen the project in the container.
-
 ## Provider credentials
 
 The devcontainer forwards three host environment variables into the container:
@@ -48,7 +36,7 @@ The game is keyboard-first and mouse-free.
 npm run dev
 ```
 
-Then open `http://localhost:5173`. Both `forwardPorts` and Zed's `appPort` are configured for port 5173.
+Then open `http://localhost:5173`.
 
 ## Audio workbench
 
@@ -74,7 +62,7 @@ npm run preview     # serve production build at http://localhost:4173/arborea/
 
 Work test-first: add or update a failing scenario, then implement until it passes. See the `bdd-tdd` and `gherkin-stories` skills.
 
-In Zed, you can also run the tasks from the command palette with **task: spawn**:
+You can also run these tasks:
 
 - `dev server`
 - `build`
@@ -130,7 +118,7 @@ The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system
 
 ```mermaid
 flowchart TD
-    subgraph CI Gate
+    subgraph "CI Gate"
         A[push to main/PR] --> B[ci.yml]
         B --> C[Vitest unit tests]
         B --> D[Playwright BDD]
@@ -145,7 +133,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph Devcontainer Image CI
+    subgraph "Devcontainer Image CI"
         A[push to main/tags v*] --> B[devcontainer.yml]
         B --> C[build image]
         C --> D[push ghcr.io/nmwael/arborea-devcontainer:latest]
@@ -156,7 +144,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph Agent Runner Image CI
+    subgraph "Agent Runner Image CI"
         A[push / workflow_dispatch] --> B[agent-image.yml]
         B --> C[build image]
         C --> D[push ghcr.io/nmwael/arborea-agent-runner:latest]
@@ -166,7 +154,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph Disposable Agent Container
+    subgraph "Disposable Agent Container"
         A[issue comment /label agent:run] --> B[agent-run.yml]
         B --> C[throwaway container]
         C --> D[commit to agent-run/issue-<number>-<slug>]
@@ -177,7 +165,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph OpenCode Native Integration
+    subgraph "OpenCode Native Integration"
         A[/opencode or /oc mention] --> B[build agent]
         B --> C[runs OpenCode agent]
         C --> D[commits to opencode/run-<timestamp>]
