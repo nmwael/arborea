@@ -300,6 +300,7 @@ jobs:
           git commit -m "fix: address automated review feedback for PR #${{ steps.pr.outputs.number }}"
           git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
           git push origin "HEAD:${{ steps.pr.outputs.head_ref }}"
+          gh workflow run ci.yml -f REF="${{ steps.pr.outputs.head_ref }}"
           gh pr comment "${{ steps.pr.outputs.number }}" --body "Fix agent pushed \`$(git rev-parse --short HEAD)\`; re-running automated review."
 
       - name: Re-run automated review
@@ -319,8 +320,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if ! timeout 600 gh pr checks "${{ steps.pr.outputs.number }}" --watch --interval 10; then
-            gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but required checks are not green; skipping automatic merge."
+          HEAD_OID="${{ steps.pr.outputs.head_oid }}"
+          CI_STATUS=""
+          for i in $(seq 1 60); do
+            ROW=$(gh api "repos/${{ github.repository }}/actions/workflows/464191822/runs?per_page=20" \
+              --jq "[.workflow_runs[] | select(.head_sha==\"$HEAD_OID\")] | .[0] // empty")
+            if [ -n "$ROW" ]; then
+              if [ "$(printf '%s' "$ROW" | jq -r .status)" = "completed" ]; then
+                CI_STATUS=$(printf '%s' "$ROW" | jq -r .conclusion)
+                break
+              fi
+            fi
+            sleep 10
+          done
+          if [ "$CI_STATUS" != "success" ]; then
+            gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but CI gate for $HEAD_OID did not pass (status: ${CI_STATUS:-missing}); skipping automatic merge."
             exit 1
           fi
           gh pr merge "${{ steps.pr.outputs.number }}" --squash

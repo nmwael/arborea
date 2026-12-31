@@ -196,6 +196,7 @@ jobs:
           git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" -m "ref #${{ steps.details.outputs.issue_number }}"
           git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
           git push origin "${{ steps.branch.outputs.name }}"
+          gh workflow run ci.yml -f REF="${{ steps.branch.outputs.name }}"
 
       - name: Create PR for review
         if: steps.changes.outputs.has_changes == 'true'
