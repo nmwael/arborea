@@ -56,7 +56,7 @@ jobs:
         id: details
         run: |
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
-          cat > /tmp/instructions.txt <<BRIEF_EOF
+          cat > /tmp/instructions.txt <<'BRIEF_EOF'
 BRIEF
 - Unit: $ISSUE_TITLE
 - Tracker: none
