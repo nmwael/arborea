@@ -22,6 +22,10 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && github.event.label.name == 'agent:run') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent'))
+    env:
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      ISSUE_BODY: ${{ github.event.issue.body || '' }}
     steps:
       - name: Authorize actor
         run: |
@@ -34,6 +38,7 @@ jobs:
             echo "Actor $ACTOR is NOT authorized. Allowed: $ALLOWED"
             exit 1
           fi
+
       - name: Checkout (sha256 repository)
         env:
           TOKEN: ${{ github.token }}
@@ -43,21 +48,18 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
           git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
           git checkout -q --detach FETCH_HEAD
+
       - name: Install dependencies
         run: npm ci
 
       - name: Set issue details
         id: details
         run: |
-          ISSUE_NUMBER=${{ github.event.issue.number }}
-          ISSUE_TITLE="${{ github.event.issue.title }}"
-          ISSUE_BODY="${{ github.event.issue.body || '' }}"
-
           # Generate slug from title: lowercase, replace non-alphanumeric with hyphens, collapse duplicates
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
 
           # Write instructions to a temp file
-          printf '%s\n\n%s\n' "${ISSUE_TITLE}" "${ISSUE_BODY}" > /tmp/instructions.txt
+          printf '%s\n\n%s\n' "$ISSUE_TITLE" "$ISSUE_BODY" > /tmp/instructions.txt
           echo "instructions_path=/tmp/instructions.txt" >> $GITHUB_OUTPUT
 
           echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
