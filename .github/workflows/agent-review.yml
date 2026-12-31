@@ -67,6 +67,10 @@ jobs:
           git config --global user.email "arborea-agent@users.noreply.github.com"
           git diff --stat origin/main...HEAD || true
 
+      - name: Install dependencies
+        if: steps.pr.outputs.state == 'OPEN'
+        run: npm ci
+
       - name: Log into ghcr.io
         if: steps.pr.outputs.state == 'OPEN'
         uses: docker/login-action@v4
@@ -173,10 +177,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            printf 'Automated review: approved\n\n'
+            printf 'Automated review: APPROVE\n\n'
             cat /tmp/review-feedback.txt
           } > /tmp/approve-comment.txt
-          gh pr review "${{ steps.pr.outputs.number }}" --approve --body-file /tmp/approve-comment.txt
+          gh pr comment "${{ steps.pr.outputs.number }}" --body-file /tmp/approve-comment.txt
 
       - name: Post changes requested review
         if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES'
@@ -188,7 +192,7 @@ jobs:
             cat /tmp/review-feedback.txt
             printf '\n\nAn automated fix agent will address this and push new commits.\n'
           } > /tmp/changes-comment.txt
-          gh pr review "${{ steps.pr.outputs.number }}" --request-changes --body-file /tmp/changes-comment.txt
+          gh pr comment "${{ steps.pr.outputs.number }}" --body-file /tmp/changes-comment.txt
 
       - name: Check automated fix cycle limit
         if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES'
