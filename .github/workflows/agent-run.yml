@@ -1,4 +1,4 @@
-name: "Run agent from issue"
+# name: "Run agent from issue"
 
 on:
   workflow_dispatch: {}
