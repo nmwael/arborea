@@ -45,11 +45,29 @@ jobs:
           HEAD_OID=$(jq -r .headRefOid /tmp/pr.json)
           STATE=$(jq -r .state /tmp/pr.json)
           TITLE=$(jq -r .title /tmp/pr.json)
+          BODY=$(jq -r .body /tmp/pr.json)
+          # Detect mock fixture marker in title or body (case-insensitive).
+          MOCK_FIXTURE=""
+          COMBINED=$(printf '%s\n%s' "$TITLE" "$BODY" | tr '[:upper:]' '[:lower:]')
+          if printf '%s' "$COMBINED" | grep -qi '\[mock:approve\]'; then
+            MOCK_FIXTURE="approve"
+          elif printf '%s' "$COMBINED" | grep -qi '\[mock:request-changes\]'; then
+            # Fall back to approve if the fix agent already pushed ("Fix agent pushed" comment).
+            HAS_FIX_AGENT_PUSHED=$(gh api "repos/${{ github.repository }}/issues/${PR_NUMBER}/comments?per_page=100" \
+              --jq '[.[] | select(.body | contains("Fix agent pushed"))] | length > 0' 2>/dev/null || echo "false")
+            if [ "$HAS_FIX_AGENT_PUSHED" = "true" ]; then
+              MOCK_FIXTURE="approve"
+            else
+              MOCK_FIXTURE="request-changes"
+            fi
+          fi
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
           echo "head_ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
           echo "head_oid=$HEAD_OID" >> "$GITHUB_OUTPUT"
           echo "state=$STATE" >> "$GITHUB_OUTPUT"
           echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          echo "mock_fixture=$MOCK_FIXTURE" >> "$GITHUB_OUTPUT"
+          echo "body=$BODY" >> "$GITHUB_OUTPUT"
           echo "PR #$PR_NUMBER ($STATE) head=$HEAD_REF @ $HEAD_OID"
 
       - name: Checkout PR head (sha256 repository)
@@ -124,20 +142,14 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
+          MOCK_FIXTURE: ${{ steps.pr.outputs.mock_fixture }}
         run: |
-          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
-            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
-          docker cp /tmp/review-instructions.txt "$CONTAINER_ID:/tmp/review-instructions.txt"
-          set +e
-          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
-            "$CONTAINER_ID" scripts/agent-run.sh qa @/tmp/review-instructions.txt --runtime ai
+          if [ -n "${MOCK_FIXTURE}" ]; then
+            ./scripts/ci/run-agent.sh qa /tmp/review-instructions.txt --fixture "${MOCK_FIXTURE}" --log /tmp/agent-qa.log
+          else
+            ./scripts/ci/run-agent.sh qa /tmp/review-instructions.txt --log /tmp/agent-qa.log
+          fi
           QA_EXIT=$?
-          set -e
-          docker cp "$CONTAINER_ID:/tmp/agent-qa.log" /tmp/agent-qa.log 2>&1 || echo "Failed to copy agent-qa.log"
-          docker cp "$CONTAINER_ID:/tmp/agent-qa.log.jsonl" /tmp/agent-qa.log.jsonl 2>&1 || true
-          docker stop "$CONTAINER_ID" >/dev/null
           DECISION=$(grep -oE 'REVIEW_DECISION: *(APPROVE|REQUEST_CHANGES)' /tmp/agent-qa.log 2>/dev/null | tail -1 | awk '{print $2}' || true)
           FEEDBACK=$(grep -oE 'REVIEW_FEEDBACK:.*' /tmp/agent-qa.log 2>/dev/null | tail -1 | sed 's/^REVIEW_FEEDBACK: *//' || true)
           [ -n "$FEEDBACK" ] || FEEDBACK="See the QA agent log artifact for details."
@@ -171,7 +183,7 @@ jobs:
             /tmp/agent-integrator-fix.log.jsonl
           if-no-files-found: warn
 
-      - name: Post approval review
+      - name: Post approval comment
         if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'APPROVE'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -182,7 +194,7 @@ jobs:
           } > /tmp/approve-comment.txt
           gh pr comment "${{ steps.pr.outputs.number }}" --body-file /tmp/approve-comment.txt
 
-      - name: Post changes requested review
+      - name: Post changes requested comment
         if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -247,7 +259,6 @@ jobs:
             printf -- '- NEVER run `opencode run --agent <persona>` or `/persona` or re-pin models.\n'
             printf -- '- To edit a path outside your permissions, delegate with `scripts/agent-run.sh <persona> @/tmp/fix-instructions.txt --runtime ai`.\n'
             printf -- '- Persona by path: README.md/CHANGELOG.md/AGENTS.md/docs (not lore)/src/main.ts -> integrator; src/ui/**/src/styles/**/index.html/art/generated/items/** -> ui; src/gameplay/**/src/systems/**/src/render/**/art/generated/effects/** -> developer; src/content/**/docs/lore/** -> content; src/audio/**/public/audio/** -> sound; tests/**/e2e/**/playwright.config.ts -> qa; scripts/**/config/.devcontainer/**/.opencode/** -> tooling.\n'
-            printf -- '- Write scratch files only under /tmp (never in the repo root); use the edit tool rather than sed -i.\n'
             printf -- '- Do NOT run git add/commit/push; the workflow commits and pushes your working tree.\n'
           } > /tmp/fix-instructions.txt
 
@@ -258,28 +269,24 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
+          MOCK_FIXTURE: ${{ steps.pr.outputs.mock_fixture }}
         run: |
-          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
-            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
-          docker cp /tmp/fix-instructions.txt "$CONTAINER_ID:/tmp/fix-instructions.txt"
-          set +e
-          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
-            "$CONTAINER_ID" scripts/agent-run.sh build @/tmp/fix-instructions.txt --runtime ai --log /tmp/agent-build-fix.log
+          # Fix agent always uses the implement fixture in mock mode.
+          if [ -n "${MOCK_FIXTURE}" ]; then
+            ./scripts/ci/run-agent.sh build /tmp/fix-instructions.txt --fixture implement --log /tmp/agent-build-fix.log
+          else
+            ./scripts/ci/run-agent.sh build /tmp/fix-instructions.txt --log /tmp/agent-build-fix.log
+          fi
           FIX_EXIT=$?
           if [ -z "$(git status --porcelain)" ]; then
             echo "Build fix agent produced no changes; trying integrator owner directly"
-            docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
-              "$CONTAINER_ID" scripts/agent-run.sh integrator @/tmp/fix-instructions.txt --runtime ai --log /tmp/agent-integrator-fix.log
+            if [ -n "${MOCK_FIXTURE}" ]; then
+              ./scripts/ci/run-agent.sh integrator /tmp/fix-instructions.txt --fixture implement --log /tmp/agent-integrator-fix.log
+            else
+              ./scripts/ci/run-agent.sh integrator /tmp/fix-instructions.txt --log /tmp/agent-integrator-fix.log
+            fi
             FIX_EXIT=$?
           fi
-          set -e
-          docker cp "$CONTAINER_ID:/tmp/agent-build-fix.log" /tmp/agent-build-fix.log 2>&1 || true
-          docker cp "$CONTAINER_ID:/tmp/agent-build-fix.log.jsonl" /tmp/agent-build-fix.log.jsonl 2>&1 || true
-          docker cp "$CONTAINER_ID:/tmp/agent-integrator-fix.log" /tmp/agent-integrator-fix.log 2>&1 || true
-          docker cp "$CONTAINER_ID:/tmp/agent-integrator-fix.log.jsonl" /tmp/agent-integrator-fix.log.jsonl 2>&1 || true
-          docker stop "$CONTAINER_ID" >/dev/null
           echo "fix_exit=$FIX_EXIT" >> "$GITHUB_OUTPUT"
           if [ -z "$(git status --porcelain)" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -340,8 +347,23 @@ jobs:
             exit 1
           fi
           if ! gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch; then
-            gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but automatic merge failed." || true
-            exit 1
+            # Merge failed (often a conflict because main advanced while the fix loop ran).
+            # Rebase the head branch onto latest main and retry once.
+            git fetch -q --depth=1 origin main
+            if git rebase --onto origin/main "${HEAD_OID}" HEAD 2>/tmp/rebase-err.txt; then
+              git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
+              git push -f origin "HEAD:${{ steps.pr.outputs.head_ref }}" 2>/dev/null || true
+              if gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch; then
+                echo "Merge succeeded after rebase onto latest main"
+              else
+                gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but automatic merge failed after rebase." || true
+                exit 1
+              fi
+            else
+              cat /tmp/rebase-err.txt
+              gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but automatic merge failed (conflict could not be rebased)." || true
+              exit 1
+            fi
           fi
           HEAD_BRANCH="${{ steps.pr.outputs.head_ref }}"
           if gh api "repos/${{ github.repository }}/git/ref/heads/$HEAD_BRANCH" >/dev/null 2>&1; then

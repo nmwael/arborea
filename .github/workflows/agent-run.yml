@@ -65,6 +65,15 @@ jobs:
         run: |
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g' | cut -c1-60)
           [ -n "$SLUG" ] || SLUG="issue"
+
+          # Detect mock fixture marker in title or body (case-insensitive).
+          # Any mock marker selects the implement fixture (build agent only implements).
+          MOCK_FIXTURE=""
+          COMBINED=$(printf '%s\n%s' "$ISSUE_TITLE" "$ISSUE_BODY" | tr '[:upper:]' '[:lower:]')
+          if printf '%s' "$COMBINED" | grep -qi '\[mock:'; then
+            MOCK_FIXTURE="implement"
+          fi
+
           {
             printf 'BRIEF\n'
             printf -- '- Unit: %s\n' "$ISSUE_TITLE"
@@ -85,10 +94,12 @@ jobs:
             printf -- '- Persona by path: README.md/CHANGELOG.md/AGENTS.md/docs (not lore)/src/main.ts -> integrator; src/ui/**/src/styles/**/index.html/art/generated/items/** -> ui; src/gameplay/**/src/systems/**/src/render/**/art/generated/effects/** -> developer; src/content/**/docs/lore/** -> content; src/audio/**/public/audio/** -> sound; tests/**/e2e/**/playwright.config.ts -> qa; scripts/**/config/.devcontainer/**/.opencode/** -> tooling.\n'
             printf -- '- Write scratch files only under /tmp (never in the repo root); use the edit tool rather than sed -i.\n'
             printf -- '- Do NOT run git add/commit/push; the workflow commits and pushes your working tree.\n'
+            printf -- '- Mock fixture: %s\n' "$MOCK_FIXTURE"
           } > /tmp/instructions.txt
           echo "issue_number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
           echo "issue_title=$ISSUE_TITLE" >> "$GITHUB_OUTPUT"
           echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          echo "mock_fixture=$MOCK_FIXTURE" >> "$GITHUB_OUTPUT"
 
       - name: Log into ghcr.io
         uses: docker/login-action@v4
@@ -106,22 +117,15 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
+          MOCK_FIXTURE: ${{ steps.details.outputs.mock_fixture }}
         run: |
-          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
-            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
-          docker cp /tmp/instructions.txt "$CONTAINER_ID:/tmp/instructions.txt"
-          set +e
-          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
-            "$CONTAINER_ID" scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
+          if [ -n "${MOCK_FIXTURE}" ]; then
+            ./scripts/ci/run-agent.sh build /tmp/instructions.txt --fixture "${MOCK_FIXTURE}" --log /tmp/agent-build.log
+          else
+            ./scripts/ci/run-agent.sh build /tmp/instructions.txt --log /tmp/agent-build.log
+          fi
           AGENT_EXIT=$?
-          set -e
           echo "AGENT_EXIT=$AGENT_EXIT" >> "$GITHUB_OUTPUT"
-          docker cp "$CONTAINER_ID:/tmp/agent-build.log" /tmp/agent-build.log 2>&1 || echo "Failed to copy agent-build.log"
-          docker cp "$CONTAINER_ID:/tmp/agent-build.log.jsonl" /tmp/agent-build.log.jsonl 2>&1 || echo "Failed to copy agent-build.log.jsonl"
-          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log" /tmp/agent-integrator.log 2>&1 || true
-          docker stop "$CONTAINER_ID" >/dev/null
 
       - name: Owner persona fallback when build produced no changes
         id: fallback
@@ -129,6 +133,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
+          MOCK_FIXTURE: ${{ steps.details.outputs.mock_fixture }}
         run: |
           if [ -n "$(git status --porcelain)" ]; then
             echo "Build agent left changes; skipping fallback"
@@ -136,20 +141,13 @@ jobs:
             exit 0
           fi
           echo "Build agent failed or delegated to an unavailable persona; running integrator owner directly"
-          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
-            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
-          docker cp /tmp/instructions.txt "$CONTAINER_ID:/tmp/instructions.txt"
-          set +e
-          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
-            "$CONTAINER_ID" scripts/agent-run.sh integrator @/tmp/instructions.txt --runtime ai
+          if [ -n "${MOCK_FIXTURE}" ]; then
+            ./scripts/ci/run-agent.sh integrator /tmp/instructions.txt --fixture "${MOCK_FIXTURE}" --log /tmp/agent-integrator-fallback.log
+          else
+            ./scripts/ci/run-agent.sh integrator /tmp/instructions.txt --log /tmp/agent-integrator-fallback.log
+          fi
           FALLBACK_EXIT=$?
-          set -e
           echo "FALLBACK_EXIT=$FALLBACK_EXIT" >> "$GITHUB_OUTPUT"
-          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log" /tmp/agent-integrator-fallback.log 2>&1 || true
-          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log.jsonl" /tmp/agent-integrator-fallback.log.jsonl 2>&1 || true
-          docker stop "$CONTAINER_ID" >/dev/null
 
       - name: Upload agent logs as artifacts
         if: always()
@@ -204,14 +202,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
+          ISSUE_TITLE: ${{ steps.details.outputs.issue_title }}
         run: |
-          {
-            printf 'This PR was created automatically from issue #%s by the agent-runner container.\n\n' "$ISSUE_NUMBER"
-            printf '**Instructions:** %s\n\n' "${{ steps.details.outputs.issue_title }}"
-            printf 'Automated review will approve and merge, or request changes and spawn a fix agent.\n'
-          } > /tmp/pr-body.txt
-          PR_URL=$(gh pr create --base main --head "${{ steps.branch.outputs.name }}" \
-            --title "Agent run: #${ISSUE_NUMBER}" --body-file /tmp/pr-body.txt)
+          ./scripts/ci/write-pr-body.sh \
+            "${ISSUE_NUMBER}" "${ISSUE_TITLE}" /tmp/instructions.txt /tmp/agent-build.log /tmp/pr-body.txt
+          FULL_TITLE="${ISSUE_TITLE} (#${ISSUE_NUMBER})"
+          if [ ${#FULL_TITLE} -gt 95 ]; then
+            SUFFIX=" (#${ISSUE_NUMBER})"
+            TRIM=$((95 - ${#SUFFIX} - 3))
+            [ $TRIM -lt 0 ] && TRIM=0
+            FULL_TITLE="${ISSUE_TITLE:0:${TRIM}}...${SUFFIX}"
+          fi
+          PR_URL=$(gh pr create --base main --head "${{ steps.branch.outputs.name }}" --title "$FULL_TITLE" --body-file /tmp/pr-body.txt)
           PR_NUMBER=$(printf '%s' "$PR_URL" | sed 's#.*/pull/##')
           echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
           echo "url=$PR_URL" >> "$GITHUB_OUTPUT"
