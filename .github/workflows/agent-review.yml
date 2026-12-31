@@ -319,12 +319,16 @@ jobs:
         if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'APPROVE'
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           HEAD_OID="${{ steps.pr.outputs.head_oid }}"
           CI_STATUS=""
           for i in $(seq 1 60); do
-            for RID in $(gh api "repos/${{ github.repository }}/actions/workflows/464191822/runs?event=workflow_dispatch&per_page=15" --jq '.workflow_runs[] | select(.status=="completed") | .id'); do
-              if gh run view "$RID" --log 2>/dev/null | grep -q "checked out $HEAD_OID"; then
+            for RID in $(gh api "repos/${{ github.repository }}/actions/workflows/464191822/runs?event=workflow_dispatch&per_page=15" \
+              --jq '.workflow_runs[] | select(.status=="completed" and .display_title=="CI gate ${{ steps.pr.outputs.head_ref }}") | .id'); do
+              JID=$(gh api "repos/${{ github.repository }}/actions/runs/$RID/jobs" --jq '.jobs[0].id')
+              if curl -sL -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+                "https://api.github.com/repos/${{ github.repository }}/actions/jobs/$JID/logs" | grep -q "checked out $HEAD_OID"; then
                 CI_STATUS=$(gh api "repos/${{ github.repository }}/actions/runs/$RID" --jq .conclusion)
                 break 2
               fi
