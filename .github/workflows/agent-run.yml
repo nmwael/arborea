@@ -87,14 +87,11 @@ jobs:
       - name: Pull agent runner image
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
 
-      - name: Run agent container
-        id: run-agent
+      - name: Prepare instructions
         env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
         run: |
-          # Create instructions file for container
           {
             printf 'BRIEF\n'
             printf -- '- Unit: %s\n' "$ISSUE_TITLE"
@@ -107,19 +104,27 @@ jobs:
             printf 'Issue details:\n'
             printf '%s\n' "$ISSUE_BODY"
           } > /tmp/instructions.txt
+
+      - name: Run agent container
+        id: run-agent
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+        run: |
           # Run agent in container with repo mounted (opencode available inside)
           CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
           docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
+          set +e
           docker exec $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
           AGENT_EXIT=$?
+          set -e
+          # Save exit code for later
+          echo "AGENT_EXIT=$AGENT_EXIT" >> $GITHUB_OUTPUT
           # Always copy logs regardless of agent exit code
-          echo "Copying logs from container..."
           docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log 2>&1 || echo "Failed to copy agent-build.log"
           docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl 2>&1 || echo "Failed to copy agent-build.log.jsonl"
-          echo "Checking if files exist on host:"
-          ls -la /tmp/agent-build.log /tmp/agent-build.log.jsonl 2>&1 || echo "Files not found"
           docker stop $CONTAINER_ID
-          exit $AGENT_EXIT
 
       - name: Upload agent logs as artifacts
         if: always()
@@ -129,6 +134,10 @@ jobs:
           path: |
             /tmp/agent-build.log
             /tmp/agent-build.log.jsonl
+
+      - name: Check agent result
+        if: steps.run-agent.outputs.AGENT_EXIT != '0'
+        run: exit 1
 
       - name: Post result comment on issue
         if: always() && github.event_name != 'workflow_dispatch'
