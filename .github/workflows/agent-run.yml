@@ -113,8 +113,11 @@ jobs:
           docker exec $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
           AGENT_EXIT=$?
           # Always copy logs regardless of agent exit code
-          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log 2>/dev/null || true
-          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl 2>/dev/null || true
+          echo "Copying logs from container..."
+          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log 2>&1 || echo "Failed to copy agent-build.log"
+          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl 2>&1 || echo "Failed to copy agent-build.log.jsonl"
+          echo "Checking if files exist on host:"
+          ls -la /tmp/agent-build.log /tmp/agent-build.log.jsonl 2>&1 || echo "Files not found"
           docker stop $CONTAINER_ID
           exit $AGENT_EXIT
 
