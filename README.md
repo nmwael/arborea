@@ -222,3 +222,5 @@ Run `opencode` inside the container. The default `build` agent is a thin delegat
 - Early alpha release plan (GitHub Pages): `docs/plans/early-alpha-release.md`.
 - Change history: `CHANGELOG.md`.
 <!-- mock-approve-check -->
+<!-- mock-rc-fresh-check -->
+<!-- mock-rc-fresh-check -->
