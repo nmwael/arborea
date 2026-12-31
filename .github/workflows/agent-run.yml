@@ -111,9 +111,12 @@ jobs:
           CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
           docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
           docker exec $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
-          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log
-          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl
+          AGENT_EXIT=$?
+          # Always copy logs regardless of agent exit code
+          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log 2>/dev/null || true
+          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl 2>/dev/null || true
           docker stop $CONTAINER_ID
+          exit $AGENT_EXIT
 
       - name: Upload agent logs as artifacts
         if: always()
