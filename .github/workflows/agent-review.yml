@@ -151,6 +151,12 @@ jobs:
             DECISION="REQUEST_CHANGES"
             FEEDBACK="QA agent gave no explicit decision; requesting changes for automated fix. $FEEDBACK"
           fi
+          FORCE=$(gh pr view "${{ steps.pr.outputs.number }}" -R "${{ github.repository }}" --json labels --jq '[.labels[].name] | contains(["test:force-request-changes"])' || false)
+          if [ "$FORCE" = "true" ]; then
+            DECISION="REQUEST_CHANGES"
+            ERROR="false"
+            FEEDBACK="Replace the exact line <!-- needs-fix-46 --> at the end of README.md with <!-- fixed-loop-46 -->. Do not change anything else."
+          fi
           printf '%s' "$FEEDBACK" > /tmp/review-feedback.txt
           echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
           echo "error=$ERROR" >> "$GITHUB_OUTPUT"
