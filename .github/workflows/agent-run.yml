@@ -88,19 +88,19 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
-          # Create instructions file for container
-          cat > /tmp/instructions.txt <<'EOF_INNER'
-BRIEF
-- Unit: ${{ github.event.issue.title }}
-- Tracker: none
-- Files: (determined by build agent based on request)
-- Contract: Implement the requested change per issue description
-- Done when: npm run build passes, changes are committed
-- Report: files touched, exported API, integration notes, risks
-
-Issue details:
-${{ github.event.issue.body }}
-EOF_INNER
+          # Create instructions file for container using printf (avoids YAML parsing issues)
+          {
+            printf 'BRIEF\n'
+            printf -- '- Unit: %s\n' "${{ github.event.issue.title }}"
+            printf -- '- Tracker: none\n'
+            printf -- '- Files: (determined by build agent based on request)\n'
+            printf -- '- Contract: Implement the requested change per issue description\n'
+            printf -- '- Done when: npm run build passes, changes are committed\n'
+            printf -- '- Report: files touched, exported API, integration notes, risks\n'
+            printf '\n'
+            printf 'Issue details:\n'
+            printf '%s\n' "${{ github.event.issue.body }}"
+          } > /tmp/instructions.txt
           # Run agent in container with repo mounted (opencode available inside)
           CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
           docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
