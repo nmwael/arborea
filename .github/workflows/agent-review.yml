@@ -1,41 +1,74 @@
 name: "Agent PR review"
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  pull_request_review:
-    types: [submitted]
   workflow_dispatch:
     inputs:
       PR_NUMBER:
         description: "PR number to review"
-        required: false
+        required: true
+  pull_request:
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
+
+concurrency:
+  group: agent-review-${{ github.event.pull_request.number || github.event.inputs.PR_NUMBER }}
+  cancel-in-progress: false
 
 env:
   ALLOWED_ACTORS: nmwael
-  PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.PR_NUMBER }}
 
 jobs:
   review-pr:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && (contains(github.event.pull_request.head.ref, 'agent-run/') || contains(github.event.pull_request.head.ref, 'opencode/')))
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && (contains(github.event.pull_request.head.ref, 'agent-run/') || contains(github.event.pull_request.head.ref, 'opencode/')))
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
-      - name: Checkout (sha256 repository)
+      - name: Resolve PR details
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.PR_NUMBER }}
+        run: |
+          if [ -z "$PR_NUMBER" ]; then
+            echo "No PR number provided"
+            exit 1
+          fi
+          gh pr view "$PR_NUMBER" --json number,headRefName,headRefOid,state,title,body > /tmp/pr.json
+          HEAD_REF=$(jq -r .headRefName /tmp/pr.json)
+          HEAD_OID=$(jq -r .headRefOid /tmp/pr.json)
+          STATE=$(jq -r .state /tmp/pr.json)
+          TITLE=$(jq -r .title /tmp/pr.json)
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "head_ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
+          echo "head_oid=$HEAD_OID" >> "$GITHUB_OUTPUT"
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+          echo "PR #$PR_NUMBER ($STATE) head=$HEAD_REF @ $HEAD_OID"
+
+      - name: Checkout PR head (sha256 repository)
+        if: steps.pr.outputs.state == 'OPEN'
         env:
           TOKEN: ${{ github.token }}
         run: |
           git init -q --object-format=sha256 .
           git remote add origin "https://github.com/${{ github.repository }}.git"
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
-          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
-          git checkout -q --detach FETCH_HEAD
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ steps.pr.outputs.head_oid }}"
+          git checkout -q -b "${{ steps.pr.outputs.head_ref }}" FETCH_HEAD
+          git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin main
+          git config --global user.name "Arborea Agent"
+          git config --global user.email "arborea-agent@users.noreply.github.com"
+          git diff --stat origin/main...HEAD || true
 
       - name: Log into ghcr.io
+        if: steps.pr.outputs.state == 'OPEN'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
@@ -43,26 +76,83 @@ jobs:
           password: ${{ github.token }}
 
       - name: Pull agent runner image
+        if: steps.pr.outputs.state == 'OPEN'
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
 
-      - name: Review PR with QA agent
-        id: run-agent
+      - name: Prepare review brief
+        if: steps.pr.outputs.state == 'OPEN'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_TITLE: ${{ steps.pr.outputs.title }}
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          {
+            printf 'BRIEF\n'
+            printf -- '- Unit: Automated review of PR #%s\n' "$PR_NUMBER"
+            printf -- '- Tracker: none\n'
+            printf -- '- Files: read-only review; do not edit files\n'
+            printf -- '- Contract: decide APPROVE or REQUEST_CHANGES for the PR diff\n'
+            printf -- '- Done when: REVIEW_DECISION and REVIEW_FEEDBACK are emitted\n'
+            printf -- '- Report: REVIEW_DECISION, REVIEW_FEEDBACK\n'
+            printf '\n'
+            printf 'PR title: %s\n' "$PR_TITLE"
+            printf 'PR description:\n'
+            printf '%s\n' "$PR_BODY"
+            printf '\n'
+            printf 'Inspect `git diff origin/main...HEAD` and run `npm run build` (or `scripts/gate.sh`) to verify.\n'
+            printf 'AUTOMATION RULES (mandatory):\n'
+            printf -- '- You are the QA reviewer inside the agent-runner container.\n'
+            printf -- '- Do NOT edit files, do NOT post gh reviews, do NOT merge, do NOT run git add/commit/push.\n'
+            printf -- '- NEVER run `opencode run --agent <persona>` or `/persona` or re-pin models.\n'
+            printf -- '- Approve only if the diff satisfies the PR instructions, builds cleanly, and has no obvious regressions.\n'
+            printf -- '- End your response with EXACTLY these two lines as the last two lines:\n'
+            printf 'REVIEW_DECISION: APPROVE\n'
+            printf 'REVIEW_FEEDBACK: <one short sentence>\n'
+            printf 'or\n'
+            printf 'REVIEW_DECISION: REQUEST_CHANGES\n'
+            printf 'REVIEW_FEEDBACK: <concrete numbered list of required fixes on one line>\n'
+          } > /tmp/review-instructions.txt
+
+      - name: Review PR with QA agent in container
+        if: steps.pr.outputs.state == 'OPEN'
+        id: qa
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ env.PR_NUMBER }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          set -o pipefail
-          # Mount the repo at /workspaces/arborea in the container
-          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          REVIEW_OUTPUT=$(docker exec $CONTAINER_ID scripts/agent-run.sh qa "Review PR #$PR_NUMBER diff for correctness, tests, patterns, and security. YOU MUST END YOUR RESPONSE WITH EXACTLY ONE OF: 'approve' OR 'request_changes'. If code is correct, end with 'approve'. If changes needed, end with 'request_changes'. Post review with 'gh pr review $PR_NUMBER --approve' or 'gh pr review $PR_NUMBER --request_changes'." --runtime ai 2>&1)
-          docker cp $CONTAINER_ID:/tmp/agent-qa.log /tmp/agent-qa.log
-          docker cp $CONTAINER_ID:/tmp/agent-qa.log.jsonl /tmp/agent-qa.log.jsonl
-          docker stop $CONTAINER_ID
-          echo "result=$REVIEW_OUTPUT" >> $GITHUB_OUTPUT
-          echo "$REVIEW_OUTPUT"
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
+            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker cp /tmp/review-instructions.txt "$CONTAINER_ID:/tmp/review-instructions.txt"
+          set +e
+          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
+            "$CONTAINER_ID" scripts/agent-run.sh qa @/tmp/review-instructions.txt --runtime ai
+          QA_EXIT=$?
+          set -e
+          docker cp "$CONTAINER_ID:/tmp/agent-qa.log" /tmp/agent-qa.log 2>&1 || echo "Failed to copy agent-qa.log"
+          docker cp "$CONTAINER_ID:/tmp/agent-qa.log.jsonl" /tmp/agent-qa.log.jsonl 2>&1 || true
+          docker stop "$CONTAINER_ID" >/dev/null
+          DECISION=$(grep -oE 'REVIEW_DECISION: *(APPROVE|REQUEST_CHANGES)' /tmp/agent-qa.log 2>/dev/null | tail -1 | awk '{print $2}' || true)
+          FEEDBACK=$(grep -oE 'REVIEW_FEEDBACK:.*' /tmp/agent-qa.log 2>/dev/null | tail -1 | sed 's/^REVIEW_FEEDBACK: *//' || true)
+          [ -n "$FEEDBACK" ] || FEEDBACK="See the QA agent log artifact for details."
+          ERROR="false"
+          if [ "$QA_EXIT" -ne 0 ]; then
+            ERROR="true"
+            DECISION="REQUEST_CHANGES"
+            FEEDBACK="Automated QA agent failed (exit $QA_EXIT). $FEEDBACK"
+          elif [ -z "$DECISION" ]; then
+            ERROR="true"
+            DECISION="REQUEST_CHANGES"
+            FEEDBACK="QA agent gave no explicit decision; requesting changes for automated fix. $FEEDBACK"
+          fi
+          printf '%s' "$FEEDBACK" > /tmp/review-feedback.txt
+          echo "decision=$DECISION" >> "$GITHUB_OUTPUT"
+          echo "error=$ERROR" >> "$GITHUB_OUTPUT"
+          echo "qa_exit=$QA_EXIT" >> "$GITHUB_OUTPUT"
+          echo "QA decision: $DECISION (exit $QA_EXIT)"
 
-      - name: Upload agent log artifact
+      - name: Upload QA agent log artifact
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -70,35 +160,163 @@ jobs:
           path: |
             /tmp/agent-qa.log
             /tmp/agent-qa.log.jsonl
+            /tmp/agent-build-fix.log
+            /tmp/agent-build-fix.log.jsonl
+            /tmp/agent-integrator-fix.log
+            /tmp/agent-integrator-fix.log.jsonl
           if-no-files-found: warn
 
-      - name: Post result comment
-        if: always()
+      - name: Post approval review
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'APPROVE'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ env.PR_NUMBER }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -n "$PR_NUMBER" ]; then
-            gh pr comment "$PR_NUMBER" --body "**Agent PR Review**
-Review complete. Check the review above for details." || true
+          {
+            printf 'Automated review: approved\n\n'
+            cat /tmp/review-feedback.txt
+          } > /tmp/approve-comment.txt
+          gh pr review "${{ steps.pr.outputs.number }}" --approve --body-file /tmp/approve-comment.txt
+
+      - name: Post changes requested review
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            printf 'Automated review: changes requested\n\n'
+            cat /tmp/review-feedback.txt
+            printf '\n\nAn automated fix agent will address this and push new commits.\n'
+          } > /tmp/changes-comment.txt
+          gh pr review "${{ steps.pr.outputs.number }}" --request-changes --body-file /tmp/changes-comment.txt
+
+      - name: Check automated fix cycle limit
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES'
+        id: cycle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          COUNT=$(gh api "repos/${{ github.repository }}/issues/${{ steps.pr.outputs.number }}/comments?per_page=100" \
+            --jq '[.[] | select(.body | contains("Automated review: changes requested"))] | length')
+          echo "count=$COUNT" >> "$GITHUB_OUTPUT"
+          if [ "$COUNT" -ge 3 ]; then
+            echo "exceeded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exceeded=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Post approval review
-        if: contains(steps.run-agent.outputs.result, 'approve')
+      - name: Notify when fix cycle limit reached
+        if: steps.cycle.outputs.exceeded == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review reached the maximum of 3 fix cycles; manual attention is required."
+
+      - name: Prepare fix brief
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES' && steps.cycle.outputs.exceeded != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_TITLE: ${{ steps.pr.outputs.title }}
+        run: |
+          ISSUE_NUMBER=$(printf '%s' "$PR_TITLE" | grep -oE '#[0-9]+' | head -1 | tr -d '#' || true)
+          {
+            printf 'BRIEF\n'
+            printf -- '- Unit: Fix automated review feedback on PR #%s\n' "$PR_NUMBER"
+            printf -- '- Tracker: none\n'
+            printf -- '- Files: determine the owning persona from the requested fixes\n'
+            printf -- '- Contract: address every item in the review feedback without breaking existing behavior\n'
+            printf -- '- Done when: the fixes are present in the working tree and npm run build passes\n'
+            printf -- '- Report: files touched, changes made, risks\n'
+            printf '\n'
+            printf 'PR: %s\n' "$PR_TITLE"
+            if [ -n "$ISSUE_NUMBER" ]; then
+              printf 'Original issue #%s:\n' "$ISSUE_NUMBER"
+              gh issue view "$ISSUE_NUMBER" --json body --jq .body || true
+            fi
+            printf '\n'
+            printf 'REVIEW FEEDBACK TO FIX:\n'
+            cat /tmp/review-feedback.txt
+            printf '\n'
+            printf 'AUTOMATION RULES (mandatory):\n'
+            printf -- '- You run inside the prebuilt agent-runner container.\n'
+            printf -- '- NEVER run `opencode run --agent <persona>` or `/persona` or re-pin models.\n'
+            printf -- '- To edit a path outside your permissions, delegate with `scripts/agent-run.sh <persona> @/tmp/fix-instructions.txt --runtime ai`.\n'
+            printf -- '- Persona by path: README.md/CHANGELOG.md/AGENTS.md/docs (not lore)/src/main.ts -> integrator; src/ui/**/src/styles/**/index.html/art/generated/items/** -> ui; src/gameplay/**/src/systems/**/src/render/**/art/generated/effects/** -> developer; src/content/**/docs/lore/** -> content; src/audio/**/public/audio/** -> sound; tests/**/e2e/**/playwright.config.ts -> qa; scripts/**/config/.devcontainer/**/.opencode/** -> tooling.\n'
+            printf -- '- Do NOT run git add/commit/push; the workflow commits and pushes your working tree.\n'
+          } > /tmp/fix-instructions.txt
+
+      - name: Spawn fix agent in container
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'REQUEST_CHANGES' && steps.cycle.outputs.exceeded != 'true'
+        id: fix
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
+            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker cp /tmp/fix-instructions.txt "$CONTAINER_ID:/tmp/fix-instructions.txt"
+          set +e
+          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
+            "$CONTAINER_ID" scripts/agent-run.sh build @/tmp/fix-instructions.txt --runtime ai --log /tmp/agent-build-fix.log
+          FIX_EXIT=$?
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Build fix agent produced no changes; trying integrator owner directly"
+            docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
+              "$CONTAINER_ID" scripts/agent-run.sh integrator @/tmp/fix-instructions.txt --runtime ai --log /tmp/agent-integrator-fix.log
+            FIX_EXIT=$?
+          fi
+          set -e
+          docker cp "$CONTAINER_ID:/tmp/agent-build-fix.log" /tmp/agent-build-fix.log 2>&1 || true
+          docker cp "$CONTAINER_ID:/tmp/agent-build-fix.log.jsonl" /tmp/agent-build-fix.log.jsonl 2>&1 || true
+          docker cp "$CONTAINER_ID:/tmp/agent-integrator-fix.log" /tmp/agent-integrator-fix.log 2>&1 || true
+          docker cp "$CONTAINER_ID:/tmp/agent-integrator-fix.log.jsonl" /tmp/agent-integrator-fix.log.jsonl 2>&1 || true
+          docker stop "$CONTAINER_ID" >/dev/null
+          echo "fix_exit=$FIX_EXIT" >> "$GITHUB_OUTPUT"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Fix agent produced no changes"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short
+          fi
+
+      - name: Commit and push fix
+        if: steps.fix.outputs.changed == 'true'
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ env.PR_NUMBER }}
         run: |
-          gh pr review ${{ env.PR_NUMBER }} --approve --body "✅ **Approved** - Code looks good. All checks passed." || true
+          git add -A
+          git commit -m "fix: address automated review feedback for PR #${{ steps.pr.outputs.number }}"
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
+          git push origin "HEAD:${{ steps.pr.outputs.head_ref }}"
+          gh pr comment "${{ steps.pr.outputs.number }}" --body "Fix agent pushed \`$(git rev-parse --short HEAD)\`; re-running automated review."
 
-      - name: Request changes review
-        if: contains(steps.run-agent.outputs.result, 'request_changes')
+      - name: Re-run automated review
+        if: steps.fix.outputs.changed == 'true'
         env:
-          GITHUB_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ env.PR_NUMBER }}
-        run: |
-          gh pr review ${{ env.PR_NUMBER }} --request-changes --body "❌ **Changes Requested** - Please address the feedback above and push new commits. The workflow will re-run on the next push." || true
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run agent-review.yml -f PR_NUMBER="${{ steps.pr.outputs.number }}"
 
-      - name: Merge if approved and CI green
-        if: success() && contains(steps.run-agent.outputs.result, 'approve')
-        run: gh pr merge --auto --squash ${{ github.event.pull_request.head.sha }}
+      - name: Fail when automated fix cannot proceed
+        if: |
+          steps.fix.outputs.changed == 'false' ||
+          (steps.qa.outputs.error == 'true' && steps.fix.outputs.changed != 'true')
+        run: exit 1
+
+      - name: Merge approved PR
+        if: steps.pr.outputs.state == 'OPEN' && steps.qa.outputs.decision == 'APPROVE'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! timeout 600 gh pr checks "${{ steps.pr.outputs.number }}" --watch --interval 10; then
+            gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but required checks are not green; skipping automatic merge."
+            exit 1
+          fi
+          gh pr merge "${{ steps.pr.outputs.number }}" --squash
+          ISSUE_NUMBER=$(printf '%s' "${{ steps.pr.outputs.title }}" | grep -oE '#[0-9]+' | head -1 | tr -d '#' || true)
+          if [ -n "$ISSUE_NUMBER" ]; then
+            gh issue close "$ISSUE_NUMBER" --comment "Completed automatically by PR #${{ steps.pr.outputs.number }}." || true
+          fi
+          gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review: approved and merged."

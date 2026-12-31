@@ -3,7 +3,6 @@ name: Build & push devcontainer image
 on:
   push:
     branches: [main]
-  push:
     tags: ["v*"]
   workflow_dispatch:
 

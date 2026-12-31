@@ -11,6 +11,11 @@ permissions:
   contents: write
   pull-requests: write
   issues: write
+  actions: write
+
+concurrency:
+  group: agent-run-${{ github.event.issue.number || github.run_id }}
+  cancel-in-progress: false
 
 env:
   ALLOWED_ACTORS: nmwael
@@ -18,14 +23,11 @@ env:
 jobs:
   run-agent:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && github.event.label.name == 'agent:run') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent'))
-    env:
-      ISSUE_NUMBER: ${{ github.event.issue.number }}
-      ISSUE_TITLE: ${{ github.event.issue.title }}
-      ISSUE_BODY: ${{ github.event.issue.body || '' }}
     steps:
       - name: Authorize actor
         run: |
@@ -48,6 +50,8 @@ jobs:
           auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
           git -c http.extraheader="AUTHORIZATION: basic $auth" fetch -q --depth=1 origin "${{ github.sha }}"
           git checkout -q --detach FETCH_HEAD
+          git config --global user.name "Arborea Agent"
+          git config --global user.email "arborea-agent@users.noreply.github.com"
 
       - name: Install dependencies
         run: npm ci
@@ -59,23 +63,31 @@ jobs:
           ISSUE_TITLE: ${{ github.event.issue.title }}
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
         run: |
-          SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
+          SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g' | cut -c1-60)
+          [ -n "$SLUG" ] || SLUG="issue"
           {
             printf 'BRIEF\n'
             printf -- '- Unit: %s\n' "$ISSUE_TITLE"
             printf -- '- Tracker: none\n'
-            printf -- '- Files: (determined by build agent based on request)\n'
-            printf -- '- Contract: Implement the requested change per issue description\n'
-            printf -- '- Done when: npm run build passes, changes are committed\n'
+            printf -- '- Files: determine the owning persona from the paths in the request\n'
+            printf -- '- Contract: Implement the requested change exactly as described\n'
+            printf -- '- Done when: the change is present in the working tree and npm run build passes\n'
             printf -- '- Report: files touched, exported API, integration notes, risks\n'
             printf '\n'
             printf 'Issue details:\n'
             printf '%s\n' "$ISSUE_BODY"
+            printf '\n'
+            printf 'AUTOMATION RULES (mandatory):\n'
+            printf -- '- You run inside the prebuilt agent-runner container where opencode and scripts/agent-run.sh are installed.\n'
+            printf -- '- NEVER run `opencode run --agent <persona>` or `/persona`: pinned persona models are region-blocked on runners.\n'
+            printf -- '- NEVER re-pin models (scripts/nim-models.mjs) or edit agent config files.\n'
+            printf -- '- To edit a path outside your permissions, delegate with `scripts/agent-run.sh <persona> @/tmp/instructions.txt --runtime ai`.\n'
+            printf -- '- Persona by path: README.md/CHANGELOG.md/AGENTS.md/docs (not lore)/src/main.ts -> integrator; src/ui/**/src/styles/**/index.html/art/generated/items/** -> ui; src/gameplay/**/src/systems/**/src/render/**/art/generated/effects/** -> developer; src/content/**/docs/lore/** -> content; src/audio/**/public/audio/** -> sound; tests/**/e2e/**/playwright.config.ts -> qa; scripts/**/config/.devcontainer/**/.opencode/** -> tooling.\n'
+            printf -- '- Do NOT run git add/commit/push; the workflow commits and pushes your working tree.\n'
           } > /tmp/instructions.txt
-          echo "instructions_path=/tmp/instructions.txt" >> $GITHUB_OUTPUT
-          echo "issue_number=$ISSUE_NUMBER" >> $GITHUB_OUTPUT
-          echo "issue_title=$ISSUE_TITLE" >> $GITHUB_OUTPUT
-          echo "slug=$SLUG" >> $GITHUB_OUTPUT
+          echo "issue_number=$ISSUE_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "issue_title=$ISSUE_TITLE" >> "$GITHUB_OUTPUT"
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
 
       - name: Log into ghcr.io
         uses: docker/login-action@v4
@@ -87,44 +99,54 @@ jobs:
       - name: Pull agent runner image
         run: docker pull ghcr.io/nmwael/arborea-agent-runner:latest
 
-      - name: Prepare instructions
-        env:
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body || '' }}
-        run: |
-          {
-            printf 'BRIEF\n'
-            printf -- '- Unit: %s\n' "$ISSUE_TITLE"
-            printf -- '- Tracker: none\n'
-            printf -- '- Files: (determined by build agent based on request)\n'
-            printf -- '- Contract: Implement the requested change per issue description\n'
-            printf -- '- Done when: npm run build passes, changes are committed\n'
-            printf -- '- Report: files touched, exported API, integration notes, risks\n'
-            printf '\n'
-            printf 'Issue details:\n'
-            printf '%s\n' "$ISSUE_BODY"
-          } > /tmp/instructions.txt
-
-      - name: Run agent container
+      - name: Run build agent in container
         id: run-agent
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body || '' }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          # Run agent in container with repo mounted (opencode available inside)
-          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
-          docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
+            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker cp /tmp/instructions.txt "$CONTAINER_ID:/tmp/instructions.txt"
           set +e
-          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
+          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
+            "$CONTAINER_ID" scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
           AGENT_EXIT=$?
           set -e
-          # Save exit code for later
-          echo "AGENT_EXIT=$AGENT_EXIT" >> $GITHUB_OUTPUT
-          # Always copy logs regardless of agent exit code
-          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log 2>&1 || echo "Failed to copy agent-build.log"
-          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl 2>&1 || echo "Failed to copy agent-build.log.jsonl"
-          docker stop $CONTAINER_ID
+          echo "AGENT_EXIT=$AGENT_EXIT" >> "$GITHUB_OUTPUT"
+          docker cp "$CONTAINER_ID:/tmp/agent-build.log" /tmp/agent-build.log 2>&1 || echo "Failed to copy agent-build.log"
+          docker cp "$CONTAINER_ID:/tmp/agent-build.log.jsonl" /tmp/agent-build.log.jsonl 2>&1 || echo "Failed to copy agent-build.log.jsonl"
+          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log" /tmp/agent-integrator.log 2>&1 || true
+          docker stop "$CONTAINER_ID" >/dev/null
+
+      - name: Owner persona fallback when build produced no changes
+        id: fallback
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Build agent left changes; skipping fallback"
+            echo "ran=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Build agent failed or delegated to an unavailable persona; running integrator owner directly"
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
+            ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker cp /tmp/instructions.txt "$CONTAINER_ID:/tmp/instructions.txt"
+          set +e
+          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
+            "$CONTAINER_ID" scripts/agent-run.sh integrator @/tmp/instructions.txt --runtime ai
+          FALLBACK_EXIT=$?
+          set -e
+          echo "FALLBACK_EXIT=$FALLBACK_EXIT" >> "$GITHUB_OUTPUT"
+          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log" /tmp/agent-integrator-fallback.log 2>&1 || true
+          docker cp "$CONTAINER_ID:/tmp/agent-integrator.log.jsonl" /tmp/agent-integrator-fallback.log.jsonl 2>&1 || true
+          docker stop "$CONTAINER_ID" >/dev/null
 
       - name: Upload agent logs as artifacts
         if: always()
@@ -134,63 +156,90 @@ jobs:
           path: |
             /tmp/agent-build.log
             /tmp/agent-build.log.jsonl
+            /tmp/agent-integrator.log
+            /tmp/agent-integrator-fallback.log
+            /tmp/agent-integrator-fallback.log.jsonl
+          if-no-files-found: warn
 
-      - name: Check agent result
-        if: steps.run-agent.outputs.AGENT_EXIT != '0'
-        run: exit 1
+      - name: Check for changes
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "has_changes=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_changes=true" >> "$GITHUB_OUTPUT"
+            git status --short
+          fi
+
+      - name: Create agent-run branch
+        if: steps.changes.outputs.has_changes == 'true'
+        id: branch
+        run: |
+          BRANCH="agent-run/issue-${{ steps.details.outputs.issue_number }}-${{ steps.details.outputs.slug }}"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            BRANCH="${BRANCH}-r${GITHUB_RUN_ID}"
+          fi
+          git checkout -q -b "$BRANCH"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push branch
+        if: steps.changes.outputs.has_changes == 'true'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git add -A
+          git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" -m "ref #${{ steps.details.outputs.issue_number }}"
+          git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
+          git push origin "${{ steps.branch.outputs.name }}"
+
+      - name: Create PR for review
+        if: steps.changes.outputs.has_changes == 'true'
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
+        run: |
+          {
+            printf 'This PR was created automatically from issue #%s by the agent-runner container.\n\n' "$ISSUE_NUMBER"
+            printf '**Instructions:** %s\n\n' "${{ steps.details.outputs.issue_title }}"
+            printf 'Automated review will approve and merge, or request changes and spawn a fix agent.\n'
+          } > /tmp/pr-body.txt
+          PR_URL=$(gh pr create --base main --head "${{ steps.branch.outputs.name }}" \
+            --title "Agent run: #${ISSUE_NUMBER}" --body-file /tmp/pr-body.txt)
+          PR_NUMBER=$(printf '%s' "$PR_URL" | sed 's#.*/pull/##')
+          echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "url=$PR_URL" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger automated PR review
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run agent-review.yml -f PR_NUMBER="${{ steps.pr.outputs.number }}"
 
       - name: Post result comment on issue
         if: always() && github.event_name != 'workflow_dispatch'
         env:
-          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
           GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          HAS_CHANGES: ${{ steps.changes.outputs.has_changes }}
+          AGENT_EXIT: ${{ steps.run-agent.outputs.AGENT_EXIT }}
         run: |
-          ISSUE_NUMBER="${{ steps.details.outputs.issue_number }}"
-          if [ "${{ steps.run-agent.outcome }}" = "success" ]; then
-            RESULT="succeeded"
+          if [ "$HAS_CHANGES" = "true" ] && [ "${{ job.status }}" = "success" ]; then
+            CONCLUSION="Changes committed and PR #${PR_NUMBER} opened; automated review triggered."
+          elif [ "$HAS_CHANGES" = "true" ]; then
+            CONCLUSION="Agent made changes but a later workflow step failed; see the run log."
           else
-            RESULT="failed"
+            CONCLUSION="No changes were produced by the agent (agent exit ${AGENT_EXIT:-unknown}). See the agent log artifact for details."
           fi
-          COMMENT=$'**Agent run for issue #${ISSUE_NUMBER}**\nThe agent run **${RESULT}**.\nLogs are available as workflow artifacts: [run page](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})'
-          gh issue comment "$ISSUE_NUMBER" --body "$COMMENT"
-
-      - name: Create agent-run branch
-        env:
-          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
-          SLUG: ${{ steps.details.outputs.slug }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          git checkout -b "agent-run/issue-${ISSUE_NUMBER}-${SLUG}"
-
-      - name: Add and commit changes
-        env:
-          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
-          GIT_AUTHOR_NAME: "Arborea Agent"
-          GIT_AUTHOR_EMAIL: "arborea-agent@users.noreply.github.com"
-          GIT_COMMITTER_NAME: "Arborea Agent"
-          GIT_COMMITTER_EMAIL: "arborea-agent@users.noreply.github.com"
-        run: |
-          git add -A
-          git commit -m "chore: agent run for issue #${{ steps.details.outputs.issue_number }} [skip ci]" -m "ref #${{ steps.details.outputs.issue_number }}" || true
-
-      - name: Push branch
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          git config --global url."https://x-access-token:${GITHUB_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git push --force origin "agent-run/issue-${{ steps.details.outputs.issue_number }}-${{ steps.details.outputs.slug }}"
-
-      - name: Create PR for review
-        env:
-          ISSUE_NUMBER: ${{ steps.details.outputs.issue_number }}
-          ISSUE_TITLE: ${{ steps.details.outputs.issue_title }}
-          SLUG: ${{ steps.details.outputs.slug }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          gh pr create --base main --head "agent-run/issue-${ISSUE_NUMBER}-${SLUG}" \
-            --title "Agent run: #${ISSUE_NUMBER}" \
-            --body "This PR was created automatically by the issue-triggered disposable agent container.
-
-            **Instructions:** ${{ steps.details.outputs.instructions }}
-
-            Please review the agent's changes before merging."
+          {
+            printf '**Agent run for issue #%s**\n\n' "$ISSUE_NUMBER"
+            printf 'Status: **%s**\n\n' "${{ job.status }}"
+            printf 'Conclusion: %s\n\n' "$CONCLUSION"
+            if [ -n "$PR_URL" ]; then
+              printf 'Pull request: %s\n\n' "$PR_URL"
+            fi
+            printf 'Logs: [workflow run](%s/%s/actions/runs/%s)\n' "${{ github.server_url }}" "${{ github.repository }}" "${{ github.run_id }}"
+          } > /tmp/issue-comment.txt
+          gh issue comment "$ISSUE_NUMBER" --body-file /tmp/issue-comment.txt
