@@ -1,5 +1,7 @@
 # Arborea
 
+<!-- agent-review test -->
+
 Development container and starter project for a browser dungeon crawler inspired by *Ishar 2: Messenger of Doom*.
 
 **Early alpha:** https://nmwael.github.io/arborea/ — deployed from version tags (`v*`). Desktop keyboard, one Saltwatch room slice; expect rough edges.
