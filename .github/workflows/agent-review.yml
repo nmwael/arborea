@@ -121,9 +121,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
             ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
           docker cp /tmp/review-instructions.txt "$CONTAINER_ID:/tmp/review-instructions.txt"
           set +e
           docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
@@ -242,6 +243,7 @@ jobs:
             printf -- '- NEVER run `opencode run --agent <persona>` or `/persona` or re-pin models.\n'
             printf -- '- To edit a path outside your permissions, delegate with `scripts/agent-run.sh <persona> @/tmp/fix-instructions.txt --runtime ai`.\n'
             printf -- '- Persona by path: README.md/CHANGELOG.md/AGENTS.md/docs (not lore)/src/main.ts -> integrator; src/ui/**/src/styles/**/index.html/art/generated/items/** -> ui; src/gameplay/**/src/systems/**/src/render/**/art/generated/effects/** -> developer; src/content/**/docs/lore/** -> content; src/audio/**/public/audio/** -> sound; tests/**/e2e/**/playwright.config.ts -> qa; scripts/**/config/.devcontainer/**/.opencode/** -> tooling.\n'
+            printf -- '- Write scratch files only under /tmp (never in the repo root); use the edit tool rather than sed -i.\n'
             printf -- '- Do NOT run git add/commit/push; the workflow commits and pushes your working tree.\n'
           } > /tmp/fix-instructions.txt
 
@@ -253,9 +255,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
+          CONTAINER_ID=$(docker run -d --rm --user "$(id -u):$(id -g)" -e HOME=/tmp/agent-home -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/workspaces/arborea \
             ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker exec "$CONTAINER_ID" mkdir -p /tmp/agent-home
           docker cp /tmp/fix-instructions.txt "$CONTAINER_ID:/tmp/fix-instructions.txt"
           set +e
           docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" -e GITHUB_TOKEN="${GITHUB_TOKEN}" -e GH_TOKEN="${GH_TOKEN}" \
@@ -287,6 +290,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          rm -f instructions.txt
+          find . -maxdepth 1 -type f -name 'sed*' -delete
           git add -A
           git commit -m "fix: address automated review feedback for PR #${{ steps.pr.outputs.number }}"
           git config --global credential.helper '!f() { echo "username=x-access-token"; echo "password=${GITHUB_TOKEN}"; }; f'
