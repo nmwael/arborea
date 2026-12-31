@@ -88,8 +88,26 @@ jobs:
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
-          INSTRUCTIONS=$(cat /tmp/instructions.txt)
-          scripts/agent-run.sh build "$INSTRUCTIONS" --runtime ai
+          # Write instructions to a file that can be read inside container
+          cat > /tmp/instructions.txt <<'EOF_INNER'
+BRIEF
+- Unit: ${{ github.event.issue.title }}
+- Tracker: none
+- Files: (determined by build agent based on request)
+- Contract: Implement the requested change per issue description
+- Done when: npm run build passes, changes are committed
+- Report: files touched, exported API, integration notes, risks
+
+Issue details:
+${{ github.event.issue.body }}
+EOF_INNER
+          # Run agent in container with repo mounted (opencode available inside)
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
+          docker exec $CONTAINER_ID scripts/agent-run.sh build "$(cat /tmp/instructions.txt)" --runtime ai
+          docker cp $CONTAINER_ID:/tmp/agent-build.log /tmp/agent-build.log
+          docker cp $CONTAINER_ID:/tmp/agent-build.log.jsonl /tmp/agent-build.log.jsonl
+          docker stop $CONTAINER_ID
 
       - name: Upload agent logs as artifacts
         if: always()
