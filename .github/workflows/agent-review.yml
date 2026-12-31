@@ -67,7 +67,6 @@ jobs:
           echo "state=$STATE" >> "$GITHUB_OUTPUT"
           echo "title=$TITLE" >> "$GITHUB_OUTPUT"
           echo "mock_fixture=$MOCK_FIXTURE" >> "$GITHUB_OUTPUT"
-          echo "body=$BODY" >> "$GITHUB_OUTPUT"
           echo "PR #$PR_NUMBER ($STATE) head=$HEAD_REF @ $HEAD_OID"
 
       - name: Checkout PR head (sha256 repository)
