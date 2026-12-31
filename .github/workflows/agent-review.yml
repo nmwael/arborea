@@ -40,7 +40,7 @@ jobs:
             echo "No PR number provided"
             exit 1
           fi
-          gh pr view "$PR_NUMBER" --json number,headRefName,headRefOid,state,title,body > /tmp/pr.json
+          gh pr view "$PR_NUMBER" -R "${{ github.repository }}" --json number,headRefName,headRefOid,state,title,body > /tmp/pr.json
           HEAD_REF=$(jq -r .headRefName /tmp/pr.json)
           HEAD_OID=$(jq -r .headRefOid /tmp/pr.json)
           STATE=$(jq -r .state /tmp/pr.json)
