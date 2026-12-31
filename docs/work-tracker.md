@@ -52,7 +52,6 @@ removes them from this list.
 - 2026-12-28 rest and recover — safe resting spots that heal the party but advance the day/night clock and may trigger wandering encounters (by human)
 - 2026-12-28 lockpicking and trapped chests — a mini-game or risk/reward when opening chests in dungeons (by human)
 - 2026-12-28 per-island weather — Saltwatch volcanic ash, Thornhollow briar pollen, Emberfall embers, with visual and movement effects (by human)
-- 2026-12-28 research and develop more puzzle and escape room riddles / puzzles (by human)
 - 2026-12-28 square dance real-time combat — enemies and player strafe around each other on the grid in real time; positioning, timing, and reach decide the fight (by human)
 - 2026-12-28 night brings different enemies — some monsters only spawn after dark; night is more dangerous and changes what is safe to explore (by human)
 - 2026-12-28 tile-grid symbol puzzle — align symbols on a tile grid to open a door or disable a trap (by human)
@@ -144,6 +143,7 @@ removes them from this list.
 | CNT-05 | Wire companion recruitment ("j" key) into main.ts — recruit next available companion into first empty party slot, show portrait, confirm/deny audio | Content | done | ai | `src/main.ts`, `src/gameplay/recruitment.ts`, `src/ui/hud.ts` |
 | CNT-06 | Item & stat definitions per class — starting equipment (weapon/torso/cloak), starting spells, stat bands per class to feed the character sheet | Content | done | content | `src/content/` · Done when: each class has defined starting equipment, spells, and stat bands; data loads into the character sheet; island Validator / islands.test.ts still green |
 | CNT-07 | Base monsters and NPCs on Canarian lore — original names and content from Spanish regional lore per content-originality (borrow mood, not names/story/assets); monster and companion definitions for wild islands | Content | done | ai | `docs/lore/characters/*/`, `src/content/lore/` · Done when: monster/NPC definitions use original Canarian-inspired names; content-originality check passes; data loads into island JSONs |
+| CNT-08 | Original dungeon puzzle and riddle designs (tile-grid symbol alignment, pressure plates, mirrored chamber) — setup, rules, hints, solutions and rewards in Arborea tone; from Ideas inbox item "research and develop more puzzle and escape room riddles / puzzles" | Content | planned | ai | `docs/lore/dungeon-puzzles.md` · Done when: three original, self-contained puzzle designs are written with rules, hints, solutions and rewards; content-originality check passes (no Ishar 2 names/text); no runtime code changes; CI gate green · TOL-10 live loop test |
 
 ## Economy (src/ui/, src/gameplay/, src/systems/, src/content/)
 
