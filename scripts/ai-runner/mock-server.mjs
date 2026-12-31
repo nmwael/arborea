@@ -9,14 +9,15 @@
 //                      marker found in the brief to README.md; second (when a role:"tool" message
 //                      is present) returns final text "Implemented mock change.".
 //   approve          - Final text whose last two lines are REVIEW_DECISION: APPROVE / REVIEW_FEEDBACK.
-//   request-changes  - Stateful: first invocation returns REQUEST_CHANGES, subsequent invocations
-//                      return APPROVE (so a QA fix-loop can complete). Counter persisted in /tmp.
+//   request-changes  - Per-PR stateful (persisted in the mounted repo at .mock-state/):
+//                      first invocation for a PR returns REQUEST_CHANGES, subsequent ones return
+//                      APPROVE (so a QA fix-loop can complete across container restarts).
 //
 // No npm dependencies: built-in node:http only.
 
 import { createServer } from "node:http";
 import { parse } from "node:url";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 
 let fixture = "implement";
 let port = 18080;
@@ -32,13 +33,32 @@ if (!["implement", "approve", "request-changes"].includes(fixture)) {
   process.exit(2);
 }
 
-// Stateful counter for request-changes so the QA fix-loop completes:
-// invocation 1 -> REQUEST_CHANGES, invocation 2+ -> APPROVE.
-const RC_STATE = "/tmp/mock-state-request-changes";
-let rcCount = 0;
-try { rcCount = Number(readFileSync(RC_STATE, "utf8") || 0) || 0; } catch { rcCount = 0; }
-rcCount += 1;
-try { writeFileSync(RC_STATE, String(rcCount)); } catch {}
+// Persisted per-PR state for the request-changes fixture, stored inside the
+// mounted repo (container -w is /workspaces/arborea, bind-mounted from the host).
+const STATE_DIR = ".mock-state";
+const STATE_FILE = `${STATE_DIR}/request-changes-prs.json`;
+let requestedPrs = [];
+function loadRequestedPrs() {
+  try {
+    if (existsSync(STATE_FILE)) {
+      requestedPrs = JSON.parse(readFileSync(STATE_FILE, "utf8")) || [];
+      if (!Array.isArray(requestedPrs)) requestedPrs = [];
+    }
+  } catch { requestedPrs = []; }
+}
+function saveRequestedPrs() {
+  try {
+    if (!existsSync(STATE_DIR)) mkdirSync(STATE_DIR, { recursive: true });
+    writeFileSync(STATE_FILE, JSON.stringify(requestedPrs));
+  } catch {}
+}
+loadRequestedPrs();
+
+function extractPrNumber(messages) {
+  const text = messages.map((m) => m.content || "").join("\n");
+  const m = text.match(/PR\s*[:\-]?\s*#(\d+)/i) || text.match(/#(\d+)/);
+  return m ? m[1] : null;
+}
 
 function textBody(obj) { return JSON.stringify(obj) + "\n"; }
 
@@ -127,9 +147,10 @@ const server = createServer((req, res) => {
         "Mock approve fixture.\nREVIEW_DECISION: APPROVE\nREVIEW_FEEDBACK: Mock approved; deterministic fixture, no regressions.",
       );
     } else {
-      // request-changes: stateful
-      const rcApproved = rcCount % 2 === 0;
-      if (rcApproved) {
+      // request-changes: per-PR stateful
+      const prNumber = extractPrNumber(messages);
+      const alreadyRequested = prNumber ? requestedPrs.includes(prNumber) : false;
+      if (alreadyRequested) {
         response = chatCompletion(
           parsed,
           "stop",
@@ -141,6 +162,10 @@ const server = createServer((req, res) => {
           "stop",
           "Mock request-changes fixture.\nREVIEW_DECISION: REQUEST_CHANGES\nREVIEW_FEEDBACK: Append the exact line <!-- mock-fix-applied --> at the end of README.md. Do not change anything else.",
         );
+        if (prNumber && !requestedPrs.includes(prNumber)) {
+          requestedPrs.push(prNumber);
+          saveRequestedPrs();
+        }
       }
     }
 
