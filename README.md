@@ -24,6 +24,7 @@ The devcontainer forwards three host environment variables into the container:
 
 - `OPENCODE_API_KEY` — OpenCode Console/Go key (`opencode/...` models).
 - `NVIDIA_API_KEY` — NVIDIA NIM key (`nvidia/...` models).
+<!-- NVIDIA test -->
 - `GH_TOKEN` — GitHub token so `gh` works inside the container.
 
 Set them on your host before opening the container, then recreate the container if they change. Only references are stored in the repo; no key values are committed. If you change a key after OpenCode's shared service has started, run `opencode service set env NAME value` or start with `opencode --standalone`.
@@ -222,3 +223,5 @@ Run `opencode` inside the container. The default `build` agent is a thin delegat
 - Change history: `CHANGELOG.md`.
 
 dummy
+ 
+ 
