@@ -29,6 +29,7 @@ The devcontainer forwards three host environment variables into the container:
 Set them on your host before opening the container, then recreate the container if they change. Only references are stored in the repo; no key values are committed. If you change a key after OpenCode's shared service has started, run `opencode service set env NAME value` or start with `opencode --standalone`.
 
 ## Controls
+The game is keyboard-first and mouse-free.
 
 - `W` / `S` or `↑` / `↓` — walk forward / back
 - `A` / `D` — strafe
