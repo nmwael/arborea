@@ -27,6 +27,7 @@ jobs:
     if: |
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && github.event.label.name == 'agent:run') ||
+      (github.event_name == 'issues' && github.event.label.name == 'status:active') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '/run-agent'))
     steps:
       - name: Authorize actor
@@ -48,14 +49,18 @@ jobs:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
           # AI worker only works on items moved from backlog to active.
-          # Require the status:active label; status:backlog means "do not touch".
+          # Require BOTH agent:run (eligible for automation) AND status:active (ready to build).
+          HAS_RUN=$(gh issue view "$ISSUE_NUMBER" --json labels --jq '[.labels[].name] | contains(["agent:run"])' 2>/dev/null || echo "false")
           HAS_ACTIVE=$(gh issue view "$ISSUE_NUMBER" --json labels --jq '[.labels[].name] | contains(["status:active"])' 2>/dev/null || echo "false")
-          if [ "$HAS_ACTIVE" != "true" ]; then
-            echo "Issue #$ISSUE_NUMBER is not active (missing status:active label). AI worker will not touch backlog items."
-            echo "To activate, add the status:active label (and ensure agent:run is present)."
+          if [ "$HAS_RUN" != "true" ] || [ "$HAS_ACTIVE" != "true" ]; then
+            MISSING=""
+            [ "$HAS_RUN" != "true" ] && MISSING="$MISSING agent:run"
+            [ "$HAS_ACTIVE" != "true" ] && MISSING="$MISSING status:active"
+            echo "Issue #$ISSUE_NUMBER is not ready for the AI worker (missing:$MISSING). AI worker will not touch it."
+            echo "To activate, ensure both agent:run and status:active labels are present."
             exit 0
           fi
-          echo "Issue #$ISSUE_NUMBER is active; proceeding."
+          echo "Issue #$ISSUE_NUMBER has agent:run + status:active; proceeding."
 
       - name: Checkout (sha256 repository)
         env:
