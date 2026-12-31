@@ -54,6 +54,10 @@ jobs:
 
       - name: Set issue details
         id: details
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
         run: |
           SLUG=$(printf '%s' "$ISSUE_TITLE" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g' | sed 's/--*/-/g' | sed 's/^-\|-$//g')
           {
@@ -87,11 +91,13 @@ jobs:
         id: run-agent
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body || '' }}
         run: |
           # Create instructions file for container
           {
             printf 'BRIEF\n'
-            printf -- '- Unit: %s\n' "${{ github.event.issue.title }}"
+            printf -- '- Unit: %s\n' "$ISSUE_TITLE"
             printf -- '- Tracker: none\n'
             printf -- '- Files: (determined by build agent based on request)\n'
             printf -- '- Contract: Implement the requested change per issue description\n'
@@ -99,7 +105,7 @@ jobs:
             printf -- '- Report: files touched, exported API, integration notes, risks\n'
             printf '\n'
             printf 'Issue details:\n'
-            printf '%s\n' "${{ github.event.issue.body }}"
+            printf '%s\n' "$ISSUE_BODY"
           } > /tmp/instructions.txt
           # Run agent in container with repo mounted (opencode available inside)
           CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
