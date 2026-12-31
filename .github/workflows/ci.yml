@@ -1,4 +1,5 @@
 name: CI gate
+run-name: CI gate ${{ inputs.REF || github.ref_name }}
 
 # Same gate as the local pre-commit hook (scripts/gate.sh), so commits made
 # with --no-verify or from another machine are still checked.

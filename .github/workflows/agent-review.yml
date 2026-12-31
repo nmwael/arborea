@@ -323,14 +323,12 @@ jobs:
           HEAD_OID="${{ steps.pr.outputs.head_oid }}"
           CI_STATUS=""
           for i in $(seq 1 60); do
-            ROW=$(gh api "repos/${{ github.repository }}/actions/workflows/464191822/runs?per_page=20" \
-              --jq "[.workflow_runs[] | select(.head_sha==\"$HEAD_OID\")] | .[0] // empty")
-            if [ -n "$ROW" ]; then
-              if [ "$(printf '%s' "$ROW" | jq -r .status)" = "completed" ]; then
-                CI_STATUS=$(printf '%s' "$ROW" | jq -r .conclusion)
-                break
+            for RID in $(gh api "repos/${{ github.repository }}/actions/workflows/464191822/runs?event=workflow_dispatch&per_page=15" --jq '.workflow_runs[] | select(.status=="completed") | .id'); do
+              if gh run view "$RID" --log 2>/dev/null | grep -q "checked out $HEAD_OID"; then
+                CI_STATUS=$(gh api "repos/${{ github.repository }}/actions/runs/$RID" --jq .conclusion)
+                break 2
               fi
-            fi
+            done
             sleep 10
           done
           if [ "$CI_STATUS" != "success" ]; then
