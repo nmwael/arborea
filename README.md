@@ -223,3 +223,4 @@ Run `opencode` inside the container. The default `build` agent is a thin delegat
 - Change history: `CHANGELOG.md`.
 
 <!-- loop-verify-42 -->
+<!-- full-loop-44 -->
