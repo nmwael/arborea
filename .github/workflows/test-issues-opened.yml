@@ -1,0 +1,11 @@
+name: "Test Issues Opened"
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Issue opened: ${{ github.event.issue.number }}"
