@@ -1,59 +1,55 @@
 #!/usr/bin/env bash
-# write-pr-body.sh - Generate a PR body from issue and build data.
+# write-pr-body.sh - build a descriptive PR body for agent-generated PRs.
 #
 # Usage: write-pr-body.sh <issue-number> <issue-title> <issue-body-file> <build-log-file> <out-file>
+#
+# Reads GITHUB_REPOSITORY, GITHUB_SERVER_URL, GITHUB_RUN_ID from env (with fallbacks).
 set -euo pipefail
 
-ISSUE_NUMBER="${1:?usage: write-pr-body.sh <issue-number> <issue-title> <issue-body-file> <build-log-file> <out-file>}"
+ISSUE_NUMBER="${1:?issue number required}"
 ISSUE_TITLE="${2:?issue title required}"
 ISSUE_BODY_FILE="${3:?issue body file required}"
-BUILD_LOG_FILE="${4:?build log file required}"
-OUT_FILE="${5:?out file file required}"
+BUILD_LOG="${4:?build log file required}"
+OUT_FILE="${5:?out file required}"
 
-# Read GitHub repository context
-GITHUB_REPO="${GITHUB_REPOSITORY:-nmwael/arborea}"
+REPO="${GITHUB_REPOSITORY:-nmwael/arborea}"
+SERVER="${GITHUB_SERVER_URL:-https://github.com}"
+RUN_ID="${GITHUB_RUN_ID:-}"
 
-# --- Closes #<issue-number> ---
-printf "Closes #%s\n" "$ISSUE_NUMBER"
-
-# --- Issue link ---
-# Use printf with %s first arg to avoid leading - being parsed as option
-printf '%s\n' "- Issue: ${GITHUB_REPO}/issues/${ISSUE_NUMBER}"
-
-# --- Summary ---
-# From build log: drop lines starting `[[` or `ai-runner:`, up to 15 lines.
-# Fallback: first 12 lines of issue body.
-SUMMARY=""
-if [ -f "$BUILD_LOG_FILE" ]; then
-  # Keep lines that do NOT start with [[ or ai-runner:, up to 15 lines
-  SUMMARY=$(grep -vE '^\[\[|^ai-runner:' "$BUILD_LOG_FILE" | head -n 15 || true)
-fi
-if [ -z "$SUMMARY" ]; then
-  # Fallback to first 12 lines of issue body
-  SUMMARY=$(head -n 12 "$ISSUE_BODY_FILE" || true)
-fi
-
-printf "## Summary\n%s\n" "$SUMMARY"
-
-# --- Changes ---
-# git diff --stat origin/main...HEAD, wrapped in a code block
-CHANGES=$(git diff --stat origin/main...HEAD 2>/dev/null || echo "no diff available")
-printf "## Changes\n\`\`\`\n%s\n\`\`\`\n" "$CHANGES"
-
-# --- Issue instructions ---
-# title + first 40 lines of issue body
-printf "## Issue instructions\n%s\n" "$ISSUE_TITLE"
-head -n 40 "$ISSUE_BODY_FILE" | while IFS= read -r line; do
-  printf '%s\n' "$line"
-done
-
-# --- Verification ---
-# workflow run URL from GITHUB_SERVER_URL/GITHUB_REPOSITORY/GITHUB_RUN_ID
-# CI gate note
-if [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
-  RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-else
-  RUN_URL="CI gate: check workflow logs"
-fi
-printf "## Verification\n%s\n" "$RUN_URL"
-printf "CI gate note: review the build log for convergence.\n"
+# printf with a format string starting with '-' is misread as an option, so
+# lines whose text begins with '-' are emitted via printf '%s\n' with the text
+# as an argument instead.
+{
+  printf '%s\n' "Closes #$ISSUE_NUMBER"
+  printf '%s\n' "- Issue: $REPO/issues/$ISSUE_NUMBER"
+  printf '\n'
+  printf '## Summary\n'
+  if [ -f "$BUILD_LOG" ]; then
+    BUILD_SUMMARY=$(grep -v '^\[\[' "$BUILD_LOG" 2>/dev/null | grep -v '^ai-runner:' | head -15 || true)
+    if [ -n "$BUILD_SUMMARY" ]; then
+      printf '%s\n' "$BUILD_SUMMARY"
+    else
+      head -12 "$ISSUE_BODY_FILE"
+    fi
+  else
+    head -12 "$ISSUE_BODY_FILE"
+  fi
+  printf '\n'
+  printf '## Changes\n'
+  printf '\`\`\`\n'
+  git diff --stat origin/main...HEAD 2>/dev/null || printf '(no diff available)\n'
+  printf '\`\`\`\n'
+  printf '\n'
+  printf '## Issue instructions\n'
+  printf '%s\n' "$ISSUE_TITLE"
+  printf '\n'
+  head -40 "$ISSUE_BODY_FILE"
+  printf '\n'
+  printf '## Verification\n'
+  if [ -n "${GITHUB_SERVER_URL:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] && [ -n "${GITHUB_RUN_ID:-}" ]; then
+    printf '%s\n' "- Workflow run: $SERVER/$REPO/actions/runs/$RUN_ID"
+  else
+    printf '%s\n' "- Workflow run: see GitHub Actions logs"
+  fi
+  printf '%s\n' "- CI gate is dispatched and automated review will approve+merge or request changes and spawn a fix agent."
+} > "$OUT_FILE"
