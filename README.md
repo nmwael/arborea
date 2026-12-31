@@ -224,4 +224,4 @@ Run `opencode` inside the container. The default `build` agent is a thin delegat
 
 <!-- loop-verify-42 -->
 <!-- full-loop-44 -->
-<!-- needs-fix-46 -->
+<!-- fixed-loop-46 -->
