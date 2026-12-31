@@ -113,10 +113,10 @@ jobs:
           ISSUE_BODY: ${{ github.event.issue.body || '' }}
         run: |
           # Run agent in container with repo mounted (opencode available inside)
-          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
+          CONTAINER_ID=$(docker run -d --rm -v "${PWD}:/workspaces/arborea" -w /workspaces/arborea -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" ghcr.io/nmwael/arborea-agent-runner:latest tail -f /dev/null)
           docker cp /tmp/instructions.txt $CONTAINER_ID:/tmp/instructions.txt
           set +e
-          docker exec $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
+          docker exec -e NVIDIA_API_KEY="${NVIDIA_API_KEY}" $CONTAINER_ID scripts/agent-run.sh build @/tmp/instructions.txt --runtime ai
           AGENT_EXIT=$?
           set -e
           # Save exit code for later
