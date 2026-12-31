@@ -339,7 +339,14 @@ jobs:
             gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but CI gate for $HEAD_OID did not pass (status: ${CI_STATUS:-missing}); skipping automatic merge."
             exit 1
           fi
-          gh pr merge "${{ steps.pr.outputs.number }}" --squash
+          if ! gh pr merge "${{ steps.pr.outputs.number }}" --squash --delete-branch; then
+            gh pr comment "${{ steps.pr.outputs.number }}" --body "Automated review approved, but automatic merge failed." || true
+            exit 1
+          fi
+          HEAD_BRANCH="${{ steps.pr.outputs.head_ref }}"
+          if gh api "repos/${{ github.repository }}/git/ref/heads/$HEAD_BRANCH" >/dev/null 2>&1; then
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$HEAD_BRANCH" || true
+          fi
           ISSUE_NUMBER=$(printf '%s' "${{ steps.pr.outputs.title }}" | grep -oE '#[0-9]+' | head -1 | tr -d '#' || true)
           if [ -n "$ISSUE_NUMBER" ]; then
             gh issue close "$ISSUE_NUMBER" --comment "Completed automatically by PR #${{ steps.pr.outputs.number }}." || true
