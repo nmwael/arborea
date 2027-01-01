@@ -166,7 +166,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     subgraph "OpenCode Native Integration"
-        A[/opencode or /oc mention] --> B[build agent]
+        A["/opencode or /oc mention"] --> B[build agent]
         B --> C[runs OpenCode agent]
         C --> D[commits to opencode/run-<timestamp>]
         D --> E[opens PR for review]
