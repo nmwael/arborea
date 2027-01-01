@@ -8,15 +8,11 @@ Licence: [MIT](LICENSE).
 
 ![Arborea — Saltwatch Signal Room](docs/screenshots/01-signal-room.png)
 
-- **Retro TypeScript/PixiJS crawler** – first-person grid exploration, real-time combat, map discovery, inspired by *Ishar 2*: all art, text, and audio original.
-- **Git-governed multi-agent CI/CD pipeline** – `AGENTS.md`, path-scoped subagents, ephemeral container runners, automated triage/build/review workflows, Vitest + Playwright BDD gates.
-- **Companion local GPU asset server** (`nmwael/arborea-gpu`) – SDXL, IP-Adapter, ACE-Step with deterministic Amiga AGA palette/audio post-processing and `recipe.json` provenance.
-
 ## Why this repo exists
 
-The Arborea repository serves as the foundation for a browser dungeon crawler development project, integrating path-scoped subagent workflows, Git-governed CI/CD pipelines, and a local GPU asset microservice for content generation.
+The Arborea repository serves as the foundation for a browser dungeon crawler development project, integrating path-scoped subagent workflows, Git-governed CI/CD pipelines, and a local GPU asset microservice for content generation. It is a Retro TypeScript/PixiJS crawler featuring first-person grid exploration, real-time combat, and map discovery, with all art, text, and audio original. The project employs Git-governed multi-agent CI/CD pipelines via AGENTS.md for automated triage, build, and review workflows using Vitest and Playwright BDD. Additionally, a companion local GPU asset server (nmwael/arborea-gpu) enables SDXL, IP-Adapter, and ACE-Step content generation with deterministic Amiga AGA palette/audio post-processing and recipe.json provenance.
 
-## Provider credentials
+## Getting started
 
 The devcontainer forwards three host environment variables into the container:
 
@@ -27,7 +23,7 @@ The devcontainer forwards three host environment variables into the container:
 
 Set them on your host before opening the container, then recreate the container if they change. Only references are stored in the repo; no key values are committed. If you change a key after OpenCode's shared service has started, run `opencode service set env NAME value` or start with `opencode --standalone`.
 
-## Controls
+### Controls
 The game is keyboard-first and mouse-free.
 
 - `W` / `S` or `↑` / `↓` — walk forward / back
@@ -40,7 +36,7 @@ The game is keyboard-first and mouse-free.
 - `1`–`5` — select party slot
 - `N` — mute / unmute sound (or click the Sound chip)
 
-## Run the game
+### Run the game
 
 ```bash
 npm run dev
@@ -48,7 +44,7 @@ npm run dev
 
 Then open `http://localhost:5173`.
 
-## Audio workbench
+### Audio workbench
 
 To audition the procedural sounds, run the dev server and open the dev-only page:
 
@@ -59,7 +55,9 @@ npm run dev
 
 It lets you enable audio, mute, adjust master/SFX/ambience/music volumes, toggle ambience, play each event in `src/audio/specs.ts`, and audition the five music scores in `src/audio/scores.ts` (whistle, trumpet, drums, and a twangy electric guitar). The page lives in `dev/` and is not included in the production build.
 
-## Tests and BDD stories
+## Development
+
+### Tests and BDD stories
 
 Behavior is specified as Gherkin stories in `e2e/features/` and executed with Playwright-BDD:
 
@@ -79,7 +77,7 @@ You can also run these tasks:
 - `test`
 - `test watch`
 
-## Sprites
+### Sprites
 
 Sprite sources are authored as original pixel art in `scripts/export-sprites.mjs` and packed into `public/sprites/atlas.png` + `atlas.json`:
 
@@ -101,7 +99,7 @@ The packed sprite sheet is `public/sprites/atlas.png`.
 - `docs/screenshots/06-sound-muted.png` — sound chip showing muted state and HUD message
 - `docs/screenshots/07-audio-workbench.png` — dev-only audio workbench for auditioning sounds
 
-## Stack
+### Stack
 
 - Vite + TypeScript
 - PixiJS raycaster using PIXI.Container billboard sprites with PIXI.Texture frames and app.render() loop
