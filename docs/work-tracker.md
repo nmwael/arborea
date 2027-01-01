@@ -1,5 +1,14 @@
 # Arborea Work Tracker
 
+⚠️ DEPRECATED: This file is no longer the source of truth for new work.
+
+Use GitHub issues instead:
+- Create an issue with label `agent:run` to propose work
+- The AI worker reviews it and implements it via the automated loop
+- Issues are the source of truth; this tracker is kept for historical reference only
+
+---
+
 Single source of truth for what work exists across all systems. Updated by humans
 and agents at the start and end of each session. Read alongside `HANDOFF.md`
 (the AI's rolling, machine-local session state).
@@ -9,8 +18,10 @@ Owner values: `human` | `ai` | `unclaimed`
 
 ## How to use
 
-- **Human plans work:** jot ideas in the Ideas inbox (`/idea`), turn them into
-  items with `/groom`, or add an item directly (and commit).
+- **Human plans work:** create a GitHub issue with label `agent:run` — the AI
+  worker reviews it and implements it via the automated loop. Use
+  `/groom-from-issue <issue-number>` to bring an issue into this tracker.
+  Do not add new ideas to the Ideas inbox below (deprecated).
 - **`planned` vs `backlog`:** `/next` takes `planned` items first. Promote an
   item to `planned` when it is ready to build (clear "done when").
 - **AI picks up work:** only take items with owner `unclaimed` or `ai`. Never take
@@ -33,12 +44,12 @@ honor it before picking items on their own. Keep it short.
 - **Blocked:** none
 - **Notes for the AI:** none
 
-## Ideas inbox
+## Ideas inbox (deprecated)
 
-Raw ideas, unsorted, one line each. Anyone may add (`/idea <text>`); agents
-add ideas they notice instead of widening their current task. Nothing here is
-worked on directly: `/groom` turns ideas into tracker items below, then
-removes them from this list.
+Raw ideas, unsorted, one line each. This section is deprecated — create a
+GitHub issue with label `agent:run` instead, then use `/groom-from-issue
+<issue-number>` to bring it into the tracker. Existing inbox lines are kept
+for reference; nothing here is worked on directly.
 
 - Saltwater textures — seamless water texture generation via GPU API (outside scope this session; do not build)
 - 2026-12-28 get textures from minecraft opensource mods (by human)
@@ -127,6 +138,7 @@ removes them from this list.
 | ISL-10 | Briarwick town slice — forage, market | Islands | done | ai | `docs/lore/islands.md#briarwick` |
 | ISL-11 | Archipelago map and routes | Islands | done | ai | `docs/lore/archipelago-map.md` |
 | ISL-12 | Saltwater island/biome lore | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · GitHub issue: #58 (closed, PR #64 merged) · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
+| ISL-13 | Foggy marsh island biome — fog reduces visibility, reed hazards slow movement, marsh ambience | Islands | backlog | unclaimed | `docs/lore/islands.md`, `docs/lore/scenarios/marsh.md` · GitHub issue: #65 · Done when: marsh island loads from its own JSON, fog reduces visibility range, reed tiles slow movement, gate green |
 
 ## Audio (src/audio/, public/audio/)
 
