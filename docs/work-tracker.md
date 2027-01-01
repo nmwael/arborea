@@ -126,7 +126,7 @@ removes them from this list.
 | ISL-09 | Lumenfall city slice — night market, canals | Islands | done | ai | `docs/lore/islands.md#lumenfall` |
 | ISL-10 | Briarwick town slice — forage, market | Islands | done | ai | `docs/lore/islands.md#briarwick` |
 | ISL-11 | Archipelago map and routes | Islands | done | ai | `docs/lore/archipelago-map.md` |
-| ISL-12 | Saltwater island/biome lore | Islands | active | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · GitHub issue: #58 · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
+| ISL-12 | Saltwater island/biome lore | Islands | done | ai | `docs/lore/islands.md`, `docs/lore/scenarios/saltwater.md` · GitHub issue: #58 (closed, PR #64 merged) · Done when: Saltwater region lore documented (landmarks, hazards, reagents), original names/story/assets per content-originality |
 
 ## Audio (src/audio/, public/audio/)
 
