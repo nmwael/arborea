@@ -6,6 +6,14 @@ Development container and starter project for a browser dungeon crawler inspired
 
 Licence: [MIT](LICENSE).
 
+![Arborea — Saltwatch Signal Room](docs/screenshots/01-signal-room.png)
+
+## Why this repo exists
+
+- A custom TypeScript + PixiJS 1990s grid-based dungeon crawler inspired by *Ishar 2: Messenger of Doom*: first-person grid exploration, real-time combat, map discovery, and a dark day/night atmosphere — all art, text, and audio original.
+- A deterministic, Git-native multi-agent SDLC control plane: `AGENTS.md`, path-scoped subagents, ephemeral container runners, automated triage/build/review workflows, and Vitest + Playwright Gherkin BDD gates.
+- A companion local GPU inference microservice (`arborea-gpu`) running SDXL, IP-Adapter, and ACE-Step with deterministic Amiga AGA palette/audio post-processing and `recipe.json` provenance.
+
 ## Provider credentials
 
 The devcontainer forwards three host environment variables into the container:
@@ -101,101 +109,54 @@ The packed sprite sheet is `public/sprites/atlas.png`.
 
 The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system packages there. VS Code customizations are also included for compatibility.
 
-## CI/CD workflows
+## CI/CD & Autonomous Agent Control Plane
 
 | Workflow | Trigger | Action |
 |---|---|---|
 | `.github/workflows/ci.yml` | Every push to main and PR | Runs unit (+ Vitest), BDD (+ Playwright), and build gates |
-| `.github/workflows/devcontainer.yml` | Push to main/tags `v*` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-devcontainer:latest` + `sha-<sha>`; devcontainer now pulls from ghcr.io instead of building locally |
+| `.github/workflows/deploy.yml` | Push version tags `v*` | Deploys alpha to GitHub Pages |
+| `.github/workflows/devcontainer.yml` | Push to main/tags `v*` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-devcontainer:latest` + `sha-<sha>`; devcontainer pulls from ghcr.io |
 | `.github/workflows/agent-image.yml` | Push to `.devcontainer/Dockerfile.agent` / `workflow_dispatch` | Builds & pushes `ghcr.io/nmwael/arborea-agent-runner:latest` + `sha-<sha>` |
-| `.github/workflows/agent-run.yml` | Label `agent:run` or comment `/run-agent` | Runs OpenCode agent in a throwaway container; commits to `agent-run/issue-<number>-<slug>`, opens PR for review (actor-gated via `ALLOWED_ACTORS`) |
-| `.github/workflows/opencode.yml` | `/opencode` or `/oc` mention on issues and PR comments | Runs OpenCode agent (`build`), commits to `opencode/run-<timestamp>`, opens PR for review (actor-gated) |
-| `.github/workflows/agent-review.yml` | Pull request review events | Auto-reviewers run, comments posted, and merge approvals checked (actor-gated via `ALLOWED_ACTORS`) |
-| `.github/workflows/agent-triage.yml` | Label `agent:triage` or comment `/triage` | Routes PR to appropriate lanes; GPU lane triggered for asset-generation requests |
-## CI/CD workflows
+| `.github/workflows/agent-triage.yml` | Label `agent:triage` or comment `/triage` | Routes PR to lanes; GPU lane for asset-generation requests |
+| `.github/workflows/agent-run.yml` | Label `agent:run` or comment `/run-agent` | Ephemeral ghcr.io container runs OpenCode agent; commits to feature branch, opens PR |
+| `.github/workflows/agent-review.yml` | Pull request events | Auto-reviewer posts decisions; merge approvals checked (actor-gated) |
+| `.github/workflows/opencode.yml` | `/opencode` or `/oc` mention | Runs OpenCode agent, commits to `opencode/run-<timestamp>`, opens PR |
 
-### Mermaid diagrams
-
-```mermaid
-flowchart TD
-    subgraph "CI Gate"
-        A[push to main/PR] --> B[ci.yml]
-        B --> C[Vitest unit tests]
-        B --> D[Playwright BDD]
-        B --> E[build gate]
-        C --> F[pass?]
-        D --> F
-        E --> F
-        F -- yes --> G[merge allowed]
-        F -- no --> H[block]
-    end
-```
+### End-to-end lifecycle
 
 ```mermaid
 flowchart TD
-    subgraph "Devcontainer Image CI"
-        A[push to main/tags v*] --> B[devcontainer.yml]
-        B --> C[build image]
-        C --> D[push ghcr.io/nmwael/arborea-devcontainer:latest]
-        C --> E[push sha-<sha>]
-        D --> F[container pulls from ghcr.io]
+    subgraph "GitHub Issue"
+        A[Issue created with agent:run + status:active]
     end
+    subgraph "Triage"
+        B[agent-triage.yml: actor + GPU routing]
+    end
+    subgraph "Build Agent"
+        C[agent-run.yml: ephemeral ghcr.io container]
+        D[path-scoped subagents: developer / ui / content / ...]
+    end
+    subgraph "Review"
+        E[agent-review.yml: auto-reviewer decision]
+        F[ci.yml: Vitest + Playwright BDD + build gate]
+    end
+    subgraph "Merge & Deploy"
+        G[Human merge to main]
+        H[deploy.yml: GitHub Pages alpha]
+    end
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+
+    style A fill:#f9f,stroke:#333
+    style H fill:#9f9,stroke:#333
 ```
 
-```mermaid
-flowchart TD
-    subgraph "Agent Runner Image CI"
-        A[push / workflow_dispatch] --> B[agent-image.yml]
-        B --> C[build image]
-        C --> D[push ghcr.io/nmwael/arborea-agent-runner:latest]
-        C --> E[push sha-<sha>]
-    end
-```
-
-```mermaid
-flowchart TD
-    subgraph "Disposable Agent Container"
-        A[issue comment /label agent:run] --> B[agent-run.yml]
-        B --> C[throwaway container]
-        C --> D[commit to agent-run/issue-<number>-<slug>]
-        D --> E[open PR for review]
-        E --> F[actor-gated via ALLOWED_ACTORS]
-    end
-```
-
-```mermaid
-flowchart TD
-    subgraph "OpenCode Native Integration"
-        A["/opencode or /oc mention"] --> B[build agent]
-        B --> C[runs OpenCode agent]
-        C --> D[commits to opencode/run-<timestamp>]
-        D --> E[opens PR for review]
-        E --> F[actor-gated via ALLOWED_ACTORS]
-    end
-```
-
-```mermaid
-flowchart TD
-    subgraph "Agent Triage (GPU Lane)"
-        A[label agent:triage] --> B[agent-triage.yml]
-        B --> C{GPU request?}
-        C -- yes --> D[GPU lane triggered]
-        C -- no --> E[regular lane]
-        D --> F[route to asset generation]
-    end
-```
-
-```mermaid
-flowchart TD
-    subgraph "Agent PR Review (Auto-review & Merge)"
-        A[PR opened/updated] --> B[agent-review.yml]
-        B --> C[auto-reviewers run]
-        C --> D[comments posted]
-        D --> E[merge approvals checked]
-        E --> F[actor-gated via ALLOWED_ACTORS]
-        F --> G[merge or block]
-    end
-```
 
 ## Working with the AI pipeline
 
