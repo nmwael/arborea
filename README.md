@@ -134,8 +134,8 @@ flowchart TD
     F --> G[Human merge to main]
     G --> H[Deploy: deploy.yml deploys alpha to GitHub Pages]
 
-    style A fill:#f9f,stroke:#333
-    style H fill:#9f9,stroke:#333
+    style A fill:#8a8a8a,stroke:#333
+    style H fill:#7a8b8b,stroke:#333
 ```
 
 
