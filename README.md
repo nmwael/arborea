@@ -8,11 +8,13 @@ Licence: [MIT](LICENSE).
 
 ![Arborea — Saltwatch Signal Room](docs/screenshots/01-signal-room.png)
 
+- **Retro TypeScript/PixiJS crawler** – first-person grid exploration, real-time combat, map discovery, inspired by *Ishar 2*: all art, text, and audio original.
+- **Git-governed multi-agent CI/CD pipeline** – `AGENTS.md`, path-scoped subagents, ephemeral container runners, automated triage/build/review workflows, Vitest + Playwright BDD gates.
+- **Companion local GPU asset server** (`nmwael/arborea-gpu`) – SDXL, IP-Adapter, ACE-Step with deterministic Amiga AGA palette/audio post-processing and `recipe.json` provenance.
+
 ## Why this repo exists
 
-- A custom TypeScript + PixiJS 1990s grid-based dungeon crawler inspired by *Ishar 2: Messenger of Doom*: first-person grid exploration, real-time combat, map discovery, and a dark day/night atmosphere — all art, text, and audio original.
-- A deterministic, Git-native multi-agent SDLC control plane: `AGENTS.md`, path-scoped subagents, ephemeral container runners, automated triage/build/review workflows, and Vitest + Playwright Gherkin BDD gates.
-- A companion local GPU inference microservice (`arborea-gpu`) running SDXL, IP-Adapter, and ACE-Step with deterministic Amiga AGA palette/audio post-processing and `recipe.json` provenance.
+The Arborea repository serves as the foundation for a browser dungeon crawler development project, integrating path-scoped subagent workflows, Git-governed CI/CD pipelines, and a local GPU asset microservice for content generation.
 
 ## Provider credentials
 
@@ -126,32 +128,13 @@ The dev container lives in `.devcontainer/`. Adjust ports, extensions, or system
 
 ```mermaid
 flowchart TD
-    subgraph "GitHub Issue"
-        A[Issue created with agent:run + status:active]
-    end
-    subgraph "Triage"
-        B[agent-triage.yml: actor + GPU routing]
-    end
-    subgraph "Build Agent"
-        C[agent-run.yml: ephemeral ghcr.io container]
-        D[path-scoped subagents: developer / ui / content / ...]
-    end
-    subgraph "Review"
-        E[agent-review.yml: auto-reviewer decision]
-        F[ci.yml: Vitest + Playwright BDD + build gate]
-    end
-    subgraph "Merge & Deploy"
-        G[Human merge to main]
-        H[deploy.yml: GitHub Pages alpha]
-    end
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> H
+    A[Issue labeled agent:run + status:active] --> B[Triage: agent-triage.yml routes GPU/No-GPU lane]
+    B --> C[Ephemeral container: agent-run.yml runs OpenCode agent]
+    C --> D[Path-scoped subagents: developer / ui / content / integrator]
+    D --> E[Auto-reviewer: agent-review.yml posts decision]
+    E --> F[CI gate: ci.yml runs Vitest + Playwright BDD + build]
+    F --> G[Human merge to main]
+    G --> H[Deploy: deploy.yml deploys alpha to GitHub Pages]
 
     style A fill:#f9f,stroke:#333
     style H fill:#9f9,stroke:#333
